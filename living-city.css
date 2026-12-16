@@ -172,3 +172,13 @@ background-size:25% 25%;opacity:.8}
 .leader-row{display:flex;align-items:center;gap:9px;margin-top:10px;padding:9px;background:#091e28;border-radius:10px}.leader-row span{font-size:20px}.leader-row b{flex:1;font-size:10px}.leader-row strong{font-size:10px;color:#a7efd5}.explorer-threshold{font-size:8px;color:#c3d8ce;margin:9px 0 0}.explorer-access{margin-top:10px;padding:10px;border:1px solid #8bd6bc44;border-radius:10px;color:#b9e8d5;font-size:8px;letter-spacing:.08em}
 @media(max-width:620px){.city-map-viewport{inset:19% -25% 18%!important}.city-map-scene{width:150vw!important;height:135vw!important;min-height:570px!important;top:54%!important}.city-node{width:112px;height:100px}.city-node.current{width:144px;height:126px}.explorer-districts{grid-template-columns:1fr 1fr}.city-explorer{padding:16px}.city-explore-entry{bottom:178px}.home-events{max-height:25%;bottom:112px}.home-status{bottom:105px}}
 @media(prefers-reduced-motion:reduce){.scene-car{animation:none!important}.city-node{transition:none}}
+
+/* Wider, recognisable architecture in the Explore city miniatures (avoid pencil-like skyline marks). */
+.mini-buildings{inset:23% 7% 24%;gap:2px;align-items:flex-end}
+.mini-building{width:19%;min-width:15px;height:58%;border:1px solid #d0dfc899;border-radius:3px 3px 0 0;background:linear-gradient(90deg,#203d49 0%,#8da99a 22%,#d0c49b 48%,#688b7e 76%,#203b49 100%);box-shadow:4px 5px 0 #071b25, inset 0 0 8px #e9e4c455}
+.mini-building:before{inset:13% 12% 4%;background:repeating-linear-gradient(90deg,#ffe4a4 0 3px,transparent 3px 8px),repeating-linear-gradient(180deg,transparent 0 7px,#f9dfa0bb 7px 9px);filter:drop-shadow(0 0 3px #ffe1a1)}
+.mini-building:after{content:"";position:absolute;top:-5px;left:-2px;right:-2px;height:6px;background:linear-gradient(90deg,#d2c49a,#678c80);border:1px solid #dce0bd88}
+.mb-0{height:48%;width:21%}.mb-1{height:62%;width:19%}.mb-2{height:82%;width:20%;clip-path:polygon(0 8%,50% 0,100% 8%,100% 100%,0 100%)}.mb-3{height:54%;width:22%;border-radius:12px 12px 0 0}.mb-4{height:70%;width:20%}
+.mini-road{box-shadow:inset 0 0 0 2px #172a31,0 2px 5px #071923}
+.mini-park:after{content:"";position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle,#d1e6a2 0 12%,transparent 13%),radial-gradient(circle at 75% 35%,#a8d184 0 12%,transparent 13%),radial-gradient(circle at 40% 80%,#a8d184 0 12%,transparent 13%)}
+.city-node.current .mini-world:after{content:"";position:absolute;inset:0;border:2px solid #a8f0d2;border-radius:15px;box-shadow:inset 0 0 22px #8ae8c544}
