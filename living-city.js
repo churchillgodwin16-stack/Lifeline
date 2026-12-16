@@ -50,27 +50,22 @@
  function layoutExplore(){
   const home=current();
   map.querySelectorAll(".city,.city-node").forEach(n=>n.remove());
-  const ordered=[...cityData].sort((a,b)=>a.level-b.level);
-  const slots=[
-   [50,82],[18,57],[52,25],[84,43],[52,70],[18,87],[84,86]
-  ];
-  const homeIndex=ordered.findIndex(c=>c.name===home.name);
-  const positioned=ordered.map((city,i)=>{
-   const relative=(i-homeIndex+ordered.length)%ordered.length;
-   const pos=slots[i]||[50,50];
-   return {city,pos,relative};
-  });
-  // Re-centre the current city while retaining the seven-city winding route.
-  const offsets=[[-32,29],[-32,0],[0,-29],[32,-11],[0,18],[-32,35],[32,34]];
-  positioned.forEach(({city:c},i)=>{
+  const radiusX=34,radiusY=34;
+  cityData.forEach(c=>{
    const node=document.createElement("button");
    node.type="button";
    node.className="city-node"+(c.name===home.name?" current":"")+(c.level>home.level?" locked":"")+(c.name==="Heaven"?" heaven":"");
    node.dataset.city=c.name;
    node.setAttribute("aria-label",c.name+(c.name===home.name?", your current city":", city preview"));
-   const dx=offsets[i][0],dy=offsets[i][1];
-   node.style.left=(50+dx)+"%";
-   node.style.top=(50+dy)+"%";
+   let x=50,y=50;
+   if(c.name!==home.name){
+    const step=c.level-home.level;
+    const angle=(-90+(step>0?step-1:step+6)*60)*Math.PI/180;
+    x=50+Math.cos(angle)*radiusX;
+    y=50+Math.sin(angle)*radiusY;
+   }
+   node.style.left=x+"%";
+   node.style.top=y+"%";
    node.innerHTML=miniScene(c)+'<span class="city-name">'+esc(c.name)+'</span>';
    node.addEventListener("click",()=>{if(c.name===home.name){$("homeNav")?.click();return}openExplorer(c.name)});
    map.appendChild(node);
