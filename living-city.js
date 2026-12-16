@@ -44,8 +44,9 @@
  }
  function miniScene(c){
   const col=palette[c.kind]||palette.origin;
-  const buildings=Array.from({length:7},(_,i)=>'<i class="mini-building mb-'+i+'"></i>').join("");
-  return '<div class="mini-world" style="--mini-a:'+col[0]+';--mini-b:'+col[1]+';--mini-c:'+col[2]+'"><div class="mini-sky"></div><div class="mini-road mr-one"></div><div class="mini-road mr-two"></div><div class="mini-park"></div><div class="mini-buildings">'+buildings+'</div><div class="mini-waterline"></div><div class="mini-city-lights"></div></div>';
+  const buildings=Array.from({length:9},(_,i)=>'<i class="mini-building mb-'+i+'"></i>').join("");
+  const skyline=c.kind==="origin"?"low-rise neighbourhood":c.kind==="green"?"garden terraces and lakefront villas":c.kind==="amber"?"grand stone arcades and lantern towers":c.kind==="blue"?"glass waterfront towers and bridges":c.kind==="sun"?"monumental golden civic spires":c.kind==="sky"?"elevated sky-palaces and suspended gardens":"celestial crown towers and radiant terraces";
+  return '<div class="mini-world style-'+c.kind+'" data-city-style="'+c.kind+'" aria-label="'+esc(skyline)+'" style="--mini-a:'+col[0]+';--mini-b:'+col[1]+';--mini-c:'+col[2]+'"><div class="mini-sky"></div><div class="mini-road mr-one"></div><div class="mini-road mr-two"></div><div class="mini-park"></div><div class="mini-buildings">'+buildings+'</div><div class="mini-waterline"></div><div class="mini-city-lights"></div><div class="mini-landmark"></div></div>';
  }
  function layoutExplore(){
   const home=current();
@@ -62,7 +63,7 @@
   cityData.forEach(c=>{
    const node=document.createElement("button");
    node.type="button";
-   node.className="city-node city-level-"+c.level+(c.name===home.name?" current":"")+(c.level>home.level?" locked":"")+(c.name==="Heaven"?" heaven":"");
+   node.className="city-node city-level-"+c.level+" city-style-"+c.kind+(c.name===home.name?" current":"")+(c.name!==home.name?" locked":"")+(c.name==="Heaven"?" heaven":"");
    node.dataset.city=c.name;
    node.setAttribute("aria-label",c.name+(c.name===home.name?", your current city":", city preview"));
    const slot=c.name===home.name?{x:50,y:50}:slots[ordered.findIndex(x=>x.name===c.name)];
@@ -124,7 +125,7 @@
  explorer.querySelector(".explorer-close").addEventListener("click",()=>explorer.classList.remove("open"));
  explorer.addEventListener("click",e=>{if(e.target===explorer)explorer.classList.remove("open")});
  explorer.querySelectorAll("[data-zoom]").forEach(btn=>btn.addEventListener("click",()=>{zoom=Math.max(.85,Math.min(2.4,zoom+Number(btn.dataset.zoom)*.18));explorer.querySelector(".explorer-scene").style.transform="scale("+zoom+")";explorer.querySelector(".explorer-depth").textContent=zoom>1.7?"STREET LEVEL · LANDMARKS AND BUILDINGS REVEALED":zoom>1.2?"DISTRICT LEVEL · NEIGHBOURHOODS REVEALED":"CITY OVERVIEW · ZOOM TO REVEAL DISTRICTS"}));
- $("openCityExplorer")?.addEventListener("click",()=>openExplorer(current().name));
+
  const oldZoomIn=$("cityZoomIn"),oldZoomOut=$("cityZoomOut");
  let homeZoom=.78;
  function applyHomeZoom(){scene.style.transform="translate(-50%,-50%) rotateX(48deg) rotateZ(-32deg) scale("+homeZoom+")"}
@@ -199,11 +200,11 @@
  bindCityBlocks();
  // Live score moments are tappable and open a useful explanation.
  const liveLayer=document.querySelector("#homeCity .city-live-reactions");
- if(liveLayer){liveLayer.style.pointerEvents="none";const watch=new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType!==1)return;n.style.pointerEvents="auto";n.style.cursor="pointer";n.title="Open this resident activity";n.addEventListener("click",()=>{const t=document.querySelector(".toast");if(t){t.textContent="CITY ACTIVITY · "+n.textContent.trim()+" · SAMPLE MEMBER UPDATE";t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}})})));watch.observe(liveLayer,{childList:true});}
+ if(liveLayer){liveLayer.style.pointerEvents="none";const watch=new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType!==1)return;n.style.pointerEvents="auto";n.style.cursor="pointer";n.title="Open resident profile";n.dataset.playerIndex=String(Math.floor(Math.random()*playerRows.length));n.addEventListener("click",()=>openMember(Number(n.dataset.playerIndex)))})));watch.observe(liveLayer,{childList:true});}
  // Independent live city layer: score and milestone reactions float above the architecture.
  const homeSky=document.querySelector("#homeCity .home-sky");
  if(homeSky&&!homeSky.querySelector(".city-live-reactions")){
-  const live=document.createElement("div");live.className="city-live-reactions";live.setAttribute("aria-label","Live resident score activity");homeSky.appendChild(live);
+  const live=document.createElement("div");live.className="city-live-reactions";live.setAttribute("aria-label","Live resident score activity");live.style.pointerEvents="none";homeSky.appendChild(live);
   const moments=[
    ["🧑🏽‍🚀","+240 LP"],["👩🏻","+1,200 LP"],["🧔🏾","−18 LP"],["🧑🏼‍🎤","+5,400 LP"],["👩🏾‍🦱","MILESTONE"],["🧑🏻","+820 LP"],["👨🏽‍🦰","−340 LP"],["👩🏼‍🚀","+2,100 LP"],["🧑🏿","CITY REACHED"],["👩🏽‍💼","+460 LP"],["👨🏾‍🎨","CHALLENGE WON"],["🧑🏾‍💻","−90 LP"]
   ];
@@ -211,8 +212,8 @@
   let momentIndex=0;
   const showMoment=()=>{
    const item=moments[momentIndex%moments.length],pos=positions[(momentIndex*5)%positions.length];momentIndex++;
-   const el=document.createElement("div");el.className="city-live-reaction"+(item[1][0]==="−"?" loss":"");
-   el.style.left=pos[0]+"%";el.style.top=pos[1]+"%";el.classList.add(pos[0]<10?"edge-left":pos[0]>90?"edge-right":"edge-center");el.innerHTML='<span class="avatar">'+item[0]+'</span><b>'+item[1]+'</b>';live.appendChild(el);
+   const el=document.createElement("button");el.type="button";el.className="city-live-reaction"+(item[1][0]==="−"?" loss":"");
+   el.dataset.playerIndex=String(momentIndex%playerRows.length);el.style.pointerEvents="auto";el.style.cursor="pointer";el.style.left=pos[0]+"%";el.style.top=pos[1]+"%";el.classList.add(pos[0]<10?"edge-left":pos[0]>90?"edge-right":"edge-center");el.innerHTML='<span class="avatar">'+item[0]+'</span><b>'+item[1]+'</b>';el.title="Open resident profile";el.addEventListener("click",()=>openMember(Number(el.dataset.playerIndex)));live.appendChild(el);
    requestAnimationFrame(()=>el.classList.add("visible"));
    setTimeout(()=>{el.classList.remove("visible");setTimeout(()=>el.remove(),550)},5200);
   };
