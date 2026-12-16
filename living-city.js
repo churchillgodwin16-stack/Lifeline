@@ -45,7 +45,7 @@
  function miniScene(c){
   const col=palette[c.kind]||palette.origin;
   const buildings=Array.from({length:7},(_,i)=>'<i class="mini-building mb-'+i+'"></i>').join("");
-  return '<div class="mini-world" style="--mini-a:'+col[0]+';--mini-b:'+col[1]+';--mini-c:'+col[2]+'"><div class="mini-sky"></div><div class="mini-road mr-one"></div><div class="mini-road mr-two"></div><div class="mini-park"></div><div class="mini-buildings">'+buildings+'</div><div class="mini-waterline"></div></div>';
+  return '<div class="mini-world" style="--mini-a:'+col[0]+';--mini-b:'+col[1]+';--mini-c:'+col[2]+'"><div class="mini-sky"></div><div class="mini-road mr-one"></div><div class="mini-road mr-two"></div><div class="mini-park"></div><div class="mini-buildings">'+buildings+'</div><div class="mini-waterline"></div><div class="mini-city-lights"></div></div>';
  }
  function layoutExplore(){
   const home=current();
@@ -62,7 +62,7 @@
   cityData.forEach(c=>{
    const node=document.createElement("button");
    node.type="button";
-   node.className="city-node"+(c.name===home.name?" current":"")+(c.level>home.level?" locked":"")+(c.name==="Heaven"?" heaven":"");
+   node.className="city-node city-level-"+c.level+(c.name===home.name?" current":"")+(c.level>home.level?" locked":"")+(c.name==="Heaven"?" heaven":"");
    node.dataset.city=c.name;
    node.setAttribute("aria-label",c.name+(c.name===home.name?", your current city":", city preview"));
    const slot=c.name===home.name?{x:50,y:50}:slots[ordered.findIndex(x=>x.name===c.name)];
