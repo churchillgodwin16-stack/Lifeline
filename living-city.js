@@ -55,15 +55,32 @@
    {x:50,y:89},{x:30,y:76},{x:70,y:63},{x:30,y:50},
    {x:70,y:37},{x:30,y:24},{x:50,y:11}
   ];
-  // One clear ascent: Haven at the foot, Heaven at the summit.
+  const activeIndex=cityData.findIndex(c=>c.name===current().name);
+  const active=Math.max(0,activeIndex);
+  const assigned=new Map([[active,3]]);
+  const earlier=cityData.map((c,i)=>i).filter(i=>i<active).reverse();
+  const later=cityData.map((c,i)=>i).filter(i=>i>active);
+  const leftSlots=[2,1,0],rightSlots=[4,5,6];
+  earlier.forEach((cityIndex,n)=>assigned.set(cityIndex,leftSlots[n]));
+  later.forEach((cityIndex,n)=>assigned.set(cityIndex,rightSlots[n]));
+  // When the current city is near an end, use the remaining free positions
+  // so all seven cities remain visible while the progression order is retained.
+  const freeSlots=[0,1,2,4,5,6].filter(slot=>![...assigned.values()].includes(slot));
+  const unplaced=cityData.map((c,i)=>i).filter(i=>!assigned.has(i));
+  unplaced.forEach((cityIndex,n)=>assigned.set(cityIndex,freeSlots[n]));
+  const cityPositions=new Map();
+  assigned.forEach((slot,cityIndex)=>cityPositions.set(cityIndex,positions[slot]));
   const routes=document.createElementNS("http://www.w3.org/2000/svg","svg");
-  routes.setAttribute("class","progression-routes");routes.setAttribute("viewBox","0 0 1000 1120");routes.setAttribute("preserveAspectRatio","none");routes.setAttribute("aria-hidden","true");
-  cityData.slice(0,6).forEach((c,i)=>{
-   const a=positions[i],b=positions[i+1],x1=a.x*10,y1=a.y*11.2,x2=b.x*10,y2=b.y*11.2;
+  routes.setAttribute("class","progression-routes");routes.setAttribute("viewBox","0 0 1000 1120");
+  routes.setAttribute("preserveAspectRatio","none");routes.setAttribute("aria-hidden","true");
+  cityData.slice(0,-1).forEach((c,i)=>{
+   const a=cityPositions.get(i),b=cityPositions.get(i+1),x1=a.x*10,y1=a.y*11.2,x2=b.x*10,y2=b.y*11.2;
    const mid=(y1+y2)/2,lean=i%2===0?34:-34;
    const d="M "+x1+" "+y1+" C "+(x1+lean)+" "+(mid+25)+" "+(x2-lean)+" "+(mid-25)+" "+x2+" "+y2;
-   const base=document.createElementNS("http://www.w3.org/2000/svg","path");base.setAttribute("d",d);base.setAttribute("class","route-base");routes.appendChild(base);
-   const flash=document.createElementNS("http://www.w3.org/2000/svg","path");flash.setAttribute("d",d);flash.setAttribute("class","route-flash flash-"+i);routes.appendChild(flash);
+   const base=document.createElementNS("http://www.w3.org/2000/svg","path");
+   base.setAttribute("d",d);base.setAttribute("class","route-base");routes.appendChild(base);
+   const flash=document.createElementNS("http://www.w3.org/2000/svg","path");
+   flash.setAttribute("d",d);flash.setAttribute("class","route-flash flash-"+i);routes.appendChild(flash);
   });
   map.appendChild(routes);
   cityData.forEach((c,i)=>{
@@ -71,14 +88,15 @@
    node.className="city-node city-level-"+c.level+" city-style-"+c.kind+(c.name===current().name?" current":"")+(c.name!==current().name?" locked":"")+(c.name==="Heaven"?" heaven":"");
    node.dataset.city=c.name;node.dataset.level=String(c.level);
    node.setAttribute("aria-label",c.name+", level "+c.level+(c.name===current().name?", your current city":", locked city preview"));
-   node.style.left=positions[i].x+"%";node.style.top=positions[i].y+"%";
+   const point=cityPositions.get(i);node.style.left=point.x+"%";node.style.top=point.y+"%";
    node.innerHTML=miniScene(c)+'<span class="city-name">'+esc(c.name)+'</span><span class="node-level">LEVEL '+c.level+'</span>'+(c.name===current().name?'<span class="node-status">YOUR CITY</span>':'<span class="node-lock">🔒</span>');
    node.addEventListener("click",()=>{if(c.name===current().name){$("homeNav")?.click();return}openExplorer(c.name)});
    map.appendChild(node);
   });
-  const hint=$("worldCityHint");if(hint)hint.textContent="Your journey rises from Haven City to Heaven";
+  const hint=$("worldCityHint");if(hint)hint.textContent="Your current city is centred in the connected world";
   const legend=document.querySelector(".map-legend");if(legend)legend.innerHTML="";
  }
+
  const explorer=document.createElement("div");explorer.className="city-explorer-overlay";explorer.id="cityExplorer";
  explorer.innerHTML='<section class="city-explorer"><button class="explorer-close" aria-label="Close city explorer">×</button><div class="explorer-kicker">LIFELINE · CITY DISCOVERY</div><h2 class="explorer-city-name">City</h2><p class="explorer-description"></p><div class="explorer-scene-wrap"><div class="explorer-scene"></div><div class="explorer-zoom"><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="1" aria-label="Zoom in">+</button></div><div class="explorer-depth">CITY OVERVIEW · ZOOM TO REVEAL DISTRICTS</div></div><div class="explorer-layer-title">DISCOVER THIS CITY</div><div class="explorer-districts"></div><div class="explorer-leaders"><div><b>CITY LEADERS</b><small>PUBLIC RANKING · SAMPLE DATA</small></div><div class="leader-row"><span>👑</span><b class="leader-name"></b><strong class="leader-score"></strong></div><p class="explorer-threshold"></p></div><div class="explorer-access"></div></section>';
  document.body.appendChild(explorer);
