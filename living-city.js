@@ -1,0 +1,253 @@
+(()=>{
+ const $=id=>document.getElementById(id), scene=$("cityScene"),feed=$("homeEvents"),map=$("map");
+ if(!scene||!feed||!map)return;
+ const cityData=[
+  {name:"Haven City",level:1,tag:"THE ORIGIN CITY",kind:"origin",accent:"#82d9bd",districts:["Founders Quarter","Market Mile","Riverside Gardens","Old Town"],desc:"The great starting city: welcoming, energetic and full of new journeys.",leader:"Mira Sol",score:"1,499 LP",threshold:"1,500 LP to Verdant Rise"},
+  {name:"Verdant Rise",level:2,tag:"GARDEN CITY",kind:"green",accent:"#a5e2a0",districts:["Canopy Gardens","Lakefront","Civic Market","Hill Residences"],desc:"A greener city of garden avenues, lakeside homes and lively public squares.",leader:"Kelechi North",score:"9,998 LP",threshold:"10,000 LP to Amber Quarter"},
+  {name:"Amber Quarter",level:3,tag:"THE GOLDEN DISTRICT",kind:"amber",accent:"#e7bd78",districts:["Gold Arcade","Lantern Row","Amber Park","Foundry Square"],desc:"Warm stone architecture, grand arcades and busy trading streets define this city.",leader:"Nia West",score:"99,980 LP",threshold:"100,000 LP to Azure Heights"},
+  {name:"Azure Heights",level:4,tag:"THE WATERFRONT CITY",kind:"blue",accent:"#83cde3",districts:["Marina Walk","Glass Harbour","Skyline Promenade","Blue Gardens"],desc:"A modern waterfront of glass towers, bridges, promenades and bright city nights.",leader:"Tariq Vale",score:"249,940 LP",threshold:"250,000 LP to Solstice"},
+  {name:"Solstice",level:5,tag:"THE SUNLIT CAPITAL",kind:"sun",accent:"#f2d48f",districts:["Sun Court","Solar Boulevard","Crescent Gardens","Grand Exchange"],desc:"Monumental avenues, golden architecture and a celebrated civic centre.",leader:"Amara Lux",score:"999,800 LP",threshold:"1,000,000 LP to Sky Palace"},
+  {name:"Sky Palace",level:6,tag:"THE SKY CITY",kind:"sky",accent:"#c6b6f3",districts:["Cloudline","Crown Heights","Aerial Gardens","Summit Plaza"],desc:"A prestigious high-altitude city with elevated parks, dramatic towers and panoramic views.",leader:"Dara Crown",score:"4,999,900 LP",threshold:"5,000,000 LP to Heaven"},
+  {name:"Heaven",level:7,tag:"THE HIGHEST DESTINATION",kind:"heaven",accent:"#ffe7a5",districts:["Celestial Gate","Crown Gardens","Aurora Heights","Eternal Plaza"],desc:"The rarest destination in Lifeline. Heaven is earned through exceptional progress; it is never granted automatically.",leader:"The first Crown awaits",score:"—",threshold:"The highest progression destination"}
+ ];
+ const palette={origin:["#193f49","#347c72","#c4a66e"],green:["#183d39","#3d8060","#a9d69b"],amber:["#4a3427","#9a6339","#f1c77e"],blue:["#163c51","#347f9b","#a5e3ef"],sun:["#56452d","#a87b42","#f5dc9b"],sky:["#302d57","#68639e","#d5c5ff"],heaven:["#51452f","#a98d55","#fff0b9"]};
+ const cityForName=()=>(( $("citylabel")?.textContent||"Haven City").split(" · ")[0]||"Haven City");
+ const current=()=>cityData.find(c=>c.name===cityForName())||cityData[0];
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ function buildingHTML(i,kind="home"){
+  const heights=[44,68,54,82,37,61,73,48,88,56,40,76],widths=[48,57,42,62,50,54,45,58,52,43,61,48],roof=["flat","crown","slant","terrace","dome","flat"];
+  const h=heights[i%heights.length],w=widths[(i*3)%widths.length];
+  return '<i class="real-building roof-'+roof[i%roof.length]+'" style="--bh:'+h+'%;--bw:'+w+'%;--bi:'+i+'"><b class="roofline"></b><b class="facade"></b><b class="side"></b><b class="windows"></b></i>';
+ }
+ function makeHomeScene(){
+  const c=current(),colors=palette[c.kind]||palette.origin;
+  const blocks=[
+   {x:7,y:13,w:25,h:24,n:"MARKET MILE",b:4},
+   {x:38,y:8,w:24,h:27,n:"CIVIC CENTRE",b:5},
+   {x:69,y:14,w:23,h:23,n:"RESIDENCES",b:4},
+   {x:5,y:57,w:27,h:25,n:"OLD TOWN",b:4},
+   {x:38,y:57,w:24,h:26,n:"GRAND EXCHANGE",b:5},
+   {x:69,y:56,w:25,h:26,n:"GARDEN QUARTER",b:4}
+  ];
+  const blocksHTML=blocks.map((b,i)=>'<div class="real-block block-'+i+'" style="left:'+b.x+'%;top:'+b.y+'%;width:'+b.w+'%;height:'+b.h+'%"><div class="block-green"></div><div class="block-buildings">'+Array.from({length:b.b},(_,n)=>buildingHTML(i*3+n)).join("")+'</div><span class="block-label">'+b.n+'</span></div>').join("");
+  const trees=Array.from({length:24},(_,i)=>'<i class="scene-tree" style="left:'+((i*37+9)%94)+'%;top:'+((i*23+11)%87)+'%;--tree:'+((i%3)+1)+'"></i>').join("");
+  const lamps=Array.from({length:18},(_,i)=>'<i class="scene-lamp" style="left:'+((i*29+6)%95)+'%;top:'+((i*17+18)%85)+'%"></i>').join("");
+  const cars=Array.from({length:14},(_,i)=>'<i class="scene-car car-'+(i%7)+'" style="top:'+([18,25,33,41,49,57,65,73,81,29,45,61,77,87][i])+'%;--car-speed:'+(13+(i%5)*3)+'s;animation-delay:-'+(i*1.7)+'s"></i>').join("");
+  scene.innerHTML='<div class="city-terrain"></div><div class="city-river"></div><div class="city-road road-eastwest"></div><div class="city-road road-northsouth"></div><div class="city-road road-diagonal"></div><div class="city-road road-loop"></div><div class="city-road road-branch"></div><div class="city-road-lane lane-one"></div><div class="city-road-lane lane-two"></div><div class="city-green green-one"></div><div class="city-green green-two"></div><div class="city-green green-three"></div>'+blocksHTML+'<div class="city-landmark civic-hall"><span>✦</span><b>'+esc(c.name.toUpperCase())+' HALL</b></div><div class="city-landmark arena"><span>◈</span><b>GRAND ARENA</b></div><div class="city-landmark plaza"><span>✧</span><b>FOUNDERS PLAZA</b></div>'+trees+lamps+cars+'<div class="city-scene-river-label">WATERFRONT PROMENADE</div>';
+  scene.dataset.city=c.name;
+  scene.style.setProperty("--city-accent",c.accent);
+  const heading=$("homeCityName");if(heading)heading.textContent=c.name;
+  const over=document.querySelector(".home-heading .overline");if(over)over.textContent="LEVEL "+c.level+" · "+c.tag;
+  const para=document.querySelector(".home-heading p");if(para)para.textContent=c.desc+" This is your home territory; its private member spaces belong to you.";
+  const status=$("homeStatusSub");if(status)status.textContent=c.districts.length+" districts · City activity · Member opportunities";
+  const dist=$("cityDistricts");if(dist){dist.innerHTML=c.districts.map((d,i)=>'<button data-district="'+esc(d)+'" data-info="'+esc(d+' · Explore its landmarks, members and city opportunities.')+'" style="--x:'+([18,72,73,25][i%4])+'%;--y:'+([45,31,67,77][i%4])+'%">'+esc(d.toUpperCase())+'</button>').join("");dist.querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>openExplorer(c.name,btn.dataset.district)))}
+ }
+ function miniScene(c){
+  const col=palette[c.kind]||palette.origin;
+  const buildings=Array.from({length:9},(_,i)=>'<i class="mini-building mb-'+i+'"></i>').join("");
+  const skyline=c.kind==="origin"?"low-rise neighbourhood":c.kind==="green"?"garden terraces and lakefront villas":c.kind==="amber"?"grand stone arcades and lantern towers":c.kind==="blue"?"glass waterfront towers and bridges":c.kind==="sun"?"monumental golden civic spires":c.kind==="sky"?"elevated sky-palaces and suspended gardens":"celestial crown towers and radiant terraces";
+  return '<div class="mini-world style-'+c.kind+'" data-city-style="'+c.kind+'" aria-label="'+esc(skyline)+'" style="--mini-a:'+col[0]+';--mini-b:'+col[1]+';--mini-c:'+col[2]+'"><div class="mini-sky"></div><div class="mini-road mr-one"></div><div class="mini-road mr-two"></div><div class="mini-park"></div><div class="mini-buildings">'+buildings+'</div><div class="mini-waterline"></div><div class="mini-city-lights"></div><div class="mini-landmark"></div></div>';
+ }
+ function layoutExplore(){
+  const home=current();
+  map.querySelectorAll(".city,.city-node,.constellation-ring,.constellation-energy").forEach(n=>n.remove());
+  map.querySelectorAll(".road").forEach(line=>line.remove());
+  const ring=document.createElement("div");ring.className="constellation-ring";ring.setAttribute("aria-hidden","true");map.appendChild(ring);
+  const energy=document.createElementNS("http://www.w3.org/2000/svg","svg");energy.setAttribute("class","constellation-energy");energy.setAttribute("viewBox","0 0 1000 700");energy.setAttribute("preserveAspectRatio","none");energy.setAttribute("aria-hidden","true");
+  const bolt=document.createElementNS("http://www.w3.org/2000/svg","path");bolt.setAttribute("d","M500 62 L548 70 570 58 610 82 655 76 680 108 730 119 742 150 790 178 778 213 830 246 806 279 845 322 810 350 832 392 785 415 792 458 746 470 728 518 680 510 650 552 604 535 570 570 525 548 500 575 468 548 420 570 390 535 345 551 320 515 272 526 255 485 210 476 220 432 175 405 196 365 153 330 190 295 168 252 214 232 207 190 255 170 270 126 318 132 348 96 394 112 430 78 474 92 Z");bolt.setAttribute("fill","none");bolt.setAttribute("stroke","#83f4ed");bolt.setAttribute("stroke-width","3");bolt.setAttribute("stroke-linejoin","bevel");bolt.setAttribute("vector-effect","non-scaling-stroke");energy.appendChild(bolt);map.appendChild(energy);
+  // Compact seven-city constellation: current city in the middle, six cities
+  // around it. Every city fits in the first Explore screen on mobile Safari.
+  const slots=[
+   {x:50,y:15},{x:80,y:32},{x:80,y:68},
+   {x:50,y:85},{x:20,y:68},{x:20,y:32}
+  ];
+  const ordered=cityData.filter(c=>c.name!==home.name);
+  const points=[];
+  cityData.forEach(c=>{
+   const node=document.createElement("button");
+   node.type="button";
+   node.className="city-node city-level-"+c.level+" city-style-"+c.kind+(c.name===home.name?" current":"")+(c.name!==home.name?" locked":"")+(c.name==="Heaven"?" heaven":"");
+   node.dataset.city=c.name;
+   node.setAttribute("aria-label",c.name+(c.name===home.name?", your current city":", city preview"));
+   const slot=c.name===home.name?{x:50,y:50}:slots[ordered.findIndex(x=>x.name===c.name)];
+   node.style.left=slot.x+"%";node.style.top=slot.y+"%";
+   points.push({x:slot.x,y:slot.y,home:c.name===home.name});
+   node.innerHTML=miniScene(c)+'<span class="city-name">'+esc(c.name)+'</span>';
+   node.addEventListener("click",()=>{if(c.name===home.name){$("homeNav")?.click();return}openExplorer(c.name)});
+   map.appendChild(node);
+  });
+  // A single decorative electric ring visually unites the seven city nodes.
+  // It is a world ornament, not a route or a claim that cities are physically linked.
+  map.querySelectorAll(".road").forEach(line=>line.remove());
+  const hint=$("worldCityHint");if(hint)hint.textContent="";
+  const legend=document.querySelector(".map-legend");if(legend)legend.innerHTML="";
+ }
+ const explorer=document.createElement("div");explorer.className="city-explorer-overlay";explorer.id="cityExplorer";
+ explorer.innerHTML='<section class="city-explorer"><button class="explorer-close" aria-label="Close city explorer">×</button><div class="explorer-kicker">LIFELINE · CITY DISCOVERY</div><h2 class="explorer-city-name">City</h2><p class="explorer-description"></p><div class="explorer-scene-wrap"><div class="explorer-scene"></div><div class="explorer-zoom"><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="1" aria-label="Zoom in">+</button></div><div class="explorer-depth">CITY OVERVIEW · ZOOM TO REVEAL DISTRICTS</div></div><div class="explorer-layer-title">DISCOVER THIS CITY</div><div class="explorer-districts"></div><div class="explorer-leaders"><div><b>CITY LEADERS</b><small>PUBLIC RANKING · SAMPLE DATA</small></div><div class="leader-row"><span>👑</span><b class="leader-name"></b><strong class="leader-score"></strong></div><p class="explorer-threshold"></p></div><div class="explorer-access"></div></section>';
+ document.body.appendChild(explorer);
+ let zoom=1;
+ function openExplorer(name,focus){
+  const c=cityData.find(x=>x.name===name)||cityData[0],home=current(),locked=c.name!==home.name;
+  explorer.querySelector(".explorer-city-name").textContent=c.name;
+  explorer.querySelector(".explorer-description").textContent=c.desc;
+  explorer.querySelector(".explorer-kicker").textContent="CITY "+c.level+" · "+c.tag;
+  const sc=explorer.querySelector(".explorer-scene");sc.innerHTML=miniScene(c)+Array.from({length:12},(_,i)=>'<i class="explorer-tower et-'+i+'"></i>').join("");zoom=1;sc.style.transform="scale(1)";
+  explorer.querySelector(".explorer-depth").textContent="CITY OVERVIEW · ZOOM TO REVEAL DISTRICTS";
+  const layers=[
+   {name:"Districts",detail:"Explore the named districts, their public places and local activity.",icon:"⌂"},
+   {name:"Neighbourhoods",detail:"Move deeper into residential neighbourhoods and see who is active nearby.",icon:"⌖"},
+   {name:"Streets & Routes",detail:"Discover streets, routes, meeting points and movement across the city.",icon:"↗"},
+   {name:"Landmarks & Places",detail:"Discover the city's landmarks, parks, markets and gathering places.",icon:"✦"},
+   {name:"Live Community",detail:"See the city's ongoing member updates, milestones and public events.",icon:"◉"}
+  ];
+  explorer.querySelector(".explorer-layer-title").textContent=locked?"CITY LAYERS · UNLOCKED AFTER ARRIVAL":"FIVE DEEPER CITY LAYERS";
+  explorer.querySelector(".explorer-districts").innerHTML=layers.map((layer,i)=>'<button class="explorer-district layer-card" data-layer="'+i+'" '+(locked?'disabled':'')+'><span>'+layer.icon+'</span><b>0'+(i+1)+' · '+layer.name+'</b><small>'+(locked?'Reach this city to explore':'Tap to enter this layer')+'</small></button>').join("");
+  explorer.querySelectorAll(".explorer-district").forEach(btn=>btn.addEventListener("click",()=>{
+   if(locked)return;
+   const layer=layers[Number(btn.dataset.layer)];
+   explorer.querySelector(".explorer-depth").textContent=layer.name.toUpperCase()+" · "+c.name;
+   explorer.querySelector(".explorer-description").textContent=layer.detail;
+   explorer.querySelectorAll(".explorer-district").forEach(x=>x.classList.toggle("active",x===btn));
+   btn.querySelector("small").textContent="Now exploring · "+c.name;
+   zoom=Math.min(2.4,zoom+.16);sc.style.transform="scale("+zoom+")";
+  }));
+  explorer.querySelector(".leader-name").textContent=c.leader;
+  explorer.querySelector(".leader-score").textContent=c.score;
+  explorer.querySelector(".explorer-threshold").textContent=c.threshold;
+  explorer.querySelector(".explorer-access").textContent=locked?(c.level>home.level?"CITY PREVIEW ONLY · YOU MUST REACH THIS CITY BEFORE ENTERING ITS FIVE LAYERS":"PAST CITY PREVIEW · YOUR CURRENT HOME REMAINS "+home.name):"YOUR CURRENT HOME · FIVE EXPLORATION LAYERS OPEN · LIVE CITY ACTIVITY";
+  explorer.classList.add("open");
+  if(focus){const btn=[...explorer.querySelectorAll(".explorer-district")].find(x=>x.dataset.district===focus);btn?.click()}
+ }
+ explorer.querySelector(".explorer-close").addEventListener("click",()=>explorer.classList.remove("open"));
+ explorer.addEventListener("click",e=>{if(e.target===explorer)explorer.classList.remove("open")});
+ explorer.querySelectorAll("[data-zoom]").forEach(btn=>btn.addEventListener("click",()=>{zoom=Math.max(.85,Math.min(2.4,zoom+Number(btn.dataset.zoom)*.18));explorer.querySelector(".explorer-scene").style.transform="scale("+zoom+")";explorer.querySelector(".explorer-depth").textContent=zoom>1.7?"STREET LEVEL · LANDMARKS AND BUILDINGS REVEALED":zoom>1.2?"DISTRICT LEVEL · NEIGHBOURHOODS REVEALED":"CITY OVERVIEW · ZOOM TO REVEAL DISTRICTS"}));
+
+ const oldZoomIn=$("cityZoomIn"),oldZoomOut=$("cityZoomOut");
+ let homeZoom=.78;
+ function applyHomeZoom(){scene.style.transform="translate(-50%,-50%) rotateX(48deg) rotateZ(-32deg) scale("+homeZoom+")"}
+ oldZoomIn?.addEventListener("click",()=>{homeZoom=Math.min(1.2,homeZoom+.1);applyHomeZoom()});
+ oldZoomOut?.addEventListener("click",()=>{homeZoom=Math.max(.58,homeZoom-.1);applyHomeZoom()});
+ const playerRows=[
+  {name:"Amara Okafor",avatar:"👩🏽‍🦱",lp:"8,420",change:"+240 LP",event:"completed a neighbourhood challenge"},
+  {name:"Tunde Adebayo",avatar:"🧑🏾‍💼",lp:"6,180",change:"+1,200 LP",event:"reached a 7-day milestone"},
+  {name:"Zara Bello",avatar:"👩🏾",lp:"4,960",change:"+85 LP",event:"claimed a new opportunity"},
+  {name:"Daniel Mensah",avatar:"🧔🏿",lp:"3,710",change:"−120 LP",event:"experienced a setback and continued"}
+ ];
+ const profile=document.createElement("div");profile.className="profile-overlay";profile.id="cityMemberProfile";profile.innerHTML='<section class="profile-card"><button class="profile-close" aria-label="Close">×</button><div class="profile-avatar"></div><div class="demo-note">DEMONSTRATION ACCOUNT · NOT A VERIFIED PLAYER</div><h2></h2><p class="profile-city"></p><div class="profile-stats"><div><b class="profile-lp"></b><small>TOTAL LP</small></div><div><b class="profile-gain"></b><small>RECENT MOVEMENT</small></div><div><b class="profile-loss">DEMO</b><small>ACCOUNT TYPE</small></div></div><p class="profile-milestone"></p><div class="profile-actions"><button class="follow-player">FOLLOW</button><button class="connect-player">SEND REQUEST</button></div></section>';document.body.appendChild(profile);
+ function openMember(i){const p=playerRows[i%playerRows.length];profile.querySelector(".profile-avatar").textContent=p.avatar;profile.querySelector("h2").textContent=p.name;profile.querySelector(".profile-city").textContent=current().name+" · DEMONSTRATION MEMBER";profile.querySelector(".profile-lp").textContent=p.lp;profile.querySelector(".profile-gain").textContent=p.change;profile.querySelector(".profile-milestone").textContent="Latest activity: "+p.event;profile.querySelector(".follow-player").textContent="FOLLOW";profile.querySelector(".connect-player").textContent="SEND REQUEST";profile.querySelector(".follow-player").disabled=false;profile.querySelector(".connect-player").disabled=false;profile.classList.add("open")}
+ profile.querySelector(".profile-close").addEventListener("click",()=>profile.classList.remove("open"));profile.addEventListener("click",e=>{if(e.target===profile)profile.classList.remove("open")});profile.querySelector(".follow-player").addEventListener("click",e=>{e.currentTarget.textContent="FOLLOWING ✓";e.currentTarget.disabled=true});profile.querySelector(".connect-player").addEventListener("click",e=>{e.currentTarget.textContent="REQUEST SENT ✓";e.currentTarget.disabled=true});
+ const activity=[
+  ["🏆","Challenge completed",0,"Just now"],["✨","Milestone reached",1,"2 min ago"],["🌟","Opportunity claimed",2,"5 min ago"],["💪","Journey continues",3,"8 min ago"],["🚀","Progress update",0,"12 min ago"]
+ ];
+ function renderFeed(){
+  // The personal board is reserved for the three temporary Godhead prompts.
+  // Resident milestones and profile-discovery activity do not belong here.
+  feed.innerHTML="";
+  feed.style.display="none";
+ }
+
+ // Personal profile: avatar is visible beside the member identity; the name and record
+ // are shown only after a visitor opens the profile.
+ const avatarChoices=["🧑🏽","👩🏽","🧔🏾","👩🏾‍🦱","👨🏿","👩🏻‍🦰","🧑🏾‍💼","👨🏻‍🦱","👩🏿","🧑🏻‍🎨","👨🏽‍🦰","👩🏼‍🚀","🧑🏿‍🚀","👩🏾‍💼","🧔🏻","👨🏾‍🎨"];
+ const ownAvatarKey="lifeline-profile-avatar",ownNameKey="lifeline-profile-display-name";
+ const readStore=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
+ const ownProfile=document.createElement("div");ownProfile.className="profile-overlay own-profile-overlay";ownProfile.id="ownLifelineProfile";
+ ownProfile.innerHTML='<section class="profile-card own-profile-card"><button class="profile-close own-close" aria-label="Close">×</button><div class="own-profile-kicker">YOUR LIFELINE IDENTITY</div><button class="own-avatar-large" type="button" aria-label="Choose your avatar"></button><h2 class="own-profile-name"></h2><label class="own-name-label" for="ownDisplayName">DISPLAY NAME</label><input id="ownDisplayName" class="own-display-name" maxlength="32" placeholder="Choose the name people will see"><div class="avatar-picker-title">CHOOSE YOUR AVATAR</div><div class="avatar-picker"></div><div class="own-profile-stats"><div><b class="own-lp">0</b><small>LP BALANCE</small></div><div><b class="own-city">Haven City</b><small>CURRENT CITY</small></div><div><b class="own-steps">0</b><small>STEPS TAKEN</small></div></div><div class="achievement-heading"><b>YOUR CITY MEDALS</b><small>EVERY ARRIVAL IS KEPT — INCLUDING RETURNS</small></div><div class="own-medal-list"></div><div class="achievement-heading history-heading"><b>YOUR JOURNEY HISTORY</b><small>RISES, RETURNS AND DEMOTIONS</small></div><div class="own-history-list"></div><p class="own-demo-note">This profile is saved on this device for testing. It is not yet connected to a player database.</p><button class="own-profile-done">SAVE PROFILE</button></section>';
+ document.body.appendChild(ownProfile);
+ const drawer=$("notificationDrawer"),menu=$("menuBtn");
+ const avatarTrigger=document.createElement("button");avatarTrigger.className="icon own-avatar-trigger";avatarTrigger.type="button";avatarTrigger.title="Your profile";avatarTrigger.setAttribute("aria-label","Open your profile");avatarTrigger.textContent=readStore(ownAvatarKey,"🧑🏽");menu?.parentNode?.insertBefore(avatarTrigger,menu);
+ if(drawer){const profileEntry=document.createElement("button");profileEntry.className="drawer-profile-entry";profileEntry.type="button";profileEntry.textContent="👤  OPEN MY PROFILE";drawer.appendChild(profileEntry);profileEntry.addEventListener("click",()=>{drawer.classList.remove("open");openOwnProfile()})}
+ function record(){return window.getLifelineJourneyRecord?window.getLifelineJourneyRecord():{achievements:[],history:[],lp:0,steps:0,city:current().name}}
+ function openOwnProfile(){
+  const r=record(),name=readStore(ownNameKey,"");
+  ownProfile.querySelector(".own-avatar-large").textContent=readStore(ownAvatarKey,"🧑🏽");
+  ownProfile.querySelector(".own-profile-name").textContent=name||"Your profile";
+  ownProfile.querySelector("#ownDisplayName").value=name;
+  ownProfile.querySelector(".own-lp").textContent=Number(r.lp||0).toLocaleString();
+  ownProfile.querySelector(".own-city").textContent=r.city||current().name;
+  ownProfile.querySelector(".own-steps").textContent=Number(r.steps||0).toLocaleString();
+  ownProfile.querySelector(".avatar-picker").innerHTML=avatarChoices.map((a,i)=>'<button type="button" class="avatar-choice" data-avatar-index="'+i+'" aria-label="Choose avatar '+(i+1)+'">'+a+'</button>').join("");
+  ownProfile.querySelectorAll(".avatar-choice").forEach((b,i)=>{b.classList.toggle("selected",b.textContent===readStore(ownAvatarKey,"🧑🏽"));b.addEventListener("click",()=>{ownProfile.querySelector(".own-avatar-large").textContent=b.textContent;ownProfile.querySelectorAll(".avatar-choice").forEach(x=>x.classList.toggle("selected",x===b))})});
+  const medals=r.achievements||[];
+  ownProfile.querySelector(".own-medal-list").innerHTML=medals.length?medals.map((m,i)=>'<article class="own-medal"><span class="medal-emblem">🏅</span><div><b>'+esc(m.title||m.city+" Arrival Medal")+'</b><small>'+esc(m.city)+' · '+(m.returnVisit?"RETURN ARRIVAL":"FIRST RECORDED ARRIVAL")+' · '+new Date(m.date).toLocaleDateString()+'</small></div><strong>#'+(medals.length-i)+'</strong></article>').join(""):'<div class="empty-achievements">Your first city medal will appear here when you reach a new city.</div>';
+  const history=r.history||[];
+  ownProfile.querySelector(".own-history-list").innerHTML=history.length?history.slice(0,30).map(h=>'<article class="own-history-item"><span>'+(h.type==="descent"?"↘":"🏙️")+'</span><div><b>'+(h.type==="descent"?"Journey moved down to "+esc(h.city):"Reached "+esc(h.city))+'</b><small>From '+esc(h.from||"the previous stage")+' · '+new Date(h.date).toLocaleDateString()+' · '+Number(h.lp||0).toLocaleString()+' LP</small></div></article>').join(""):'<div class="empty-achievements">Your city rises and returns will be recorded here.</div>';
+  ownProfile.classList.add("open");
+ }
+ avatarTrigger.addEventListener("click",openOwnProfile);
+ ownProfile.querySelector(".own-close").addEventListener("click",()=>ownProfile.classList.remove("open"));
+ ownProfile.addEventListener("click",e=>{if(e.target===ownProfile)ownProfile.classList.remove("open")});
+ ownProfile.querySelector(".own-profile-done").addEventListener("click",()=>{
+  const chosen=ownProfile.querySelector(".own-avatar-large").textContent;
+  const name=ownProfile.querySelector("#ownDisplayName").value.trim();
+  try{localStorage.setItem(ownAvatarKey,chosen);if(name)localStorage.setItem(ownNameKey,name);else localStorage.removeItem(ownNameKey)}catch(e){}
+  avatarTrigger.textContent=chosen;ownProfile.querySelector(".own-profile-name").textContent=name||"Your profile";ownProfile.classList.remove("open");
+ });
+ makeHomeScene();layoutExplore();renderFeed();window.addEventListener("resize",()=>requestAnimationFrame(layoutExplore));
+ // Interactive districts: the city itself responds, not only its controls.
+ function bindCityBlocks(){
+  scene.querySelectorAll(".real-block").forEach((block,i)=>{
+   block.setAttribute("role","button");block.setAttribute("tabindex","0");
+   block.setAttribute("aria-label","Explore "+(block.querySelector(".block-label")?.textContent||"city district"));
+   const activate=()=>{scene.querySelectorAll(".real-block").forEach(x=>x.classList.remove("district-active"));block.classList.add("district-active");const name=block.querySelector(".block-label")?.textContent||"City district";const status=$("homeStatusText");if(status)status.textContent=name+" · DISTRICT OPEN · Tap another neighbourhood to explore.";const sub=$("homeStatusSub");if(sub)sub.textContent="PUBLIC PLACES · RESIDENT ACTIVITY · CITY ROUTES";};
+   block.addEventListener("click",activate);block.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();activate()}});
+  });
+ }
+ bindCityBlocks();
+ // Live score moments are tappable and open a useful explanation.
+ const liveLayer=document.querySelector("#homeCity .city-live-reactions");
+ if(liveLayer){liveLayer.style.pointerEvents="none";const watch=new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType!==1)return;n.style.pointerEvents="auto";n.style.cursor="pointer";n.title="Open resident profile";n.dataset.playerIndex=String(Math.floor(Math.random()*playerRows.length));n.addEventListener("click",()=>openMember(Number(n.dataset.playerIndex)))})));watch.observe(liveLayer,{childList:true});}
+ // Independent live city layer: score and milestone reactions float above the architecture.
+ const homeSky=document.querySelector("#homeCity .home-sky");
+ if(homeSky&&!homeSky.querySelector(".city-live-reactions")){
+  const live=document.createElement("div");live.className="city-live-reactions";live.setAttribute("aria-label","Live resident score activity");live.style.pointerEvents="none";homeSky.appendChild(live);
+  const moments=[
+   ["🧑🏽‍🚀","+240 LP"],["👩🏻","+1,200 LP"],["🧔🏾","−18 LP"],["🧑🏼‍🎤","+5,400 LP"],["👩🏾‍🦱","MILESTONE"],["🧑🏻","+820 LP"],["👨🏽‍🦰","−340 LP"],["👩🏼‍🚀","+2,100 LP"],["🧑🏿","CITY REACHED"],["👩🏽‍💼","+460 LP"],["👨🏾‍🎨","CHALLENGE WON"],["🧑🏾‍💻","−90 LP"]
+  ];
+  const positions=[[8,18],[66,12],[16,42],[70,39],[43,25],[48,58],[6,67],[74,68],[34,76],[53,10],[82,51],[23,57]];
+  let momentIndex=0;
+  const showMoment=()=>{
+   const item=moments[momentIndex%moments.length],pos=positions[(momentIndex*5)%positions.length];momentIndex++;
+   const el=document.createElement("button");el.type="button";el.className="city-live-reaction"+(item[1][0]==="−"?" loss":"");
+   el.dataset.playerIndex=String(momentIndex%playerRows.length);el.style.pointerEvents="auto";el.style.cursor="pointer";el.style.left=pos[0]+"%";el.style.top=pos[1]+"%";el.classList.add(pos[0]<10?"edge-left":pos[0]>90?"edge-right":"edge-center");el.innerHTML='<span class="avatar">'+item[0]+'</span><b>'+item[1]+'</b>';el.title="Open resident profile";el.addEventListener("click",()=>openMember(Number(el.dataset.playerIndex)));live.appendChild(el);
+   requestAnimationFrame(()=>el.classList.add("visible"));
+   setTimeout(()=>{el.classList.remove("visible");setTimeout(()=>el.remove(),550)},5200);
+  };
+  for(let i=0;i<5;i++)setTimeout(showMoment,450+i*900);
+  setInterval(showMoment,1650);
+ }
+ const reactions=$("reactions");
+ if(reactions){
+  reactions.style.pointerEvents="none";
+  const bind=el=>{if(el.dataset.memberBound)return;el.dataset.memberBound="1";el.style.pointerEvents="auto";el.style.cursor="pointer";el.addEventListener("click",()=>openMember(Number(el.dataset.playerIndex||Math.floor(Math.random()*playerRows.length))))};
+  const moments=[
+   {player:0,value:"+240 LP",label:"CHALLENGE WON"},
+   {player:1,value:"+1,200 LP",label:"MILESTONE REACHED"},
+   {player:2,value:"+85 LP",label:"REWARD CLAIMED"},
+   {player:3,value:"−120 LP",label:"JOURNEY SETBACK"},
+   {player:0,value:"CITY REACHED",label:"NEW ARRIVAL"},
+   {player:2,value:"+460 LP",label:"OPPORTUNITY WON"}
+  ];
+  const positions=[[5,50],[95,50],[50,35],[50,65]];
+  let reactionIndex=0;
+  const showExploreReaction=()=>{
+   const item=moments[reactionIndex%moments.length],pos=positions[reactionIndex%positions.length];reactionIndex++;
+   const el=document.createElement("div");el.className="reaction"+(item.value[0]==="−"?" loss":"");
+   el.dataset.playerIndex=String(item.player);
+   el.style.left=pos[0]+"%";el.style.top=pos[1]+"%";
+   el.innerHTML='<span class="avatar">'+playerRows[item.player].avatar+'</span><b>'+item.value+'</b>';
+   el.title=playerRows[item.player].name+" · "+item.label;
+   reactions.appendChild(el);bind(el);
+   requestAnimationFrame(()=>el.classList.add("visible"));
+   setTimeout(()=>{el.classList.remove("visible");setTimeout(()=>el.remove(),450)},4300);
+  };
+  for(let i=0;i<6;i++)setTimeout(showExploreReaction,350+i*420);
+  setInterval(showExploreReaction,1850);
+  reactions.querySelectorAll(".reaction").forEach(bind);
+  new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1&&n.classList.contains("reaction"))bind(n)}))).observe(reactions,{childList:true});
+ }
+ const label=$("citylabel");if(label)new MutationObserver(()=>{makeHomeScene();layoutExplore();renderFeed();bindCityBlocks()}).observe(label,{childList:true,subtree:true,characterData:true});
+ document.querySelectorAll(".city").forEach(n=>n.remove());
+ const credits=$("credits")?.closest(".metric");if(credits){credits.style.cursor="pointer";credits.setAttribute("role","button");credits.setAttribute("tabindex","0");credits.addEventListener("click",()=>document.getElementById("stepCreditPanel")?.classList.add("open"))}
+ window.openLifelineCityExplorer=openExplorer;
+})();
