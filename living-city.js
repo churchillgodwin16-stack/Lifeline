@@ -50,8 +50,11 @@
  }
  function layoutExplore(){
   const home=current();
-  map.querySelectorAll(".city,.city-node").forEach(n=>n.remove());
+  map.querySelectorAll(".city,.city-node,.constellation-ring,.constellation-energy").forEach(n=>n.remove());
   map.querySelectorAll(".road").forEach(line=>line.remove());
+  const ring=document.createElement("div");ring.className="constellation-ring";ring.setAttribute("aria-hidden","true");map.appendChild(ring);
+  const energy=document.createElementNS("http://www.w3.org/2000/svg","svg");energy.setAttribute("class","constellation-energy");energy.setAttribute("viewBox","0 0 1000 700");energy.setAttribute("preserveAspectRatio","none");energy.setAttribute("aria-hidden","true");
+  const bolt=document.createElementNS("http://www.w3.org/2000/svg","path");bolt.setAttribute("d","M500 62 L548 70 570 58 610 82 655 76 680 108 730 119 742 150 790 178 778 213 830 246 806 279 845 322 810 350 832 392 785 415 792 458 746 470 728 518 680 510 650 552 604 535 570 570 525 548 500 575 468 548 420 570 390 535 345 551 320 515 272 526 255 485 210 476 220 432 175 405 196 365 153 330 190 295 168 252 214 232 207 190 255 170 270 126 318 132 348 96 394 112 430 78 474 92 Z");bolt.setAttribute("fill","none");bolt.setAttribute("stroke","#83f4ed");bolt.setAttribute("stroke-width","3");bolt.setAttribute("stroke-linejoin","bevel");bolt.setAttribute("vector-effect","non-scaling-stroke");energy.appendChild(bolt);map.appendChild(energy);
   // Compact seven-city constellation: current city in the middle, six cities
   // around it. Every city fits in the first Explore screen on mobile Safari.
   const slots=[
@@ -73,16 +76,9 @@
    node.addEventListener("click",()=>{if(c.name===home.name){$("homeNav")?.click();return}openExplorer(c.name)});
    map.appendChild(node);
   });
-  // Short, clear route links connect each outer city to the centre without
-  // drawing across city architecture.
-  const width=map.clientWidth,height=map.clientHeight;
-  points.filter(p=>!p.home).forEach(p=>{
-   const x1=width*.5,y1=height*.5,x2=width*p.x/100,y2=height*p.y/100;
-   const dx=x2-x1,dy=y2-y1,line=document.createElement("div");
-   line.className="road";line.style.left=x1+"px";line.style.top=y1+"px";
-   line.style.width=Math.hypot(dx,dy)+"px";line.style.transform="rotate("+Math.atan2(dy,dx)+"rad)";
-   map.insertBefore(line,map.firstChild);
-  });
+  // A single decorative electric ring visually unites the seven city nodes.
+  // It is a world ornament, not a route or a claim that cities are physically linked.
+  map.querySelectorAll(".road").forEach(line=>line.remove());
   const hint=$("worldCityHint");if(hint)hint.textContent="";
   const legend=document.querySelector(".map-legend");if(legend)legend.innerHTML="";
  }
