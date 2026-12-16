@@ -1051,3 +1051,47 @@ body.view-home .city-back-explore{display:inline-flex}
  #exploreWorld .city-node{width:clamp(120px,23vw,164px)!important;height:142px!important}
  #exploreWorld .city-node .mini-buildings{inset:12% 3% 12%!important}
 }
+
+
+/* Final compact seven-city atlas: every destination fits in the first Explore view. */
+#exploreWorld{padding:8px 0 8px!important;min-height:0!important}
+#exploreWorld .world-title{margin:2px 0 4px!important;padding:0 16px!important}
+#exploreWorld .map{
+ position:relative!important;inset:auto!important;width:100%!important;
+ height:660px!important;min-height:660px!important;max-height:660px!important;
+ margin:0!important;overflow:hidden!important;overscroll-behavior:none!important;
+}
+#exploreWorld .progression-routes{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:4!important;pointer-events:none!important}
+#exploreWorld .route-base{fill:none!important;stroke:#a8c9b58c!important;stroke-width:3.2!important;stroke-linecap:round!important;stroke-dasharray:4 8!important}
+#exploreWorld .route-flash{fill:none!important;stroke:#b5f4e0!important;stroke-width:3.8!important;stroke-linecap:round!important;stroke-dasharray:0 1400!important;filter:drop-shadow(0 0 5px #9fffe4)!important;animation:routeSpark 8.4s ease-in-out infinite!important}
+#exploreWorld .city-node,
+#exploreWorld .city-node.current,
+#exploreWorld .city-node.heaven{
+ position:absolute!important;z-index:8!important;width:clamp(112px,34vw,142px)!important;
+ height:104px!important;min-height:104px!important;aspect-ratio:auto!important;
+ padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;filter:none!important;
+ transform:translate(-50%,-50%)!important;
+}
+#exploreWorld .city-node.current{z-index:10!important;width:clamp(122px,36vw,150px)!important;height:116px!important}
+#exploreWorld .city-node .mini-world{position:absolute!important;inset:0 0 18px!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#exploreWorld .city-node .mini-sky{background:transparent!important}
+#exploreWorld .city-node .mini-buildings{inset:8% 4% 10%!important}
+#exploreWorld .city-node .city-name{
+ position:absolute!important;left:50%!important;right:auto!important;bottom:0!important;top:auto!important;
+ transform:translateX(-50%)!important;white-space:nowrap!important;text-align:center!important;
+ padding:4px 8px!important;border:1px solid #a9ddc688!important;border-radius:16px!important;
+ background:#08252de8!important;color:#effff8!important;font-size:9px!important;z-index:12!important;
+}
+#exploreWorld .city-node .node-level,#exploreWorld .city-node .node-lock{display:none!important}
+#exploreWorld .city-node .node-status{display:block!important;position:absolute!important;left:50%!important;right:auto!important;bottom:-15px!important;transform:translateX(-50%)!important;white-space:nowrap!important;font-size:6px!important;letter-spacing:.1em!important;color:#baf2db!important}
+#exploreWorld .city-node.locked:after{display:none!important}
+#exploreWorld .continent{opacity:.18!important}
+#exploreWorld .waterway{opacity:.5!important}
+@media(max-width:430px){
+ #exploreWorld{padding-top:6px!important}
+ #exploreWorld .map{height:620px!important;min-height:620px!important;max-height:620px!important}
+ #exploreWorld .city-node{width:clamp(104px,33vw,130px)!important;height:98px!important;min-height:98px!important}
+ #exploreWorld .city-node.current{width:clamp(112px,35vw,138px)!important;height:108px!important}
+ #exploreWorld .city-node .mini-buildings{inset:7% 2% 9%!important}
+}
