@@ -51,42 +51,55 @@
  function layoutExplore(){
   map.querySelectorAll(".city,.city-node,.constellation-ring,.constellation-energy,.progression-routes").forEach(n=>n.remove());
   map.querySelectorAll(".road").forEach(line=>line.remove());
-  // Keep the original spacious staggered world shape; the member's city occupies the centre.
-  const positions=[
-   {x:50,y:89},{x:25,y:75},{x:75,y:75},{x:50,y:50},
-   {x:75,y:28},{x:25,y:28},{x:50,y:10}
-  ];
-  const activeIndex=Math.max(0,cityData.findIndex(c=>c.name===current().name));
-  const assigned=new Map([[activeIndex,3]]);
-  const freeSlots=[0,1,2,4,5,6];
-  let nextSlot=0;
-  cityData.forEach((c,i)=>{if(i!==activeIndex)assigned.set(i,freeSlots[nextSlot++])});
-  const cityPositions=new Map();
-  assigned.forEach((slot,cityIndex)=>cityPositions.set(cityIndex,positions[slot]));
+
+  // Six free-standing cities, restored to the spacious arrangement in the approved reference.
+  // The seventh progression destination remains in the journey data, but is not a seventh Explore display.
+  const exploreCities=cityData.filter(c=>c.name!=="Heaven");
+  const positions={
+   "Verdant Rise":{x:17,y:34},
+   "Solstice":{x:50,y:19},
+   "Sky Palace":{x:80,y:32},
+   "Haven City":{x:50,y:61},
+   "Amber Quarter":{x:25,y:84},
+   "Azure Heights":{x:79,y:80}
+  };
   const routes=document.createElementNS("http://www.w3.org/2000/svg","svg");
-  routes.setAttribute("class","progression-routes");routes.setAttribute("viewBox","0 0 1000 1120");
-  routes.setAttribute("preserveAspectRatio","none");routes.setAttribute("aria-hidden","true");
-  cityData.slice(0,-1).forEach((c,i)=>{
-   const a=cityPositions.get(i),b=cityPositions.get(i+1),x1=a.x*10,y1=a.y*11.2,x2=b.x*10,y2=b.y*11.2;
-   const mid=(y1+y2)/2,lean=i%2===0?34:-34;
-   const d="M "+x1+" "+y1+" C "+(x1+lean)+" "+(mid+25)+" "+(x2-lean)+" "+(mid-25)+" "+x2+" "+y2;
+  routes.setAttribute("class","progression-routes");
+  routes.setAttribute("viewBox","0 0 1000 1000");
+  routes.setAttribute("preserveAspectRatio","none");
+  routes.setAttribute("aria-hidden","true");
+  const links=[
+   ["Verdant Rise","Haven City","M 170 340 C 270 390 390 500 500 610"],
+   ["Haven City","Amber Quarter","M 500 610 C 440 760 350 820 250 840"],
+   ["Amber Quarter","Azure Heights","M 250 840 C 430 900 620 900 790 800"],
+   ["Azure Heights","Sky Palace","M 790 800 C 900 610 900 430 800 320"],
+   ["Sky Palace","Solstice","M 800 320 C 700 180 610 150 500 190"],
+   ["Solstice","Verdant Rise","M 500 190 C 390 180 270 240 170 340"]
+  ];
+  links.forEach(([from,to,d],i)=>{
    const base=document.createElementNS("http://www.w3.org/2000/svg","path");
    base.setAttribute("d",d);base.setAttribute("class","route-base");routes.appendChild(base);
    const flash=document.createElementNS("http://www.w3.org/2000/svg","path");
    flash.setAttribute("d",d);flash.setAttribute("class","route-flash flash-"+i);routes.appendChild(flash);
   });
   map.appendChild(routes);
-  cityData.forEach((c,i)=>{
+  exploreCities.forEach(c=>{
+   const point=positions[c.name];
+   if(!point)return;
    const node=document.createElement("button");node.type="button";
-   node.className="city-node city-level-"+c.level+" city-style-"+c.kind+(c.name===current().name?" current":"")+(c.name!==current().name?" locked":"")+(c.name==="Heaven"?" heaven":"");
+   node.className="city-node city-level-"+c.level+" city-style-"+c.kind+
+    (c.name===current().name?" current":"")+
+    (c.name!==current().name?" locked":"");
    node.dataset.city=c.name;node.dataset.level=String(c.level);
-   node.setAttribute("aria-label",c.name+", level "+c.level+(c.name===current().name?", your current city":", locked city preview"));
-   const point=cityPositions.get(i);node.style.left=point.x+"%";node.style.top=point.y+"%";
-   node.innerHTML=miniScene(c)+'<span class="city-name">'+esc(c.name)+'</span><span class="node-level">LEVEL '+c.level+'</span>'+(c.name===current().name?'<span class="node-status">YOUR CITY</span>':'<span class="node-lock">🔒</span>');
+   node.setAttribute("aria-label",c.name+", level "+c.level+
+    (c.name===current().name?", your current city":", city preview"));
+   node.style.left=point.x+"%";node.style.top=point.y+"%";
+   node.innerHTML=miniScene(c)+'<span class="city-name">'+esc(c.name)+'</span>'+
+    (c.name===current().name?'<span class="node-status">YOUR CITY</span>':'<span class="node-lock">🔒</span>');
    node.addEventListener("click",()=>{if(c.name===current().name){$("homeNav")?.click();return}openExplorer(c.name)});
    map.appendChild(node);
   });
-  const hint=$("worldCityHint");if(hint)hint.textContent="Your current city is centred in the connected world";
+  const hint=$("worldCityHint");if(hint)hint.textContent="Six cities · one connected world";
   const legend=document.querySelector(".map-legend");if(legend)legend.innerHTML="";
  }
 
