@@ -185,7 +185,7 @@ function takeStep(){
  $("suspenseLabel").textContent="GODHEAD · "+cityFor(lp).toUpperCase();
  $("suspenseMessage").textContent="A new situation is unfolding at "+e.place+".";
  $("stepSceneCaption").textContent="APPROACHING "+e.place.toUpperCase();
- scene.dataset.mood=e.kind;scene.classList.remove("impact");void scene.offsetWidth;scene.classList.add("active");
+ scene.dataset.mood=e.kind;scene.classList.remove("active","impact");void scene.offsetWidth;scene.classList.add("active");
  $("continue").disabled=true;$("continue").textContent="THE MOMENT IS UNFOLDING";
  window.setTimeout(()=>{
   scene.classList.add("impact");lp+=delta;if(delta>0)gains+=delta;else losses+=Math.abs(delta);
