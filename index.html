@@ -231,35 +231,55 @@ $("homeTakeStep").addEventListener("click",takeStep);$("backToCity").addEventLis
 // uses a local daily schedule; real Godhead scheduling and delivery require a secure backend.
 const today=new Date(),dayKey=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-"),dayNumber=Math.floor(new Date(today.getFullYear(),today.getMonth(),today.getDate()).getTime()/86400000);
 const dailyItems=[
- {kind:"OPPORTUNITY",title:"A door opens in your city",description:"Godhead has placed a small opportunity before you. If you want to take it, claim it while it is available.",icon:"🌟",action:"CLAIM OPPORTUNITY",mode:"claim"},
- {kind:"CHALLENGE · QUESTION",title:"A question about your journey",description:"When you face an unexpected setback, what usually helps you decide to continue?",icon:"❔",action:"SUBMIT ANSWER",mode:"question"},
- {kind:"PERSONAL CHECK-UP",title:"How are you today?",description:"Godhead is checking in. Tell us briefly how your journey is going today.",icon:"🌿",action:"SEND RESPONSE",mode:"checkup"},
- {kind:"JOURNEY INTERVIEW",title:"A moment to reflect",description:"What is one thing you hope to achieve as you move toward your next city?",icon:"✧",action:"SUBMIT RESPONSE",mode:"interview"}
+ {id:"reward",kind:"DAILY REWARD",title:"Your daily reward is ready",description:"Your daily reward is waiting. Claim it while this notification is available.",icon:"🏆",action:"CLAIM DAILY REWARD",mode:"claim"},
+ {id:"challenge",kind:"CHALLENGE · QUESTION",title:"A question about your journey",description:"When you face an unexpected setback, what helps you decide to keep moving?",icon:"❔",action:"SUBMIT ANSWER",mode:"question"},
+ {id:"checkup",kind:"PERSONAL CHECK-UP",title:"How are you today?",description:"Godhead is checking in. Tell us briefly how your journey is going today.",icon:"🌿",action:"SEND RESPONSE",mode:"checkup"}
 ];
-const dailyItem=(dayNumber%3===0)?null:dailyItems[dayNumber%dailyItems.length];
-const handledKey="lifeline-handled-"+dayKey,opportunityKey="lifeline-opportunity-window-"+dayKey;
-let itemHandled=(()=>{try{return localStorage.getItem(handledKey)==="yes"}catch(e){return false}})();
-let opportunityState=(()=>{try{return JSON.parse(localStorage.getItem(opportunityKey)||"null")}catch(e){return null}})();
-function saveOpportunityState(){try{localStorage.setItem(opportunityKey,JSON.stringify(opportunityState))}catch(e){}}
-function opportunityIsAvailable(){
- if(!dailyItem||itemHandled)return false;
- const now=Date.now();
- if(!opportunityState){opportunityState={appearances:1,expiresAt:now+90*60*1000,nextAt:0};saveOpportunityState()}
- if(opportunityState.expiresAt&&now>=opportunityState.expiresAt){
-  opportunityState.expiresAt=0;
-  if(opportunityState.appearances<2)opportunityState.nextAt=now+2*60*60*1000;
-  saveOpportunityState();
- }
- if(!opportunityState.expiresAt&&opportunityState.appearances<2&&opportunityState.nextAt&&now>=opportunityState.nextAt){
-  opportunityState.appearances=2;opportunityState.expiresAt=now+90*60*1000;opportunityState.nextAt=0;saveOpportunityState();
- }
- return !!opportunityState.expiresAt&&now<opportunityState.expiresAt;
+const activeDayKey="lifeline-daily-board-"+dayKey;
+const handledItems=(()=>{try{return JSON.parse(localStorage.getItem(activeDayKey)||"{}")}catch(e){return {}}})();
+const itemStates=(()=>{try{return JSON.parse(localStorage.getItem(activeDayKey+"-windows")||"{}")}catch(e){return {}}})();
+let activeMission=null;
+function saveDailyBoard(){try{localStorage.setItem(activeDayKey,JSON.stringify(handledItems));localStorage.setItem(activeDayKey+"-windows",JSON.stringify(itemStates))}catch(e){}}
+function itemIsAvailable(item){
+ if(handledItems[item.id])return false;
+ const now=Date.now();let state=itemStates[item.id];
+ if(!state){state={appearances:1,expiresAt:now+3*60*60*1000,nextAt:0};itemStates[item.id]=state;saveDailyBoard()}
+ if(state.expiresAt&&now>=state.expiresAt){state.expiresAt=0;if(state.appearances<2)state.nextAt=now+2*60*60*1000;saveDailyBoard()}
+ if(!state.expiresAt&&state.appearances<2&&state.nextAt&&now>=state.nextAt){state.appearances=2;state.expiresAt=now+3*60*60*1000;state.nextAt=0;saveDailyBoard()}
+ return !!state.expiresAt&&now<state.expiresAt;
 }
-function openMission(){if(!opportunityIsAvailable())return;showView("home");$("missionKind").textContent=dailyItem.kind;$("missionTitle").textContent=dailyItem.title;$("missionDescription").textContent=dailyItem.description;$("missionSymbol").textContent=dailyItem.icon;$("missionAction").textContent=dailyItem.action;$("missionAnswer").classList.toggle("show",dailyItem.mode!=="claim");$("missionAnswer").value="";$("missionFeedback").textContent="";$("missionOverlay").classList.add("show")}
-function syncCityNotice(){const active=opportunityIsAvailable();$("worldAlert").style.display=active?"block":"none";$("homeAlert").style.display=active?"block":"none";$("notificationsBtn").innerHTML=active?'♧<i class="ping"></i>':'♧';$("drawerItems").innerHTML=active?'<article><span>'+dailyItem.icon+'</span><div><b>'+dailyItem.title+'</b><small>'+dailyItem.kind+' · Available now</small></div></article>':'<p>No active opportunities or challenges right now. Godhead will only interrupt when there is something meaningful for you.</p>'}
-function completeMission(){if(!opportunityIsAvailable())return;if(dailyItem.mode!=="claim"&&!$("missionAnswer").value.trim()){$("missionFeedback").textContent="Please enter your response first.";return}itemHandled=true;try{localStorage.setItem(handledKey,"yes")}catch(e){}$("missionTitle").textContent=dailyItem.mode==="claim"?"Opportunity claimed":"Response received";$("missionDescription").textContent="This item has been completed. It is no longer available. Your city will stay quiet until another meaningful moment is available."; $("missionSymbol").textContent="✨";$("missionKind").textContent="COMPLETED";$("missionAnswer").classList.remove("show");$("missionAction").style.display="none";$("missionFeedback").textContent="";syncCityNotice();setTimeout(()=>{$("missionOverlay").classList.remove("show");$("missionAction").style.display="block"},1300)}
+function availableDailyItems(){return dailyItems.filter(item=>itemIsAvailable(item))}
+function openMission(itemId){
+ const item=dailyItems.find(x=>x.id===itemId);if(!item||!itemIsAvailable(item))return;
+ activeMission=item;showView("home");
+ $("missionKind").textContent=item.kind;$("missionTitle").textContent=item.title;$("missionDescription").textContent=item.description;$("missionSymbol").textContent=item.icon;$("missionAction").textContent=item.action;
+ $("missionAnswer").classList.toggle("show",item.mode!=="claim");$("missionAnswer").value="";$("missionFeedback").textContent="";$("missionOverlay").classList.add("show");
+}
+function syncCityNotice(){
+ const available=availableDailyItems(),active=available.length>0;
+ $("worldAlert").style.display=active?"block":"none";$("homeAlert").style.display=active?"block":"none";
+ $("notificationsBtn").innerHTML=active?'♧<i class="ping"></i>':'♧';
+ const cards=available.map(item=>'<article class="city-feed-item daily-board-item" data-daily-item="'+item.id+'"><span class="member-avatar">'+item.icon+'</span><div><b>'+item.title+'</b><small>'+item.kind+' · Available now</small></div><strong class="member-lp">OPEN</strong></article>').join("");
+ $("homeEvents").innerHTML=cards;
+ $("homeEvents").style.display=active?"flex":"none";
+ $("homeEvents").querySelectorAll("[data-daily-item]").forEach(el=>el.addEventListener("click",()=>openMission(el.dataset.dailyItem)));
+ $("drawerItems").innerHTML=cards||'<p>No active rewards, challenges or check-ins right now.</p>';
+ $("drawerItems").querySelectorAll("[data-daily-item]").forEach(el=>el.addEventListener("click",()=>{$("notificationDrawer").classList.remove("open");openMission(el.dataset.dailyItem)}));
+}
+function completeMission(){
+ const item=activeMission;if(!item||!itemIsAvailable(item))return;
+ if(item.mode!=="claim"&&!$("missionAnswer").value.trim()){$("missionFeedback").textContent="Please enter your response first.";return}
+ handledItems[item.id]=true;saveDailyBoard();
+ $("missionTitle").textContent=item.mode==="claim"?"Reward claimed":"Response received";
+ $("missionDescription").textContent="Thank you. This item has been completed and has been removed from your city board.";
+ $("missionSymbol").textContent="✨";$("missionKind").textContent="COMPLETED";$("missionAnswer").classList.remove("show");$("missionAction").style.display="none";$("missionFeedback").textContent="";
+ syncCityNotice();setTimeout(()=>{$("missionOverlay").classList.remove("show");$("missionAction").style.display="block";activeMission=null},1300)
+}
 setInterval(syncCityNotice,30000);
-$("worldAlert").addEventListener("click",e=>{e.stopPropagation();openMission()});$("homeAlert").addEventListener("click",openMission);$("missionAction").addEventListener("click",completeMission);$("missionClose").addEventListener("click",()=>$("missionOverlay").classList.remove("show"));
+$("worldAlert").addEventListener("click",e=>{e.stopPropagation();showView("home");$("homeEvents").scrollIntoView({block:"nearest",behavior:"smooth"})});
+$("homeAlert").addEventListener("click",()=>{$("homeEvents").scrollIntoView({block:"nearest",behavior:"smooth"})});
+$("missionAction").addEventListener("click",completeMission);
+$("missionClose").addEventListener("click",()=>{$("missionOverlay").classList.remove("show");activeMission=null});
 let cityZoom=.78;function setCityZoom(){const scene=$("cityScene");if(scene)scene.style.transform="translate(-50%,-50%) rotateX(53deg) rotateZ(-37deg) scale("+cityZoom+")"}$("cityZoomIn").addEventListener("click",()=>{cityZoom=Math.min(1.12,cityZoom+.1);setCityZoom()});$("cityZoomOut").addEventListener("click",()=>{cityZoom=Math.max(.55,cityZoom-.1);setCityZoom()});$("cityDistricts").querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>{$("homeStatusText").textContent=btn.dataset.district.toUpperCase()+" · "+btn.dataset.info;$("homeStatusSub").textContent="MEMBER DISTRICT · HAVEN CITY"}));const reactions=$("reactions"),pool=[["🧑🏽‍🚀","+240 LP"],["👩🏻","+1.2K LP"],["🧔🏾","−18 LP"],["🧑🏼‍🎤","+5.4K LP"],["👩🏾‍🦱","Milestone"],["🧑🏻","+820 LP"],["👨🏽‍🦰","−340 LP"],["👩🏼‍🚀","+2.1K LP"],["🧑🏿","City reached"]];let ri=0,slots=[[9,44],[29,20],[68,36],[72,62],[38,66],[54,29],[12,64],[84,46],[45,82],[58,55],[25,49],[77,17]];function addReaction(){const old=reactions.querySelector(".reaction:not(.visible)");const el=old||document.createElement("div");if(!old)reactions.appendChild(el);const item=pool[ri++%pool.length],slot=slots[(ri*5)%slots.length];el.className="reaction"+(item[1][0]==="−"?" loss":"");el.style.left=slot[0]+"%";el.style.top=slot[1]+"%";el.innerHTML='<span class="avatar">'+item[0]+'</span><b>'+item[1]+'</b>';requestAnimationFrame(()=>el.classList.add("visible"));setTimeout(()=>el.classList.remove("visible"),7000)}
 for(let i=0;i<4;i++)setTimeout(addReaction,i*1100+500);setInterval(addReaction,2600);render();syncCityNotice();showView("home");
 document.querySelectorAll(".city").forEach(c=>c.addEventListener("click",()=>{const t=document.querySelector(".toast");if(c.dataset.city===cityFor(lp)){showView("home");t.textContent="WELCOME HOME · "+c.dataset.city.toUpperCase()+" · FULL MEMBER ACCESS"}else{t.textContent="CITY RESTRICTED · "+c.dataset.city.toUpperCase()+" · PUBLIC OVERVIEW ONLY"}setTimeout(()=>t.textContent="A WORLD IN MOTION · CONNECTED JOURNEYS",3000)}));
