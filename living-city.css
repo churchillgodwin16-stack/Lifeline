@@ -967,3 +967,41 @@ body.view-home .city-back-explore{display:inline-flex}
  background:transparent!important;border:0!important;box-shadow:none!important;
 }
 #exploreWorld .city-node.heaven{border:0!important;background:transparent!important;box-shadow:none!important}
+
+/* Messages are separate from notifications and always sit above the city heading. */
+.drawer{z-index:120!important}
+#notificationDrawer.open{z-index:120!important}
+.profile-overlay{z-index:160!important}
+.lifeline-messages-overlay{position:fixed;inset:0;z-index:180;display:none;align-items:center;justify-content:center;padding:14px;background:#04151cf2;backdrop-filter:blur(12px)}
+.lifeline-messages-overlay.open{display:flex}
+.lifeline-messages-card{width:min(520px,100%);height:min(690px,88dvh);display:flex;flex-direction:column;overflow:hidden;border:1px solid #8bd6bc77;border-radius:22px;background:linear-gradient(160deg,#173c43,#081e29);box-shadow:0 25px 90px #000b}
+.lifeline-messages-card>header{height:auto;min-height:66px;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #8bd6bc33}
+.lifeline-messages-card>header small,.conversation-head small{display:block;color:#9dc9bc;font-size:9px;letter-spacing:.15em}
+.lifeline-messages-card>header h2{margin:3px 0 0;font-size:21px}
+.messages-close{width:36px;height:36px;border:1px solid #8bd6bc55;border-radius:50%;background:#0d3038;color:#e5f7ed;font-size:22px}
+.messages-content{flex:1;min-height:0;overflow:auto;padding:14px}
+.messages-empty{min-height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#e3f5ed}
+.messages-empty>span{font-size:34px;color:#9ce4ca;margin-bottom:12px}
+.messages-empty p{max-width:260px;color:#a8c3bc;font-size:12px;line-height:1.5}
+.messages-empty.compact{min-height:180px}
+.messages-thread{width:100%;display:flex;align-items:center;gap:12px;padding:13px 7px;border:0;border-bottom:1px solid #8bd6bc22;background:transparent;color:#e9f7f0;text-align:left}
+.thread-avatar{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#21464b;font-size:21px}
+.messages-thread span:nth-child(2){flex:1;min-width:0}
+.messages-thread small{display:block;max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9dbbb4;font-size:10px;margin-top:4px}
+.messages-thread i{font-size:8px;color:#a9ead2;font-style:normal}
+.conversation-head{display:flex;align-items:center;gap:12px;padding:4px 0 14px;border-bottom:1px solid #8bd6bc33}
+.conversation-head>div{display:flex;flex-direction:column;gap:3px}
+.conversation-back{border:1px solid #8bd6bc55;border-radius:50%;width:36px;height:36px;background:#0d3038;color:#e9f7f0;font-size:19px}
+.conversation-messages{display:flex;flex-direction:column;gap:9px;min-height:200px;max-height:calc(88dvh - 210px);overflow:auto;padding:14px 2px}
+.message-bubble{max-width:82%;padding:10px 13px;border:1px solid #8bd6bc33;border-radius:15px;background:#153943;color:#e6f6ed;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.message-bubble.mine{align-self:flex-end;background:#1c594e;border-color:#a1e7c477}
+.message-bubble.theirs{align-self:flex-start}
+.message-compose{display:flex;gap:8px;padding-top:10px;border-top:1px solid #8bd6bc33}
+.message-compose input{flex:1;min-width:0;padding:12px;border:1px solid #8bd6bc55;border-radius:14px;background:#071b25;color:#effaf4;font-size:13px}
+.message-compose button,.accept-message-request{padding:11px 15px;border:1px solid #a6e8c977;border-radius:14px;background:#a9eacb;color:#092b2b;font-weight:800;font-size:10px}
+.accept-message-request{width:100%;margin:8px 0}
+.profile-actions{flex-wrap:wrap}
+.profile-actions .message-player{flex-basis:100%;background:#a9eacb;color:#092b2b}
+@media(max-width:620px){.lifeline-messages-card{height:calc(100dvh - 28px);border-radius:18px}.messages-content{padding:12px}.message-compose input{font-size:16px}}
+/* The notifications panel must cover the city introduction and its text. */
+.drawer{z-index:140!important;max-height:calc(100dvh - 90px);overflow:auto}
