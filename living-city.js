@@ -51,22 +51,16 @@
  function layoutExplore(){
   map.querySelectorAll(".city,.city-node,.constellation-ring,.constellation-energy,.progression-routes").forEach(n=>n.remove());
   map.querySelectorAll(".road").forEach(line=>line.remove());
+  // Keep the original spacious staggered world shape; the member's city occupies the centre.
   const positions=[
-   {x:50,y:89},{x:30,y:76},{x:70,y:63},{x:30,y:50},
-   {x:70,y:37},{x:30,y:24},{x:50,y:11}
+   {x:50,y:89},{x:25,y:75},{x:75,y:75},{x:50,y:50},
+   {x:75,y:28},{x:25,y:28},{x:50,y:10}
   ];
   const activeIndex=Math.max(0,cityData.findIndex(c=>c.name===current().name));
   const assigned=new Map([[activeIndex,3]]);
-  const leftSlots=[2,1,0],rightSlots=[4,5,6];
-  const earlier=cityData.map((c,i)=>i).filter(i=>i<activeIndex).reverse();
-  const later=cityData.map((c,i)=>i).filter(i=>i>activeIndex);
-  earlier.slice(0,3).forEach((cityIndex,n)=>assigned.set(cityIndex,leftSlots[n]));
-  later.slice(0,3).forEach((cityIndex,n)=>assigned.set(cityIndex,rightSlots[n]));
-  const overflowEarlier=earlier.slice(3),overflowLater=later.slice(3);
-  const freeLeft=leftSlots.filter(slot=>![...assigned.values()].includes(slot));
-  const freeRight=rightSlots.filter(slot=>![...assigned.values()].includes(slot));
-  overflowEarlier.forEach((cityIndex,n)=>assigned.set(cityIndex,freeRight[n]));
-  overflowLater.forEach((cityIndex,n)=>assigned.set(cityIndex,freeLeft[n]));
+  const freeSlots=[0,1,2,4,5,6];
+  let nextSlot=0;
+  cityData.forEach((c,i)=>{if(i!==activeIndex)assigned.set(i,freeSlots[nextSlot++])});
   const cityPositions=new Map();
   assigned.forEach((slot,cityIndex)=>cityPositions.set(cityIndex,positions[slot]));
   const routes=document.createElementNS("http://www.w3.org/2000/svg","svg");
