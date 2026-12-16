@@ -719,3 +719,27 @@ background-size:25% 25%;opacity:.8}
 #exploreWorld .city-node{transition:transform .3s,filter .3s,opacity .3s}
 #exploreWorld .city-node:hover{filter:brightness(1.16)!important}
 @media(max-width:620px){.city-explore-entry{top:18px!important;right:12px!important;max-width:154px!important}.home-events{bottom:calc(env(safe-area-inset-bottom,0px) + 88px)!important}}
+
+/* Distinct visual scale and architectural character across the seven ranked cities */
+#exploreWorld .city-node.city-level-1{--city-scale:.78;filter:saturate(.82) brightness(.86)}
+#exploreWorld .city-node.city-level-2{--city-scale:.86}
+#exploreWorld .city-node.city-level-3{--city-scale:.94}
+#exploreWorld .city-node.city-level-4{--city-scale:1}
+#exploreWorld .city-node.city-level-5{--city-scale:1.06}
+#exploreWorld .city-node.city-level-6{--city-scale:1.12}
+#exploreWorld .city-node.city-level-7{--city-scale:1.18}
+#exploreWorld .city-node{transform:translate(-50%,-50%) scale(var(--city-scale,.9))!important}
+#exploreWorld .city-node.current{transform:translate(-50%,-50%) scale(var(--city-scale,1))!important}
+#exploreWorld .city-node.city-level-1 .mini-building{height:calc(var(--mb-height,60%) * .78)!important}
+#exploreWorld .city-node.city-level-2 .mini-building{filter:saturate(1.12)!important}
+#exploreWorld .city-node.city-level-3 .mini-building{filter:sepia(.18) saturate(1.25)!important}
+#exploreWorld .city-node.city-level-4 .mini-building{filter:hue-rotate(12deg) saturate(1.25)!important}
+#exploreWorld .city-node.city-level-5 .mini-building{filter:brightness(1.13) saturate(1.3)!important}
+#exploreWorld .city-node.city-level-6 .mini-building{filter:brightness(1.2) saturate(1.35) drop-shadow(0 0 4px #c6b6f388)!important}
+#exploreWorld .city-node.city-level-7 .mini-building{filter:brightness(1.35) saturate(1.5) drop-shadow(0 0 7px #ffe7a5bb)!important}
+#exploreWorld .city-node.city-level-5 .mini-world{box-shadow:0 0 18px #f2d48f44!important}
+#exploreWorld .city-node.city-level-6 .mini-world{box-shadow:0 0 24px #c6b6f366!important}
+#exploreWorld .city-node.city-level-7 .mini-world{box-shadow:0 0 32px #ffe7a599!important}
+#exploreWorld .mini-city-lights{position:absolute;inset:18% 10% 28%;z-index:5;pointer-events:none;background:radial-gradient(circle at 20% 58%,#fff4bd 0 1px,transparent 2px),radial-gradient(circle at 42% 40%,#fff4bd 0 1px,transparent 2px),radial-gradient(circle at 68% 52%,#fff4bd 0 1px,transparent 2px),radial-gradient(circle at 84% 34%,#fff4bd 0 1px,transparent 2px);opacity:.45}
+#exploreWorld .city-level-6 .mini-city-lights,#exploreWorld .city-level-7 .mini-city-lights{opacity:.95;filter:drop-shadow(0 0 4px #fff0ae);animation:miniLightPulse 3s ease-in-out infinite alternate}
+@keyframes miniLightPulse{from{opacity:.55}to{opacity:1}}
