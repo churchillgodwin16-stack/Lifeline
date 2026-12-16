@@ -69,3 +69,5 @@ background-size:25% 25%;opacity:.8}
  .home-status{bottom:102px}
 }
 @media(prefers-reduced-motion:reduce){#cityScene .city-car{animation:none}}
+
+.credit-packages{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0}.credit-packages article{padding:12px 5px;text-align:center;border:1px solid #8bd6bc44;border-radius:12px;background:#0a2830;font-size:11px}.credit-packages b{display:block;color:#a7efd5;font-size:13px;margin-top:5px}.heaven-city .district{background:linear-gradient(145deg,#b69b62aa,#436d67aa);box-shadow:0 0 32px #ffe4a766}.heaven-city .buildings{filter:drop-shadow(0 0 14px #ffe5a9)}.heaven-city .city-name{color:#ffe5a9;border-color:#f4d28c99}
