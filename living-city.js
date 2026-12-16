@@ -50,7 +50,8 @@
  function layoutExplore(){
   const home=current();
   map.querySelectorAll(".city,.city-node").forEach(n=>n.remove());
-  const radiusX=34,radiusY=34;
+  const radiusX=34,radiusY=34,points=[];
+  map.querySelectorAll(".road").forEach(line=>line.remove());
   cityData.forEach(c=>{
    const node=document.createElement("button");
    node.type="button";
@@ -66,9 +67,20 @@
    }
    node.style.left=x+"%";
    node.style.top=y+"%";
+   points.push({level:c.level,x,y});
    node.innerHTML=miniScene(c)+'<span class="city-name">'+esc(c.name)+'</span>';
    node.addEventListener("click",()=>{if(c.name===home.name){$("homeNav")?.click();return}openExplorer(c.name)});
    map.appendChild(node);
+  });
+  const width=map.clientWidth,height=map.clientHeight;
+  points.sort((a,b)=>a.level-b.level);
+  points.forEach((p,i)=>{
+   const q=points[i+1];if(!q)return;
+   const x1=p.x/100*width,y1=p.y/100*height,x2=q.x/100*width,y2=q.y/100*height;
+   const dx=x2-x1,dy=y2-y1,line=document.createElement("div");
+   line.className="road";line.style.left=x1+"px";line.style.top=y1+"px";
+   line.style.width=Math.hypot(dx,dy)+"px";line.style.transform="rotate("+Math.atan2(dy,dx)+"rad)";
+   map.insertBefore(line,map.firstChild);
   });
   const hint=$("worldCityHint");if(hint)hint.textContent="";
   const legend=document.querySelector(".map-legend");if(legend)legend.innerHTML="";
