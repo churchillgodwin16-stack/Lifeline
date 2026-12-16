@@ -707,3 +707,15 @@ background-size:25% 25%;opacity:.8}
 #exploreWorld #reactions .reaction.edge-right.visible{transform:translate(-100%,0) scale(1)!important}
 #exploreWorld #reactions .reaction.edge-center{transform:translate(-50%,7px) scale(.94)!important}
 #exploreWorld #reactions .reaction.edge-center.visible{transform:translate(-50%,0) scale(1)!important}
+
+/* City progression and home-board clarity */
+.city-explore-entry{top:20px!important;right:18px!important;bottom:auto!important;left:auto!important;z-index:18!important;max-width:190px!important}
+.home-events{z-index:15!important;bottom:112px!important;top:auto!important}
+.home-step{z-index:12!important}
+.city-node.locked{filter:saturate(.62) brightness(.78)!important;opacity:.92!important}
+.city-node.locked .mini-world:after{content:"LOCKED";position:absolute;z-index:8;left:50%;top:48%;transform:translate(-50%,-50%);padding:4px 8px;border-radius:12px;color:#f5e6bd;background:#101d25dd;border:1px solid #e5d09a77;font-size:7px;font-weight:900;letter-spacing:.14em}
+.city-node.current{filter:none!important}
+.city-node.current .mini-world{filter:drop-shadow(0 0 16px var(--mini-c))}
+#exploreWorld .city-node{transition:transform .3s,filter .3s,opacity .3s}
+#exploreWorld .city-node:hover{filter:brightness(1.16)!important}
+@media(max-width:620px){.city-explore-entry{top:18px!important;right:12px!important;max-width:154px!important}.home-events{bottom:calc(env(safe-area-inset-bottom,0px) + 88px)!important}}
