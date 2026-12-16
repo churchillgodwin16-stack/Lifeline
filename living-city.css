@@ -461,3 +461,62 @@ background-size:25% 25%;opacity:.8}
  #exploreWorld .world-live-board{bottom:8px!important}
 }
 @media(prefers-reduced-motion:reduce){#homeCity #cityScene .scene-lamp,#homeCity #cityScene .real-building .windows{animation:none!important}}
+
+
+/* EXPLORE RESTORE — independent city scenes, open space and unobstructed live reactions */
+#exploreWorld .world-title{z-index:8!important;top:14px!important}
+#exploreWorld .world-title h1{margin:0!important}
+#exploreWorld .map{position:absolute!important;inset:0!important;min-height:1120px!important;height:1120px!important;overflow:visible!important;padding:0!important}
+#exploreWorld .continent{opacity:.22!important}
+#exploreWorld .waterway{opacity:.65!important}
+#exploreWorld .road{z-index:1!important;opacity:.85!important}
+#exploreWorld .city-node{
+ position:absolute!important;z-index:15!important;
+ width:clamp(132px,28vw,184px)!important;height:150px!important;
+ min-height:150px!important;overflow:visible!important;
+ border:0!important;border-radius:0!important;background:transparent!important;
+ box-shadow:none!important;padding:0!important;outline:0!important;
+}
+#exploreWorld .city-node .mini-world{
+ position:absolute!important;inset:0 0 18px!important;overflow:visible!important;
+ border:0!important;border-radius:0!important;background:transparent!important;
+ box-shadow:none!important;
+}
+#exploreWorld .city-node .mini-sky{border-radius:50%!important;opacity:.55!important}
+#exploreWorld .city-node .mini-buildings{inset:12% 4% 12%!important;filter:drop-shadow(0 9px 9px #06151caa)!important}
+#exploreWorld .city-node .mini-building{border:1px solid #cce2bd77!important;box-shadow:0 0 12px #f2d58a33!important}
+#exploreWorld .city-node .city-name{
+ display:block!important;position:absolute!important;z-index:18!important;
+ left:50%!important;right:auto!important;bottom:0!important;transform:translateX(-50%)!important;
+ padding:3px 8px!important;border:0!important;border-radius:12px!important;
+ background:#09232a9c!important;color:#d9eee5!important;
+ font-size:9px!important;font-weight:650!important;letter-spacing:.05em!important;
+ white-space:nowrap!important;box-shadow:none!important;
+}
+#exploreWorld .city-node .node-level,#exploreWorld .city-node .node-status,
+#exploreWorld .city-node.locked:after{display:none!important;content:none!important}
+#exploreWorld .city-node.current .city-name{color:#baf2dc!important}
+#exploreWorld .city-node .mini-road,#exploreWorld .city-node .mini-park,
+#exploreWorld .city-node .mini-waterline{opacity:.5!important}
+#exploreWorld #reactions{position:absolute!important;inset:0!important;z-index:30!important;overflow:visible!important;pointer-events:none!important}
+#exploreWorld #reactions .reaction{z-index:31!important;pointer-events:auto!important}
+#exploreWorld .world-live-board{display:none!important}
+#exploreWorld .world-subtitle,#exploreWorld .toast,.map-legend{display:none!important}
+
+/* iPhone Safari: keep the step action above the browser's bottom toolbar. */
+#homeCity .home-step{
+ position:fixed!important;left:50%!important;transform:translateX(-50%)!important;
+ bottom:calc(env(safe-area-inset-bottom,0px) + 112px)!important;
+ z-index:100!important;width:min(360px,calc(100vw - 28px))!important;
+}
+#homeCity .home-heading{position:absolute!important;top:14px!important;left:16px!important;right:16px!important;z-index:45!important;pointer-events:none!important}
+#homeCity .home-heading p{max-width:34ch!important;text-shadow:0 2px 8px #06151c!important}
+#homeCity .city-map-viewport{z-index:2!important}
+#homeCity .city-live-reactions{z-index:28!important}
+#homeCity .home-events{z-index:38!important;bottom:150px!important}
+@media(max-width:620px){
+ #exploreWorld .map{height:1120px!important;min-height:1120px!important}
+ #exploreWorld .city-node{width:clamp(122px,35vw,150px)!important;height:132px!important;min-height:132px!important}
+ #homeCity .home-step{bottom:calc(env(safe-area-inset-bottom,0px) + 112px)!important}
+ #homeCity .home-events{bottom:150px!important;max-height:24%!important}
+}
