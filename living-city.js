@@ -32,7 +32,7 @@
   const blocksHTML=blocks.map((b,i)=>'<div class="real-block block-'+i+'" style="left:'+b.x+'%;top:'+b.y+'%;width:'+b.w+'%;height:'+b.h+'%"><div class="block-green"></div><div class="block-buildings">'+Array.from({length:b.b},(_,n)=>buildingHTML(i*3+n)).join("")+'</div><span class="block-label">'+b.n+'</span></div>').join("");
   const trees=Array.from({length:24},(_,i)=>'<i class="scene-tree" style="left:'+((i*37+9)%94)+'%;top:'+((i*23+11)%87)+'%;--tree:'+((i%3)+1)+'"></i>').join("");
   const lamps=Array.from({length:18},(_,i)=>'<i class="scene-lamp" style="left:'+((i*29+6)%95)+'%;top:'+((i*17+18)%85)+'%"></i>').join("");
-  const cars=Array.from({length:7},(_,i)=>'<i class="scene-car car-'+i+'" style="top:'+([22,38,49,66,75,31,58][i])+'%;animation-delay:-'+(i*2.1)+'s"></i>').join("");
+  const cars=Array.from({length:5},(_,i)=>'<i class="scene-car car-'+i+'" style="top:'+([22,38,49,66,75,31,58][i])+'%;animation-delay:-'+(i*2.1)+'s"></i>').join("");
   scene.innerHTML='<div class="city-terrain"></div><div class="city-river"></div><div class="city-road road-eastwest"></div><div class="city-road road-northsouth"></div><div class="city-road road-diagonal"></div><div class="city-road road-loop"></div><div class="city-road road-branch"></div><div class="city-road-lane lane-one"></div><div class="city-road-lane lane-two"></div><div class="city-green green-one"></div><div class="city-green green-two"></div><div class="city-green green-three"></div>'+blocksHTML+'<div class="city-landmark civic-hall"><span>✦</span><b>'+esc(c.name.toUpperCase())+' HALL</b></div><div class="city-landmark arena"><span>◈</span><b>GRAND ARENA</b></div><div class="city-landmark plaza"><span>✧</span><b>FOUNDERS PLAZA</b></div>'+trees+lamps+cars+'<div class="city-scene-river-label">WATERFRONT PROMENADE</div>';
   scene.dataset.city=c.name;
   scene.style.setProperty("--city-accent",c.accent);
@@ -49,13 +49,16 @@
  }
  function layoutExplore(){
   const home=current(),positions=[[50,51],[50,13],[17,30],[83,30],[17,75],[83,75],[50,89]];
-  map.querySelectorAll(".city").forEach(n=>n.remove());
-  cityData.forEach((c,i)=>{
+  map.querySelectorAll(".city,.city-node").forEach(n=>n.remove());
+  const higher=cityData.filter(c=>c.level>home.level).sort((a,b)=>b.level-a.level);
+  const lower=cityData.filter(c=>c.level<home.level).sort((a,b)=>b.level-a.level);
+  const ordered=[home,...higher,...lower];
+  ordered.forEach((c,i)=>{
    const node=document.createElement("button");node.type="button";node.className="city-node"+(c.name===home.name?" current":"")+(c.level>home.level?" locked":"")+(c.name==="Heaven"?" heaven":"");
    node.dataset.city=c.name;node.setAttribute("aria-label",c.name+(c.name===home.name?", your current city":", public preview, locked"));
    const pos=positions[i];node.style.left=pos[0]+"%";node.style.top=pos[1]+"%";
    node.innerHTML=miniScene(c)+'<span class="node-level">CITY '+c.level+'</span><span class="city-name">'+esc(c.name)+'</span>'+(c.name===home.name?'<span class="node-status">YOUR HOME</span>':'<span class="node-lock">'+(c.level>home.level?"🔒":"◇")+'</span>');
-   node.addEventListener("click",()=>{if(c.name===home.name){if(typeof window.showLifelineView==="function")window.showLifelineView("home");else{$("homeNav")?.click()}return}openExplorer(c.name)});
+   node.addEventListener("click",()=>{if(c.name===home.name){$("homeNav")?.click();return}openExplorer(c.name)});
    map.appendChild(node);
   });
   const hint=$("worldCityHint");if(hint)hint.textContent=home.name+" · Your home city · Level "+home.level;
