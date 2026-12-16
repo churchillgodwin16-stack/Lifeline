@@ -2,7 +2,7 @@
  const $=id=>document.getElementById(id), scene=$("cityScene"),feed=$("homeEvents"),map=$("map");
  if(!scene||!feed||!map)return;
  const cityData=[
-  {name:"Haven City",level:1,tag:"THE ORIGIN CITY",kind:"origin",accent:"#82d9bd",districts:["Founders Quarter","Market Mile","Riverside Gardens","Old Town"],desc:"The great starting city: welcoming, energetic and full of new journeys.",leader:"Mira Sol",score:"999,950 LP",threshold:"1,000,000 LP to Verdant Rise"},
+  {name:"Haven City",level:1,tag:"THE ORIGIN CITY",kind:"origin",accent:"#82d9bd",districts:["Founders Quarter","Market Mile","Riverside Gardens","Old Town"],desc:"The great starting city: welcoming, energetic and full of new journeys.",leader:"Mira Sol",score:"1,499 LP",threshold:"1,500 LP to Verdant Rise"},
   {name:"Verdant Rise",level:2,tag:"GARDEN CITY",kind:"green",accent:"#a5e2a0",districts:["Canopy Gardens","Lakefront","Civic Market","Hill Residences"],desc:"A greener city of garden avenues, lakeside homes and lively public squares.",leader:"Kelechi North",score:"9,998 LP",threshold:"10,000 LP to Amber Quarter"},
   {name:"Amber Quarter",level:3,tag:"THE GOLDEN DISTRICT",kind:"amber",accent:"#e7bd78",districts:["Gold Arcade","Lantern Row","Amber Park","Foundry Square"],desc:"Warm stone architecture, grand arcades and busy trading streets define this city.",leader:"Nia West",score:"99,980 LP",threshold:"100,000 LP to Azure Heights"},
   {name:"Azure Heights",level:4,tag:"THE WATERFRONT CITY",kind:"blue",accent:"#83cde3",districts:["Marina Walk","Glass Harbour","Skyline Promenade","Blue Gardens"],desc:"A modern waterfront of glass towers, bridges, promenades and bright city nights.",leader:"Tariq Vale",score:"249,940 LP",threshold:"250,000 LP to Solstice"},
@@ -48,21 +48,23 @@
   return '<div class="mini-world" style="--mini-a:'+col[0]+';--mini-b:'+col[1]+';--mini-c:'+col[2]+'"><div class="mini-sky"></div><div class="mini-road mr-one"></div><div class="mini-road mr-two"></div><div class="mini-park"></div><div class="mini-buildings">'+buildings+'</div><div class="mini-waterline"></div></div>';
  }
  function layoutExplore(){
-  const home=current(),positions=[[50,51],[50,13],[17,30],[83,30],[17,75],[83,75],[50,89]];
+  const home=current();
   map.querySelectorAll(".city,.city-node").forEach(n=>n.remove());
   const higher=cityData.filter(c=>c.level>home.level).sort((a,b)=>b.level-a.level);
   const lower=cityData.filter(c=>c.level<home.level).sort((a,b)=>b.level-a.level);
-  const ordered=[home,...higher,...lower];
-  ordered.forEach((c,i)=>{
+  const highSlots=[[50,12],[22,22],[78,22],[12,42],[88,42],[50,35]];
+  const lowSlots=[[22,79],[78,79],[50,91],[12,87],[88,87],[50,75]];
+  const ordered=[{city:home,pos:[50,54]},...higher.map((city,i)=>({city,pos:highSlots[i]})),...lower.map((city,i)=>({city,pos:lowSlots[i]}))];
+  ordered.forEach(({city:c,pos},i)=>{
    const node=document.createElement("button");node.type="button";node.className="city-node"+(c.name===home.name?" current":"")+(c.level>home.level?" locked":"")+(c.name==="Heaven"?" heaven":"");
    node.dataset.city=c.name;node.setAttribute("aria-label",c.name+(c.name===home.name?", your current city":", public preview, locked"));
-   const pos=positions[i];node.style.left=pos[0]+"%";node.style.top=pos[1]+"%";
+   node.style.left=pos[0]+"%";node.style.top=pos[1]+"%";
    node.innerHTML=miniScene(c)+'<span class="node-level">CITY '+c.level+'</span><span class="city-name">'+esc(c.name)+'</span>'+(c.name===home.name?'<span class="node-status">YOUR HOME</span>':'<span class="node-lock">'+(c.level>home.level?"🔒":"◇")+'</span>');
    node.addEventListener("click",()=>{if(c.name===home.name){$("homeNav")?.click();return}openExplorer(c.name)});
    map.appendChild(node);
   });
   const hint=$("worldCityHint");if(hint)hint.textContent=home.name+" · Your home city · Level "+home.level;
-  const legend=document.querySelector(".map-legend");if(legend)legend.innerHTML="YOUR SEVEN-CITY WORLD <span>Your home stays in the centre · Explore all public city layers</span>";
+  const legend=document.querySelector(".map-legend");if(legend)legend.innerHTML="YOUR SEVEN-CITY WORLD <span>Your home stays in the centre · Higher destinations above · Earlier cities below</span>";
  }
  const explorer=document.createElement("div");explorer.className="city-explorer-overlay";explorer.id="cityExplorer";
  explorer.innerHTML='<section class="city-explorer"><button class="explorer-close" aria-label="Close city explorer">×</button><div class="explorer-kicker">LIFELINE · CITY DISCOVERY</div><h2 class="explorer-city-name">City</h2><p class="explorer-description"></p><div class="explorer-scene-wrap"><div class="explorer-scene"></div><div class="explorer-zoom"><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="1" aria-label="Zoom in">+</button></div><div class="explorer-depth">CITY OVERVIEW · ZOOM TO REVEAL DISTRICTS</div></div><div class="explorer-layer-title">DISCOVER THIS CITY</div><div class="explorer-districts"></div><div class="explorer-leaders"><div><b>CITY LEADERS</b><small>PUBLIC RANKING · SAMPLE DATA</small></div><div class="leader-row"><span>👑</span><b class="leader-name"></b><strong class="leader-score"></strong></div><p class="explorer-threshold"></p></div><div class="explorer-access"></div></section>';
