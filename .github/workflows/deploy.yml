@@ -2,7 +2,7 @@ name: Deploy Lifeline to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, living-world-city-redesign]
   workflow_dispatch:
 
 permissions:
@@ -21,16 +21,28 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout production site
         uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+      - name: Add development preview without replacing production
+        uses: actions/checkout@v4
+        with:
+          ref: living-world-city-redesign
+          path: site/preview/living-world-city-redesign
+      - name: Remove Git metadata from published files
+        run: |
+          rm -rf site/.git
+          rm -rf site/preview/living-world-city-redesign/.git
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Upload site
+      - name: Upload production site and isolated preview
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: site
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
