@@ -50,33 +50,33 @@
  function layoutExplore(){
   const home=current();
   map.querySelectorAll(".city,.city-node").forEach(n=>n.remove());
-  const radiusX=34,radiusY=34,points=[];
   map.querySelectorAll(".road").forEach(line=>line.remove());
+  // Compact seven-city constellation: current city in the middle, six cities
+  // around it. Every city fits in the first Explore screen on mobile Safari.
+  const slots=[
+   {x:50,y:15},{x:80,y:32},{x:80,y:68},
+   {x:50,y:85},{x:20,y:68},{x:20,y:32}
+  ];
+  const ordered=cityData.filter(c=>c.name!==home.name);
+  const points=[];
   cityData.forEach(c=>{
    const node=document.createElement("button");
    node.type="button";
    node.className="city-node"+(c.name===home.name?" current":"")+(c.level>home.level?" locked":"")+(c.name==="Heaven"?" heaven":"");
    node.dataset.city=c.name;
    node.setAttribute("aria-label",c.name+(c.name===home.name?", your current city":", city preview"));
-   let x=50,y=50;
-   if(c.name!==home.name){
-    const step=c.level-home.level;
-    const angle=(-90+(step>0?step-1:step+6)*60)*Math.PI/180;
-    x=50+Math.cos(angle)*radiusX;
-    y=50+Math.sin(angle)*radiusY;
-   }
-   node.style.left=x+"%";
-   node.style.top=y+"%";
-   points.push({level:c.level,x,y});
+   const slot=c.name===home.name?{x:50,y:50}:slots[ordered.findIndex(x=>x.name===c.name)];
+   node.style.left=slot.x+"%";node.style.top=slot.y+"%";
+   points.push({x:slot.x,y:slot.y});
    node.innerHTML=miniScene(c)+'<span class="city-name">'+esc(c.name)+'</span>';
    node.addEventListener("click",()=>{if(c.name===home.name){$("homeNav")?.click();return}openExplorer(c.name)});
    map.appendChild(node);
   });
+  // Short, clear route links connect each outer city to the centre without
+  // drawing across city architecture.
   const width=map.clientWidth,height=map.clientHeight;
-  points.sort((a,b)=>a.level-b.level);
-  points.forEach((p,i)=>{
-   const q=points[i+1];if(!q)return;
-   const x1=p.x/100*width,y1=p.y/100*height,x2=q.x/100*width,y2=q.y/100*height;
+  points.slice(1).forEach(p=>{
+   const x1=width*.5,y1=height*.5,x2=width*p.x/100,y2=height*p.y/100;
    const dx=x2-x1,dy=y2-y1,line=document.createElement("div");
    line.className="road";line.style.left=x1+"px";line.style.top=y1+"px";
    line.style.width=Math.hypot(dx,dy)+"px";line.style.transform="rotate("+Math.atan2(dy,dx)+"rad)";
@@ -184,7 +184,7 @@
   try{localStorage.setItem(ownAvatarKey,chosen);if(name)localStorage.setItem(ownNameKey,name);else localStorage.removeItem(ownNameKey)}catch(e){}
   avatarTrigger.textContent=chosen;ownProfile.querySelector(".own-profile-name").textContent=name||"Your profile";ownProfile.classList.remove("open");
  });
- makeHomeScene();layoutExplore();renderFeed();
+ makeHomeScene();layoutExplore();renderFeed();window.addEventListener("resize",()=>requestAnimationFrame(layoutExplore));
  // Interactive districts: the city itself responds, not only its controls.
  function bindCityBlocks(){
   scene.querySelectorAll(".real-block").forEach((block,i)=>{
@@ -217,7 +217,36 @@
   for(let i=0;i<5;i++)setTimeout(showMoment,450+i*900);
   setInterval(showMoment,1650);
  }
- const reactions=$("reactions");if(reactions){reactions.style.pointerEvents="auto";const bind=el=>{if(el.dataset.memberBound)return;el.dataset.memberBound="1";el.style.pointerEvents="auto";el.style.cursor="pointer";el.addEventListener("click",()=>openMember(Math.floor(Math.random()*playerRows.length)))};reactions.querySelectorAll(".reaction").forEach(bind);new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1&&n.classList.contains("reaction"))bind(n)}))).observe(reactions,{childList:true})}
+ const reactions=$("reactions");
+ if(reactions){
+  reactions.style.pointerEvents="none";
+  const bind=el=>{if(el.dataset.memberBound)return;el.dataset.memberBound="1";el.style.pointerEvents="auto";el.style.cursor="pointer";el.addEventListener("click",()=>openMember(Number(el.dataset.playerIndex||Math.floor(Math.random()*playerRows.length))))};
+  const moments=[
+   {player:0,value:"+240 LP",label:"CHALLENGE WON"},
+   {player:1,value:"+1,200 LP",label:"MILESTONE REACHED"},
+   {player:2,value:"+85 LP",label:"REWARD CLAIMED"},
+   {player:3,value:"−120 LP",label:"JOURNEY SETBACK"},
+   {player:0,value:"CITY REACHED",label:"NEW ARRIVAL"},
+   {player:2,value:"+460 LP",label:"OPPORTUNITY WON"}
+  ];
+  const positions=[[50,5],[96,50],[50,95],[4,50],[50,35],[50,65]];
+  let reactionIndex=0;
+  const showExploreReaction=()=>{
+   const item=moments[reactionIndex%moments.length],pos=positions[reactionIndex%positions.length];reactionIndex++;
+   const el=document.createElement("div");el.className="reaction"+(item.value[0]==="−"?" loss":"");
+   el.dataset.playerIndex=String(item.player);
+   el.style.left=pos[0]+"%";el.style.top=pos[1]+"%";
+   el.innerHTML='<span class="avatar">'+playerRows[item.player].avatar+'</span><b>'+item.value+'</b>';
+   el.title=playerRows[item.player].name+" · "+item.label;
+   reactions.appendChild(el);bind(el);
+   requestAnimationFrame(()=>el.classList.add("visible"));
+   setTimeout(()=>{el.classList.remove("visible");setTimeout(()=>el.remove(),450)},4300);
+  };
+  for(let i=0;i<6;i++)setTimeout(showExploreReaction,350+i*420);
+  setInterval(showExploreReaction,1850);
+  reactions.querySelectorAll(".reaction").forEach(bind);
+  new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1&&n.classList.contains("reaction"))bind(n)}))).observe(reactions,{childList:true});
+ }
  const label=$("citylabel");if(label)new MutationObserver(()=>{makeHomeScene();layoutExplore();renderFeed();bindCityBlocks()}).observe(label,{childList:true,subtree:true,characterData:true});
  document.querySelectorAll(".city").forEach(n=>n.remove());
  const credits=$("credits")?.closest(".metric");if(credits){credits.style.cursor="pointer";credits.setAttribute("role","button");credits.setAttribute("tabindex","0");credits.addEventListener("click",()=>document.getElementById("stepCreditPanel")?.classList.add("open"))}
