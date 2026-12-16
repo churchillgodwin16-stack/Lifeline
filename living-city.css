@@ -778,3 +778,9 @@ background-size:25% 25%;opacity:.8}
 .city-live-reaction,.reaction{cursor:pointer;touch-action:manipulation}
 .city-live-reaction:focus-visible,.reaction:focus-visible{outline:2px solid #fff1b9;outline-offset:3px}
 @media(max-width:620px){.home-events{bottom:calc(env(safe-area-inset-bottom,0px) + 104px)!important;max-height:27%!important}.home-step{bottom:calc(env(safe-area-inset-bottom,0px) + 12px)!important}}
+
+/* The three personal Godhead prompts stay in a readable stack above Take a Step. */
+#homeEvents.home-events{display:flex;flex-direction:column;align-items:stretch;gap:6px;overflow-y:auto;overflow-x:hidden;max-height:min(31vh,250px);padding:0 2px;}
+#homeEvents .daily-board-item{flex:0 0 auto;width:100%;min-height:48px;cursor:pointer;}
+#homeEvents .daily-board-item:active{transform:scale(.985);}
+.city-live-reaction{appearance:none;-webkit-appearance:none;font:inherit;text-align:left;}
