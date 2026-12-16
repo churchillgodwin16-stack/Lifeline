@@ -184,17 +184,31 @@ background-size:25% 25%;opacity:.8}
 .city-node.current .mini-world:after{content:"";position:absolute;inset:0;border:2px solid #a8f0d2;border-radius:15px;box-shadow:inset 0 0 22px #8ae8c544}
 
 
-/* Photographic city direction: remove the toy skyline and the boxed-card treatment. */
+/* Restore the authored, structured city scene: no photographic background. */
 #cityScene{
-  transform:none!important; border:0!important; border-radius:0!important;
-  width:100%!important;height:100%!important;min-height:0!important;top:0!important;left:0!important;
-  background-image:linear-gradient(180deg,#07131b16 15%,#07131b22 50%,#07131bd9 100%),url("https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1800&q=85")!important;
-  background-size:cover!important;background-position:center 52%!important;
-  animation:city-camera-drift 34s ease-in-out infinite alternate!important;
-  box-shadow:none!important;overflow:hidden!important;
+  background:linear-gradient(155deg,#244f50 0%,#183e43 48%,#102d38 100%)!important;
+  background-image:none!important; animation:none!important;
+  border:0!important; border-radius:0!important; box-shadow:none!important;
+  overflow:visible!important;
 }
-#cityScene>*{display:none!important}
-@keyframes city-camera-drift{from{background-position:46% 48%;transform:scale(1)}to{background-position:54% 55%;transform:scale(1.055)}}
+#cityScene>*{display:block}
+#cityScene .city-terrain,#cityScene .city-river,#cityScene .city-road,
+#cityScene .city-road-lane,#cityScene .city-green{position:absolute}
+.home-sky{position:relative;isolation:isolate;overflow:hidden}
+.city-map-viewport{z-index:1!important}
+.home-heading{position:relative;z-index:8}
+.home-events{z-index:16!important}
+.home-status{z-index:17!important}
+.home-step{z-index:18!important}
+.city-live-reactions{position:absolute;inset:5% 2% 20%;z-index:14;pointer-events:none;overflow:hidden}
+.city-live-reaction{position:absolute;display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #b4ead18a;border-radius:24px;background:#092630e8;color:#effff8;box-shadow:0 8px 24px #020b12a8;opacity:0;transform:translateY(12px) scale(.92);transition:opacity .45s,transform .45s;white-space:nowrap;font-size:11px;animation:city-pop-drift 6.5s ease-in-out}
+.city-live-reaction.visible{opacity:1;transform:translateY(0) scale(1)}
+.city-live-reaction.loss{border-color:#e99b9b99;color:#ffd2cf}
+.city-live-reaction .avatar{font-size:19px}
+.city-live-reaction b{font-variant-numeric:tabular-nums}
+@keyframes city-pop-drift{0%,100%{translate:0 0}50%{translate:0 -9px}}
+@media(max-width:620px){.city-live-reactions{inset:7% 1% 24%}.city-live-reaction{font-size:10px;padding:6px 8px}}
+
 .city-node{
   width:clamp(142px,23vw,210px)!important;height:auto!important;aspect-ratio:1.32!important;
   padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
