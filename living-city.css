@@ -955,3 +955,15 @@ body.view-home .city-back-explore{display:inline-flex}
  #homeCity .home-sky{height:780px!important;min-height:780px!important}
  #homeCity #cityScene{width:150vw!important;height:760px!important;min-height:760px!important;transform:translate(-50%,-50%) rotateX(38deg) rotateZ(-24deg) scale(.66)!important}
 }
+
+/* Ensure the current city is central, with Heaven at the top when it is not home. */
+#exploreWorld .city-node.city-level-1 .mini-world,
+#exploreWorld .city-node.city-level-2 .mini-world,
+#exploreWorld .city-node.city-level-3 .mini-world,
+#exploreWorld .city-node.city-level-4 .mini-world,
+#exploreWorld .city-node.city-level-5 .mini-world,
+#exploreWorld .city-node.city-level-6 .mini-world,
+#exploreWorld .city-node.city-level-7 .mini-world{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
+#exploreWorld .city-node.heaven{border:0!important;background:transparent!important;box-shadow:none!important}
