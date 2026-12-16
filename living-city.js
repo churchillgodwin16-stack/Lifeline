@@ -197,7 +197,7 @@
   try{localStorage.setItem(ownAvatarKey,chosen);if(name)localStorage.setItem(ownNameKey,name);else localStorage.removeItem(ownNameKey)}catch(e){}
   avatarTrigger.textContent=chosen;ownProfile.querySelector(".own-profile-name").textContent=name||"Your profile";ownProfile.classList.remove("open");
  });
- makeHomeScene();layoutExplore();renderFeed();window.addEventListener("resize",()=>requestAnimationFrame(layoutExplore));
+ makeHomeScene();layoutExplore();renderFeed();window.addEventListener("resize",()=>requestAnimationFrame(()=>{if(scene.dataset.city!==current().name)makeHomeScene();layoutExplore()}));
  // Interactive districts: the city itself responds, not only its controls.
  function bindCityBlocks(){
   scene.querySelectorAll(".real-block").forEach((block,i)=>{
