@@ -295,3 +295,38 @@ background-size:25% 25%;opacity:.8}
 @keyframes step-symbol-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
 @media(max-width:620px){.overlay .reveal{padding:13px!important}.step-world-scene{height:180px;margin:7px 0 12px}.overlay .suspense-message{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.step-world-particles,.step-world-scene.active .step-world-gate,.step-world-scene.active .step-world-road,.step-world-scene.active .step-world-horizon{animation:none!important}}
+
+
+/* Personal profile and permanent city-arrival medal cabinet */
+.own-avatar-trigger{font-size:20px!important;border-color:#d7c18a88!important;background:linear-gradient(145deg,#254d48,#122c35)!important}
+.own-profile-card{width:min(460px,100%);max-height:92dvh;overflow:auto;scrollbar-width:thin}
+.own-profile-kicker,.avatar-picker-title,.achievement-heading small{display:block;color:#a8e7d2;font-size:8px;letter-spacing:.18em}
+.own-avatar-large{display:grid;place-items:center;width:76px;height:76px;margin:12px auto 7px;border:1px solid #f0d28c99;border-radius:50%;background:radial-gradient(circle at 35% 25%,#426f66,#102b34);font-size:42px;box-shadow:0 0 25px #e7c67b33}
+.own-profile-name{text-align:center}
+.own-name-label{display:block;margin:12px 0 5px;color:#a8c5bc;font-size:8px;letter-spacing:.14em}
+.own-display-name{width:100%;padding:12px;border:1px solid #82cdb455;border-radius:11px;background:#071c25;color:#f2f5eb;font:inherit}
+.avatar-picker-title{margin:14px 0 8px}
+.avatar-picker{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.avatar-choice{aspect-ratio:1;border:1px solid #8bd6bc33;border-radius:11px;background:#0a2830;font-size:22px}
+.avatar-choice.selected{border-color:#f2d18b;background:#38554c;box-shadow:0 0 0 2px #f2d18b33}
+.own-profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:15px 0}
+.own-profile-stats>div{min-width:0;padding:10px 4px;text-align:center;border:1px solid #8bd6bc33;border-radius:11px;background:#0a2830}
+.own-profile-stats b{display:block;color:#b8f1d9;font-size:14px;overflow-wrap:anywhere}
+.own-profile-stats small{font-size:7px;color:#9dbbb4}
+.achievement-heading{display:flex;flex-direction:column;gap:4px;margin:18px 0 8px}
+.achievement-heading b{font-size:11px;letter-spacing:.1em;color:#f3d796}
+.achievement-heading small{font-size:7px;color:#9dbbb4;letter-spacing:.1em}
+.own-medal-list,.own-history-list{display:grid;gap:7px}
+.own-medal,.own-history-item{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #c8a35a55;border-radius:12px;background:linear-gradient(110deg,#302d25,#102a30)}
+.medal-emblem{font-size:24px}
+.own-medal div,.own-history-item div{flex:1;min-width:0}
+.own-medal b,.own-history-item b{display:block;font-size:10px}
+.own-medal small,.own-history-item small{display:block;margin-top:3px;color:#a9c0b8;font-size:7px}
+.own-medal>strong{color:#f3d28b;font-size:10px}
+.own-history-item{border-color:#8bd6bc33;background:#0a2830}
+.own-history-item>span{font-size:19px;color:#a8e7d2}
+.empty-achievements{padding:13px;border:1px dashed #8bd6bc44;border-radius:11px;color:#9dbbb4;font-size:9px;text-align:center}
+.own-demo-note{margin:13px 0!important;font-size:8px!important;text-align:center}
+.own-profile-done,.drawer-profile-entry{width:100%;padding:12px;border:1px solid #8bd6bc77;border-radius:12px;background:#16453f;color:#c6f6e4;font-weight:800}
+.drawer-profile-entry{margin-top:10px;text-align:left}
+@media(max-width:420px){.avatar-picker{grid-template-columns:repeat(6,1fr)}.own-profile-card{padding:17px}}
