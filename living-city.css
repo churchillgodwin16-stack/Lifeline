@@ -520,3 +520,9 @@ background-size:25% 25%;opacity:.8}
  #homeCity .home-step{bottom:calc(env(safe-area-inset-bottom,0px) + 112px)!important}
  #homeCity .home-events{bottom:150px!important;max-height:24%!important}
 }
+
+
+/* Keep the expanded atlas scrollable inside the mobile viewport; keep profiles usable on short screens. */
+#exploreWorld .map{overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
+#cityMemberProfile{overflow-y:auto!important;align-items:flex-start!important;padding-top:max(18px,env(safe-area-inset-top))!important;padding-bottom:max(18px,env(safe-area-inset-bottom))!important}
+#cityMemberProfile .profile-card{max-height:calc(100dvh - 36px)!important;overflow-y:auto!important}
