@@ -77,12 +77,28 @@
   explorer.querySelector(".explorer-kicker").textContent="CITY "+c.level+" · "+c.tag;
   const sc=explorer.querySelector(".explorer-scene");sc.innerHTML=miniScene(c)+Array.from({length:12},(_,i)=>'<i class="explorer-tower et-'+i+'"></i>').join("");zoom=1;sc.style.transform="scale(1)";
   explorer.querySelector(".explorer-depth").textContent="CITY OVERVIEW · ZOOM TO REVEAL DISTRICTS";
-  explorer.querySelector(".explorer-districts").innerHTML=c.districts.map((d,i)=>'<button class="explorer-district" data-district="'+esc(d)+'"><span>'+["✦","⌂","◇","✧"][i%4]+'</span><b>'+esc(d)+'</b><small>Tap to discover this district</small></button>').join("");
-  explorer.querySelectorAll(".explorer-district").forEach(btn=>btn.addEventListener("click",()=>{explorer.querySelector(".explorer-depth").textContent=btn.dataset.district.toUpperCase()+" · DISTRICT DETAIL";btn.querySelector("small").textContent="District discovered · "+c.name;zoom=Math.min(2.2,zoom+.2);sc.style.transform="scale("+zoom+")"}));
+  const layers=[
+   {name:"Districts",detail:"Explore the named districts, their public places and local activity.",icon:"⌂"},
+   {name:"Neighbourhoods",detail:"Move deeper into residential neighbourhoods and see who is active nearby.",icon:"⌖"},
+   {name:"Streets & Routes",detail:"Discover streets, routes, meeting points and movement across the city.",icon:"↗"},
+   {name:"Landmarks & Places",detail:"Discover the city's landmarks, parks, markets and gathering places.",icon:"✦"},
+   {name:"Live Community",detail:"See the city's ongoing member updates, milestones and public events.",icon:"◉"}
+  ];
+  explorer.querySelector(".explorer-layer-title").textContent=locked?"CITY LAYERS · UNLOCKED AFTER ARRIVAL":"FIVE DEEPER CITY LAYERS";
+  explorer.querySelector(".explorer-districts").innerHTML=layers.map((layer,i)=>'<button class="explorer-district layer-card" data-layer="'+i+'" '+(locked?'disabled':'')+'><span>'+layer.icon+'</span><b>0'+(i+1)+' · '+layer.name+'</b><small>'+(locked?'Reach this city to explore':'Tap to enter this layer')+'</small></button>').join("");
+  explorer.querySelectorAll(".explorer-district").forEach(btn=>btn.addEventListener("click",()=>{
+   if(locked)return;
+   const layer=layers[Number(btn.dataset.layer)];
+   explorer.querySelector(".explorer-depth").textContent=layer.name.toUpperCase()+" · "+c.name;
+   explorer.querySelector(".explorer-description").textContent=layer.detail;
+   explorer.querySelectorAll(".explorer-district").forEach(x=>x.classList.toggle("active",x===btn));
+   btn.querySelector("small").textContent="Now exploring · "+c.name;
+   zoom=Math.min(2.4,zoom+.16);sc.style.transform="scale("+zoom+")";
+  }));
   explorer.querySelector(".leader-name").textContent=c.leader;
   explorer.querySelector(".leader-score").textContent=c.score;
   explorer.querySelector(".explorer-threshold").textContent=c.threshold;
-  explorer.querySelector(".explorer-access").textContent=locked?(c.level>home.level?"PUBLIC PREVIEW · PRIVATE TERRITORY LOCKED · PREMIUM VISITS CAN BE ADDED LATER":"PUBLIC CITY OVERVIEW · HOME ACCESS REMAINS WITH ITS MEMBERS"):"YOUR HOME CITY · FULL MEMBER ACCESS";
+  explorer.querySelector(".explorer-access").textContent=locked?(c.level>home.level?"CITY PREVIEW ONLY · YOU MUST REACH THIS CITY BEFORE ENTERING ITS FIVE LAYERS":"PAST CITY PREVIEW · YOUR CURRENT HOME REMAINS "+home.name):"YOUR CURRENT HOME · FIVE EXPLORATION LAYERS OPEN · LIVE CITY ACTIVITY";
   explorer.classList.add("open");
   if(focus){const btn=[...explorer.querySelectorAll(".explorer-district")].find(x=>x.dataset.district===focus);btn?.click()}
  }
