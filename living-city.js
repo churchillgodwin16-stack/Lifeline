@@ -50,46 +50,45 @@
  }
  function layoutExplore(){
   map.querySelectorAll(".city,.city-node,.constellation-ring,.constellation-energy,.progression-routes").forEach(n=>n.remove());
-  map.querySelectorAll(".road").forEach(line=>line.remove());
+  map.querySelectorAll(".road").forEach(n=>n.remove());
 
-  // Six free-standing cities, restored to the spacious arrangement in the approved reference.
-  // The seventh progression destination remains in the journey data, but is not a seventh Explore display.
-  const exploreCities=cityData.filter(c=>c.name!=="Heaven");
-  const positions={
-   "Verdant Rise":{x:17,y:34},
-   "Solstice":{x:50,y:19},
-   "Sky Palace":{x:80,y:32},
-   "Haven City":{x:50,y:61},
-   "Amber Quarter":{x:25,y:84},
-   "Azure Heights":{x:79,y:80}
-  };
+  // Seven cities, all visible in one compact world view. The member's city is always the centre.
+  const slots=[
+   {x:50,y:10},{x:22,y:30},{x:78,y:30},
+   {x:50,y:50},{x:22,y:70},{x:78,y:70},{x:50,y:90}
+  ];
+  const activeIndex=Math.max(0,cityData.findIndex(c=>c.name===current().name));
+  const slotByCity=new Map([[activeIndex,3]]);
+  const remaining=[0,1,2,4,5,6];
+  let next=0;
+  cityData.forEach((c,i)=>{if(i!==activeIndex)slotByCity.set(i,remaining[next++]);});
+  const pointByCity=new Map();
+  slotByCity.forEach((slot,i)=>pointByCity.set(i,slots[slot]));
+
   const routes=document.createElementNS("http://www.w3.org/2000/svg","svg");
   routes.setAttribute("class","progression-routes");
   routes.setAttribute("viewBox","0 0 1000 1000");
   routes.setAttribute("preserveAspectRatio","none");
   routes.setAttribute("aria-hidden","true");
-  const links=[
-   ["Verdant Rise","Haven City","M 170 340 C 270 390 390 500 500 610"],
-   ["Haven City","Amber Quarter","M 500 610 C 440 760 350 820 250 840"],
-   ["Amber Quarter","Azure Heights","M 250 840 C 430 900 620 900 790 800"],
-   ["Azure Heights","Sky Palace","M 790 800 C 900 610 900 430 800 320"],
-   ["Sky Palace","Solstice","M 800 320 C 700 180 610 150 500 190"],
-   ["Solstice","Verdant Rise","M 500 190 C 390 180 270 240 170 340"]
-  ];
-  links.forEach(([from,to,d],i)=>{
+  cityData.slice(0,-1).forEach((city,i)=>{
+   const a=pointByCity.get(i),b=pointByCity.get(i+1);
+   const x1=a.x*10,y1=a.y*10,x2=b.x*10,y2=b.y*10;
+   const bend=(i%2===0?1:-1)*75;
+   const d="M "+x1+" "+y1+" C "+(x1+bend)+" "+((y1+y2)/2)+" "+(x2-bend)+" "+((y1+y2)/2)+" "+x2+" "+y2;
    const base=document.createElementNS("http://www.w3.org/2000/svg","path");
    base.setAttribute("d",d);base.setAttribute("class","route-base");routes.appendChild(base);
-   const flash=document.createElementNS("http://www.w3.org/2000/svg","path");
-   flash.setAttribute("d",d);flash.setAttribute("class","route-flash flash-"+i);routes.appendChild(flash);
+   const pulse=document.createElementNS("http://www.w3.org/2000/svg","path");
+   pulse.setAttribute("d",d);pulse.setAttribute("class","route-flash flash-"+i);routes.appendChild(pulse);
   });
   map.appendChild(routes);
-  exploreCities.forEach(c=>{
-   const point=positions[c.name];
-   if(!point)return;
+
+  cityData.forEach((c,i)=>{
+   const point=pointByCity.get(i);
    const node=document.createElement("button");node.type="button";
    node.className="city-node city-level-"+c.level+" city-style-"+c.kind+
     (c.name===current().name?" current":"")+
-    (c.name!==current().name?" locked":"");
+    (c.name!==current().name?" locked":"")+
+    (c.name==="Heaven"?" heaven":"");
    node.dataset.city=c.name;node.dataset.level=String(c.level);
    node.setAttribute("aria-label",c.name+", level "+c.level+
     (c.name===current().name?", your current city":", city preview"));
@@ -99,7 +98,7 @@
    node.addEventListener("click",()=>{if(c.name===current().name){$("homeNav")?.click();return}openExplorer(c.name)});
    map.appendChild(node);
   });
-  const hint=$("worldCityHint");if(hint)hint.textContent="Six cities · one connected world";
+  const hint=$("worldCityHint");if(hint)hint.textContent="All seven cities · one connected world";
   const legend=document.querySelector(".map-legend");if(legend)legend.innerHTML="";
  }
 
