@@ -601,3 +601,101 @@ background-size:25% 25%;opacity:.8}
  -webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;
 }
 #exploreWorld .map{flex:none!important;overflow:visible!important}
+
+
+/* FINAL MOBILE EXPLORE + STEP RESULT LAYOUT */
+#exploreWorld{
+ display:block!important;position:relative!important;flex:1 1 0!important;
+ min-height:0!important;height:auto!important;overflow:hidden!important;
+ padding:0!important;overscroll-behavior:none!important;
+}
+#exploreWorld .world-title{position:absolute!important;left:14px!important;top:10px!important;z-index:8!important;margin:0!important;padding:0!important}
+#exploreWorld .world-title h1{font-size:18px!important;margin:2px 0 0!important}
+#exploreWorld .world-title .overline{font-size:7px!important}
+#exploreWorld .map{
+ display:block!important;position:absolute!important;inset:0!important;
+ width:100%!important;height:100%!important;min-height:0!important;
+ margin:0!important;padding:0!important;overflow:visible!important;
+}
+#exploreWorld .continent{opacity:.16!important}
+#exploreWorld .waterway{opacity:.5!important}
+#exploreWorld .city-node{
+ display:block!important;position:absolute!important;z-index:16!important;
+ width:clamp(86px,25vw,108px)!important;height:104px!important;min-height:104px!important;
+ padding:0!important;transform:translate(-50%,-50%)!important;
+ appearance:none!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;overflow:visible!important;
+}
+#exploreWorld .city-node.current{
+ width:clamp(98px,27vw,116px)!important;height:112px!important;
+ border:0!important;background:transparent!important;box-shadow:none!important;
+}
+#exploreWorld .city-node .mini-world{
+ display:block!important;position:absolute!important;inset:0 0 17px!important;
+ overflow:visible!important;border:0!important;border-radius:0!important;
+ background:radial-gradient(ellipse at 50% 75%,#a4e9c52b,transparent 70%)!important;
+ box-shadow:none!important;
+}
+#exploreWorld .city-node .mini-sky{display:block!important;inset:4% 8% 28%!important;border-radius:50%!important;opacity:.45!important}
+#exploreWorld .city-node .mini-buildings{display:flex!important;position:absolute!important;inset:12% 4% 10%!important;z-index:4!important}
+#exploreWorld .city-node .mini-building{display:block!important;opacity:1!important}
+#exploreWorld .city-node .city-name{
+ display:block!important;position:absolute!important;z-index:18!important;
+ left:50%!important;right:auto!important;bottom:0!important;
+ transform:translateX(-50%)!important;padding:3px 7px!important;
+ border:0!important;border-radius:10px!important;background:#09232ac7!important;
+ color:#e4f3eb!important;font-size:8px!important;font-weight:700!important;
+ letter-spacing:.035em!important;white-space:nowrap!important;box-shadow:none!important;
+}
+#exploreWorld .city-node.current .city-name{color:#baf2dc!important}
+#exploreWorld .city-node .node-level,#exploreWorld .city-node .node-status,
+#exploreWorld .city-node.locked:after{display:none!important;content:none!important}
+#exploreWorld #reactions{position:absolute!important;inset:0!important;z-index:28!important;overflow:visible!important;pointer-events:none!important}
+#exploreWorld #reactions .reaction{
+ position:absolute!important;z-index:29!important;display:flex!important;
+ align-items:center!important;gap:4px!important;max-width:92px!important;
+ padding:4px 6px!important;border-radius:15px!important;
+ background:#09232aeb!important;border:1px solid #9be0ca77!important;
+ box-shadow:0 5px 16px #0009!important;font-size:7px!important;
+ white-space:nowrap!important;pointer-events:auto!important;
+}
+#exploreWorld #reactions .reaction .avatar{font-size:11px!important}
+#exploreWorld #reactions .reaction b{font-size:7px!important}
+#exploreWorld #reactions .reaction.visible{opacity:1!important}
+#exploreWorld .road{z-index:2!important;opacity:.72!important;pointer-events:none!important}
+#homeCity .home-step{bottom:calc(env(safe-area-inset-bottom,0px) + 10px)!important;z-index:45!important}
+#homeCity .home-events{bottom:calc(env(safe-area-inset-bottom,0px) + 82px)!important;z-index:44!important}
+.overlay{
+ position:fixed!important;inset:0!important;z-index:100!important;
+ padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 12px)!important;
+ overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;
+ align-items:center!important;justify-content:center!important;
+}
+.overlay .reveal{
+ width:min(520px,100%)!important;
+ max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px)!important;
+ overflow-y:auto!important;overscroll-behavior:contain!important;
+ padding:14px 16px calc(12px + env(safe-area-inset-bottom,0px))!important;
+}
+.overlay .continue{
+ position:sticky!important;bottom:0!important;z-index:8!important;
+ display:block!important;width:100%!important;min-height:48px!important;
+ margin:12px 0 0!important;padding:13px 14px!important;
+ border-radius:13px!important;background:linear-gradient(110deg,#a0efd0,#d7e9a7)!important;
+ color:#092822!important;font-size:11px!important;font-weight:900!important;
+ box-shadow:0 -8px 20px #07151f88,0 5px 18px #0007!important;
+}
+.overlay .continue-return{
+ display:block!important;width:100%!important;min-height:42px!important;
+ margin:7px 0 0!important;padding:10px!important;
+ border:1px solid #8bcdb688!important;border-radius:12px!important;
+ background:#102f39!important;color:#d7eee4!important;
+ font-size:10px!important;font-weight:800!important;letter-spacing:.06em!important;
+}
+.overlay .continue-return[hidden]{display:none!important}
+@media(max-width:620px){
+ #exploreWorld .city-node{width:clamp(82px,23vw,96px)!important;height:98px!important;min-height:98px!important}
+ #exploreWorld .city-node.current{width:clamp(92px,25vw,104px)!important;height:106px!important}
+ #exploreWorld .city-node .city-name{font-size:7px!important;padding:3px 5px!important}
+ #exploreWorld #reactions .reaction{max-width:82px!important;padding:3px 5px!important}
+}
