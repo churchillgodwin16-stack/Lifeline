@@ -699,3 +699,11 @@ background-size:25% 25%;opacity:.8}
  #exploreWorld .city-node .city-name{font-size:7px!important;padding:3px 5px!important}
  #exploreWorld #reactions .reaction{max-width:82px!important;padding:3px 5px!important}
 }
+
+#exploreWorld .map{inset:48px 0 0!important}
+#exploreWorld #reactions .reaction.edge-left{transform:translateY(7px) scale(.94)!important}
+#exploreWorld #reactions .reaction.edge-left.visible{transform:translateY(0) scale(1)!important}
+#exploreWorld #reactions .reaction.edge-right{transform:translate(-100%,7px) scale(.94)!important}
+#exploreWorld #reactions .reaction.edge-right.visible{transform:translate(-100%,0) scale(1)!important}
+#exploreWorld #reactions .reaction.edge-center{transform:translate(-50%,7px) scale(.94)!important}
+#exploreWorld #reactions .reaction.edge-center.visible{transform:translate(-50%,0) scale(1)!important}
