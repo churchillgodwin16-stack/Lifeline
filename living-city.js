@@ -32,7 +32,7 @@
   const blocksHTML=blocks.map((b,i)=>'<div class="real-block block-'+i+'" style="left:'+b.x+'%;top:'+b.y+'%;width:'+b.w+'%;height:'+b.h+'%"><div class="block-green"></div><div class="block-buildings">'+Array.from({length:b.b},(_,n)=>buildingHTML(i*3+n)).join("")+'</div><span class="block-label">'+b.n+'</span></div>').join("");
   const trees=Array.from({length:24},(_,i)=>'<i class="scene-tree" style="left:'+((i*37+9)%94)+'%;top:'+((i*23+11)%87)+'%;--tree:'+((i%3)+1)+'"></i>').join("");
   const lamps=Array.from({length:18},(_,i)=>'<i class="scene-lamp" style="left:'+((i*29+6)%95)+'%;top:'+((i*17+18)%85)+'%"></i>').join("");
-  const cars=Array.from({length:5},(_,i)=>'<i class="scene-car car-'+i+'" style="top:'+([22,38,49,66,75,31,58][i])+'%;animation-delay:-'+(i*2.1)+'s"></i>').join("");
+  const cars=Array.from({length:14},(_,i)=>'<i class="scene-car car-'+(i%7)+'" style="top:'+([18,25,33,41,49,57,65,73,81,29,45,61,77,87][i])+'%;--car-speed:'+(13+(i%5)*3)+'s;animation-delay:-'+(i*1.7)+'s"></i>').join("");
   scene.innerHTML='<div class="city-terrain"></div><div class="city-river"></div><div class="city-road road-eastwest"></div><div class="city-road road-northsouth"></div><div class="city-road road-diagonal"></div><div class="city-road road-loop"></div><div class="city-road road-branch"></div><div class="city-road-lane lane-one"></div><div class="city-road-lane lane-two"></div><div class="city-green green-one"></div><div class="city-green green-two"></div><div class="city-green green-three"></div>'+blocksHTML+'<div class="city-landmark civic-hall"><span>✦</span><b>'+esc(c.name.toUpperCase())+' HALL</b></div><div class="city-landmark arena"><span>◈</span><b>GRAND ARENA</b></div><div class="city-landmark plaza"><span>✧</span><b>FOUNDERS PLAZA</b></div>'+trees+lamps+cars+'<div class="city-scene-river-label">WATERFRONT PROMENADE</div>';
   scene.dataset.city=c.name;
   scene.style.setProperty("--city-accent",c.accent);
@@ -166,6 +166,46 @@
   avatarTrigger.textContent=chosen;ownProfile.querySelector(".own-profile-name").textContent=name||"Your profile";ownProfile.classList.remove("open");
  });
  makeHomeScene();layoutExplore();renderFeed();
+ // Interactive districts: the city itself responds, not only its controls.
+ function bindCityBlocks(){
+  scene.querySelectorAll(".real-block").forEach((block,i)=>{
+   block.setAttribute("role","button");block.setAttribute("tabindex","0");
+   block.setAttribute("aria-label","Explore "+(block.querySelector(".block-label")?.textContent||"city district"));
+   const activate=()=>{scene.querySelectorAll(".real-block").forEach(x=>x.classList.remove("district-active"));block.classList.add("district-active");const name=block.querySelector(".block-label")?.textContent||"City district";const status=$("homeStatusText");if(status)status.textContent=name+" · DISTRICT OPEN · Tap another neighbourhood to explore.";const sub=$("homeStatusSub");if(sub)sub.textContent="PUBLIC PLACES · RESIDENT ACTIVITY · CITY ROUTES";};
+   block.addEventListener("click",activate);block.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();activate()}});
+  });
+ }
+ bindCityBlocks();
+ // Explore becomes a live world board: distinct fictional situations rotate across all seven cities.
+ const worldMap=$("map");
+ if(worldMap&&!worldMap.querySelector(".world-live-board")){
+  const board=document.createElement("section");board.className="world-live-board";board.setAttribute("aria-label","Live world situations");
+  board.innerHTML='<div class="world-live-heading"><span>◉ WORLD IN MOTION</span><small>FICTIONAL DEMO EVENTS · LIVE ROTATION</small></div><div class="world-live-items"></div>';
+  worldMap.appendChild(board);
+  const worldEvents=[
+   ["🚦","Traffic diversion","A signal repair has redirected vehicles around the central market."],
+   ["🏗️","Construction update","A new residential block is rising beside the civic avenue."],
+   ["🎭","Community gathering","Residents are preparing an evening performance in the public square."],
+   ["🌧️","Weather passing","A brief shower has slowed traffic near the waterfront."],
+   ["🏆","City milestone","A neighbourhood team has completed a shared city challenge."],
+   ["🛍️","Market activity","Local traders are opening additional stalls along the main street."],
+   ["🌳","Green-space project","Volunteers are restoring the walking paths around the city park."],
+   ["🚑","Public service movement","A city service vehicle is travelling toward the east district."]
+  ];
+  const cities=cityData.map(x=>x.name);let wi=0;
+  const renderWorldEvent=()=>{
+   const e=worldEvents[wi%worldEvents.length],city=cities[(wi*3+1)%cities.length];wi++;
+   const card=document.createElement("button");card.type="button";card.className="world-live-item";
+   card.innerHTML='<span class="world-event-icon">'+e[0]+'</span><span class="world-event-copy"><b>'+e[1]+' · '+city+'</b><small>'+e[2]+'</small></span><span class="world-event-open">VIEW</span>';
+   card.addEventListener("click",()=>openExplorer(city));
+   const items=board.querySelector(".world-live-items");items.prepend(card);while(items.children.length>3)items.lastElementChild.remove();
+  };
+  for(let i=0;i<3;i++)setTimeout(renderWorldEvent,300+i*500);
+  setInterval(renderWorldEvent,4800);
+ }
+ // Live score moments are tappable and open a useful explanation.
+ const liveLayer=document.querySelector("#homeCity .city-live-reactions");
+ if(liveLayer){liveLayer.style.pointerEvents="none";const watch=new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType!==1)return;n.style.pointerEvents="auto";n.style.cursor="pointer";n.title="Open this resident activity";n.addEventListener("click",()=>{const t=document.querySelector(".toast");if(t){t.textContent="CITY ACTIVITY · "+n.textContent.trim()+" · SAMPLE MEMBER UPDATE";t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}})})));watch.observe(liveLayer,{childList:true});}
  // Independent live city layer: score and milestone reactions float above the architecture.
  const homeSky=document.querySelector("#homeCity .home-sky");
  if(homeSky&&!homeSky.querySelector(".city-live-reactions")){
@@ -186,7 +226,7 @@
   setInterval(showMoment,1650);
  }
  const reactions=$("reactions");if(reactions){reactions.style.pointerEvents="auto";const bind=el=>{if(el.dataset.memberBound)return;el.dataset.memberBound="1";el.style.pointerEvents="auto";el.style.cursor="pointer";el.addEventListener("click",()=>openMember(Math.floor(Math.random()*playerRows.length)))};reactions.querySelectorAll(".reaction").forEach(bind);new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1&&n.classList.contains("reaction"))bind(n)}))).observe(reactions,{childList:true})}
- const label=$("citylabel");if(label)new MutationObserver(()=>{makeHomeScene();layoutExplore();renderFeed()}).observe(label,{childList:true,subtree:true,characterData:true});
+ const label=$("citylabel");if(label)new MutationObserver(()=>{makeHomeScene();layoutExplore();renderFeed();bindCityBlocks()}).observe(label,{childList:true,subtree:true,characterData:true});
  document.querySelectorAll(".city").forEach(n=>n.remove());
  const credits=$("credits")?.closest(".metric");if(credits){credits.style.cursor="pointer";credits.setAttribute("role","button");credits.setAttribute("tabindex","0");credits.addEventListener("click",()=>document.getElementById("stepCreditPanel")?.classList.add("open"))}
  window.openLifelineCityExplorer=openExplorer;
