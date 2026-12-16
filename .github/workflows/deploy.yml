@@ -2,7 +2,7 @@ name: Deploy Lifeline to GitHub Pages
 
 on:
   push:
-    branches: [main, living-world-city-redesign]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
