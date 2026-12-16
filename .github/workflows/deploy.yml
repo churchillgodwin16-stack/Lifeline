@@ -48,3 +48,5 @@ jobs:
         uses: actions/deploy-pages@v4
 
 # Refresh preview after cinematic step and Godhead circumstance improvements.
+
+# Refresh preview after member avatars, repeat-city medals and expanded Godhead outcomes.
