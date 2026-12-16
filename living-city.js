@@ -59,7 +59,7 @@
    const node=document.createElement("button");node.type="button";node.className="city-node"+(c.name===home.name?" current":"")+(c.level>home.level?" locked":"")+(c.name==="Heaven"?" heaven":"");
    node.dataset.city=c.name;node.setAttribute("aria-label",c.name+(c.name===home.name?", your current city":", public preview, locked"));
    node.style.left=pos[0]+"%";node.style.top=pos[1]+"%";
-   node.innerHTML=miniScene(c)+'<span class="node-level">CITY '+c.level+'</span><span class="city-name">'+esc(c.name)+'</span>'+(c.name===home.name?'<span class="node-status">YOUR HOME</span>':'<span class="node-lock">'+(c.level>home.level?"🔒":"◇")+'</span>');
+   node.innerHTML=miniScene(c)+'<span class="node-level">CITY '+c.level+'</span><span class="city-name">'+esc(c.name)+'</span>'+(c.name===home.name?'<span class="node-status">YOUR HOME</span>':'<span class="node-status">PUBLIC PREVIEW</span>');
    node.addEventListener("click",()=>{if(c.name===home.name){$("homeNav")?.click();return}openExplorer(c.name)});
    map.appendChild(node);
   });
