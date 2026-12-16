@@ -92,6 +92,7 @@ linear-gradient(165deg,#173c48 0%,#102e3a 48%,#0a202c 100%)}
 .city-zoom{position:absolute;z-index:7;right:16px;bottom:17px;display:flex;gap:6px}.city-zoom button{width:34px;height:34px;border:1px solid #b2d9c766;border-radius:10px;background:#102d35df;font-size:20px;color:#e7f2dc}
 @media(max-width:620px){.city-map-viewport{inset:17% -8% 14%}.city-map-scene{width:104vw;height:92vw;min-height:370px;transform:translate(-50%,-50%) rotateX(53deg) rotateZ(-37deg) scale(.69)}.city-districts button{font-size:7px;padding:6px 7px}.city-map-caption{bottom:18px}.city-map-caption small{font-size:8px}.city-zoom{right:12px;bottom:13px}}
 </style>
+<link rel="stylesheet" href="./living-city.css?v=1">
 </head>
 <body><div class="shell">
 <header><div class="head-left"><div class="brand"><div class="logo">✦</div><div><b>LIFELINE</b><small>A WORLD IN MOTION</small></div></div><div class="tagline">Every journey leaves its mark.</div></div><div class="actions"><button class="icon" id="homeNav" aria-label="My city" title="My city">⌂</button><button class="icon" id="exploreNav" aria-label="Explore world" title="Explore world">◎</button><button class="icon" id="messagesBtn" aria-label="Messages">✉<i class="ping"></i></button><button class="icon" id="notificationsBtn" aria-label="Notifications">♧<i class="ping"></i></button><button class="icon" id="menuBtn" aria-label="Menu">☰</button></div></header>
@@ -185,4 +186,4 @@ let cityZoom=.78;function setCityZoom(){const scene=$("cityScene");if(scene)scen
 for(let i=0;i<4;i++)setTimeout(addReaction,i*1100+500);setInterval(addReaction,2600);render();syncCityNotice();showView("explore");
 document.querySelectorAll(".city").forEach(c=>c.addEventListener("click",()=>{const t=document.querySelector(".toast");if(c.dataset.city===cityFor(lp)){showView("home");t.textContent="WELCOME HOME · "+c.dataset.city.toUpperCase()+" · FULL MEMBER ACCESS"}else{t.textContent="CITY RESTRICTED · "+c.dataset.city.toUpperCase()+" · PUBLIC OVERVIEW ONLY"}setTimeout(()=>t.textContent="A WORLD IN MOTION · CONNECTED JOURNEYS",3000)}));
 })();
-</script></body></html>
+</script><script src="./living-city.js?v=1"></script></body></html>
