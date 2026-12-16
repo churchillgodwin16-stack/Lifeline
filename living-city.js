@@ -141,9 +141,9 @@
   {name:"Zara Bello",avatar:"👩🏾",lp:"4,960",change:"+85 LP",event:"claimed a new opportunity"},
   {name:"Daniel Mensah",avatar:"🧔🏿",lp:"3,710",change:"−120 LP",event:"experienced a setback and continued"}
  ];
- const profile=document.createElement("div");profile.className="profile-overlay";profile.id="cityMemberProfile";profile.innerHTML='<section class="profile-card"><button class="profile-close" aria-label="Close">×</button><div class="profile-avatar"></div><div class="demo-note">DEMONSTRATION ACCOUNT · NOT A VERIFIED PLAYER</div><h2></h2><p class="profile-city"></p><div class="profile-stats"><div><b class="profile-lp"></b><small>TOTAL LP</small></div><div><b class="profile-gain"></b><small>RECENT MOVEMENT</small></div><div><b class="profile-loss">DEMO</b><small>ACCOUNT TYPE</small></div></div><p class="profile-milestone"></p><div class="profile-actions"><button class="follow-player">FOLLOW</button><button class="connect-player">SEND REQUEST</button></div></section>';document.body.appendChild(profile);
- function openMember(i){const p=playerRows[i%playerRows.length];profile.querySelector(".profile-avatar").textContent=p.avatar;profile.querySelector("h2").textContent=p.name;profile.querySelector(".profile-city").textContent=current().name+" · DEMONSTRATION MEMBER";profile.querySelector(".profile-lp").textContent=p.lp;profile.querySelector(".profile-gain").textContent=p.change;profile.querySelector(".profile-milestone").textContent="Latest activity: "+p.event;profile.querySelector(".follow-player").textContent="FOLLOW";profile.querySelector(".connect-player").textContent="SEND REQUEST";profile.querySelector(".follow-player").disabled=false;profile.querySelector(".connect-player").disabled=false;profile.classList.add("open")}
- profile.querySelector(".profile-close").addEventListener("click",()=>profile.classList.remove("open"));profile.addEventListener("click",e=>{if(e.target===profile)profile.classList.remove("open")});profile.querySelector(".follow-player").addEventListener("click",e=>{e.currentTarget.textContent="FOLLOWING ✓";e.currentTarget.disabled=true});profile.querySelector(".connect-player").addEventListener("click",e=>{e.currentTarget.textContent="REQUEST SENT ✓";e.currentTarget.disabled=true});
+ const profile=document.createElement("div");profile.className="profile-overlay";profile.id="cityMemberProfile";profile.innerHTML='<section class="profile-card"><button class="profile-close" aria-label="Close">×</button><div class="profile-avatar"></div><div class="demo-note">DEMONSTRATION ACCOUNT · NOT A VERIFIED PLAYER</div><h2></h2><p class="profile-city"></p><div class="profile-stats"><div><b class="profile-lp"></b><small>TOTAL LP</small></div><div><b class="profile-gain"></b><small>RECENT MOVEMENT</small></div><div><b class="profile-loss">DEMO</b><small>ACCOUNT TYPE</small></div></div><p class="profile-milestone"></p><div class="profile-actions"><button class="follow-player">FOLLOW</button><button class="connect-player">SEND REQUEST</button><button class="message-player">MESSAGE THIS PERSON</button></div></section>';document.body.appendChild(profile);
+ function openMember(i){const p=playerRows[i%playerRows.length];profile.querySelector(".profile-avatar").textContent=p.avatar;profile.querySelector("h2").textContent=p.name;profile.querySelector(".profile-city").textContent=current().name+" · DEMONSTRATION MEMBER";profile.querySelector(".profile-lp").textContent=p.lp;profile.querySelector(".profile-gain").textContent=p.change;profile.querySelector(".profile-milestone").textContent="Latest activity: "+p.event;profile.querySelector(".follow-player").textContent="FOLLOW";profile.querySelector(".connect-player").textContent="SEND REQUEST";profile.querySelector(".message-player").textContent="MESSAGE THIS PERSON";profile.querySelector(".follow-player").disabled=false;profile.querySelector(".connect-player").disabled=false;profile.classList.add("open")}
+ profile.querySelector(".profile-close").addEventListener("click",()=>profile.classList.remove("open"));profile.addEventListener("click",e=>{if(e.target===profile)profile.classList.remove("open")});profile.querySelector(".follow-player").addEventListener("click",e=>{e.currentTarget.textContent="FOLLOWING ✓";e.currentTarget.disabled=true});profile.querySelector(".connect-player").addEventListener("click",()=>{const person=profile.querySelector("h2").textContent;openConversation(person);});profile.querySelector(".message-player").addEventListener("click",()=>{const person=profile.querySelector("h2").textContent;openConversation(person);});
  const activity=[
   ["🏆","Challenge completed",0,"Just now"],["✨","Milestone reached",1,"2 min ago"],["🌟","Opportunity claimed",2,"5 min ago"],["💪","Journey continues",3,"8 min ago"],["🚀","Progress update",0,"12 min ago"]
  ];
@@ -162,6 +162,44 @@
  const ownProfile=document.createElement("div");ownProfile.className="profile-overlay own-profile-overlay";ownProfile.id="ownLifelineProfile";
  ownProfile.innerHTML='<section class="profile-card own-profile-card"><button class="profile-close own-close" aria-label="Close">×</button><div class="own-profile-kicker">YOUR LIFELINE IDENTITY</div><button class="own-avatar-large" type="button" aria-label="Choose your avatar"></button><h2 class="own-profile-name"></h2><label class="own-name-label" for="ownDisplayName">DISPLAY NAME</label><input id="ownDisplayName" class="own-display-name" maxlength="32" placeholder="Choose the name people will see"><div class="avatar-picker-title">CHOOSE YOUR AVATAR</div><div class="avatar-picker"></div><div class="own-profile-stats"><div><b class="own-lp">0</b><small>LP BALANCE</small></div><div><b class="own-city">Haven City</b><small>CURRENT CITY</small></div><div><b class="own-steps">0</b><small>STEPS TAKEN</small></div></div><div class="achievement-heading"><b>YOUR CITY MEDALS</b><small>EVERY ARRIVAL IS KEPT — INCLUDING RETURNS</small></div><div class="own-medal-list"></div><div class="achievement-heading history-heading"><b>YOUR JOURNEY HISTORY</b><small>RISES, RETURNS AND DEMOTIONS</small></div><div class="own-history-list"></div><p class="own-demo-note">This profile is saved on this device for testing. It is not yet connected to a player database.</p><button class="own-profile-done">SAVE PROFILE</button></section>';
  document.body.appendChild(ownProfile);
+
+ // Private one-to-one messages. The first outgoing message is also the connection request.
+ const messageStoreKey="lifeline-private-message-threads-v1";
+ const readThreads=()=>{try{return JSON.parse(localStorage.getItem(messageStoreKey)||"{}")}catch(e){return {}}};
+ const writeThreads=t=>{try{localStorage.setItem(messageStoreKey,JSON.stringify(t))}catch(e){}};
+ const messagesLayer=document.createElement("div");messagesLayer.className="lifeline-messages-overlay";messagesLayer.id="lifelineMessages";
+ messagesLayer.innerHTML='<section class="lifeline-messages-card"><header><div><small>LIFELINE · PRIVATE</small><h2>Messages</h2></div><button type="button" class="messages-close" aria-label="Close messages">×</button></header><div class="messages-content"></div></section>';
+ document.body.appendChild(messagesLayer);
+ const msgContent=messagesLayer.querySelector(".messages-content");
+ let activeConversation="";
+ const escMsg=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ function renderMessageInbox(){
+  activeConversation="";
+  const threads=readThreads(),names=Object.keys(threads);
+  if(!names.length){msgContent.innerHTML='<div class="messages-empty"><span>✉</span><b>No messages</b><p>Your private conversations will appear here.</p></div>';return}
+  msgContent.innerHTML='<div class="messages-thread-list">'+names.map(name=>{const t=threads[name],last=(t.messages||[]).slice(-1)[0];return '<button type="button" class="messages-thread" data-person="'+escMsg(name)+'"><span class="thread-avatar">👤</span><span><b>'+escMsg(name)+'</b><small>'+(last?escMsg(last.text):"Connection request")+'</small></span><i>'+(t.status==="pending"?"REQUEST":"OPEN")+'</i></button>'}).join("")+'</div>';
+  msgContent.querySelectorAll(".messages-thread").forEach(b=>b.addEventListener("click",()=>openConversation(b.dataset.person)));
+ }
+ function openConversation(person){
+  activeConversation=person;
+  const threads=readThreads(),thread=threads[person]||{status:"new",messages:[]};
+  const incoming=thread.status==="incoming";
+  msgContent.innerHTML='<div class="conversation-head"><button type="button" class="conversation-back">←</button><div><b>'+escMsg(person)+'</b><small>'+(thread.status==="pending"?"MESSAGE · REQUEST SENT":thread.status==="accepted"?"CONNECTED":"PRIVATE CONVERSATION")+'</small></div></div><div class="conversation-messages">'+((thread.messages||[]).map(m=>'<div class="message-bubble '+(m.from==="me"?"mine":"theirs")+'">'+escMsg(m.text)+'</div>').join("")||'<div class="messages-empty compact"><b>No messages yet</b><p>Send the first message to start a private conversation and request a connection.</p></div>')+'</div>'+(incoming?'<button type="button" class="accept-message-request">ACCEPT REQUEST</button>':'')+'<form class="message-compose"><input name="message" maxlength="1000" placeholder="Write a message…" autocomplete="off" required><button type="submit">SEND</button></form>';
+  msgContent.querySelector(".conversation-back").addEventListener("click",renderMessageInbox);
+  const accept=msgContent.querySelector(".accept-message-request");
+  if(accept)accept.addEventListener("click",()=>{const t=readThreads();t[person].status="accepted";writeThreads(t);openConversation(person)});
+  msgContent.querySelector(".message-compose").addEventListener("submit",e=>{
+   e.preventDefault();const field=e.currentTarget.elements.message,text=field.value.trim();if(!text)return;
+   const t=readThreads(),existing=t[person]||{status:"new",messages:[]};
+   existing.messages=existing.messages||[];existing.messages.push({from:"me",text,at:Date.now()});
+   if(existing.status==="new")existing.status="pending";
+   t[person]=existing;writeThreads(t);openConversation(person);
+  });
+  const scroller=msgContent.querySelector(".conversation-messages");if(scroller)scroller.scrollTop=scroller.scrollHeight;
+ }
+ messagesLayer.querySelector(".messages-close").addEventListener("click",()=>messagesLayer.classList.remove("open"));
+ messagesLayer.addEventListener("click",e=>{if(e.target===messagesLayer)messagesLayer.classList.remove("open")});
+ window.addEventListener("lifeline:open-messages",()=>{messagesLayer.classList.add("open");renderMessageInbox()});
  const drawer=$("notificationDrawer"),menu=$("menuBtn");
  const avatarTrigger=document.createElement("button");avatarTrigger.className="icon own-avatar-trigger";avatarTrigger.type="button";avatarTrigger.title="Your profile";avatarTrigger.setAttribute("aria-label","Open your profile");avatarTrigger.textContent=readStore(ownAvatarKey,"🧑🏽");menu?.parentNode?.insertBefore(avatarTrigger,menu);
  if(drawer){const profileEntry=document.createElement("button");profileEntry.className="drawer-profile-entry";profileEntry.type="button";profileEntry.textContent="👤  OPEN MY PROFILE";drawer.appendChild(profileEntry);profileEntry.addEventListener("click",()=>{drawer.classList.remove("open");openOwnProfile()})}
