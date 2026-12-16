@@ -127,6 +127,44 @@
   feed.innerHTML='<div class="activity-head"><span>YOUR CITY · RESIDENT ACTIVITY</span><small>DEMO ACCOUNTS · SAMPLE FEED</small></div>'+activity.map(r=>'<article class="city-feed-item" data-player="'+r[2]+'"><span class="member-avatar">'+playerRows[r[2]].avatar+'</span><div><b>'+r[1]+'</b><small>'+playerRows[r[2]].name+' '+playerRows[r[2]].event+' · '+r[3]+'</small></div><strong class="member-lp">'+playerRows[r[2]].change+'</strong></article>').join("");
   feed.querySelectorAll(".city-feed-item").forEach(el=>el.addEventListener("click",()=>openMember(Number(el.dataset.player))));
  }
+
+ // Personal profile: avatar is visible beside the member identity; the name and record
+ // are shown only after a visitor opens the profile.
+ const avatarChoices=["🧑🏽","👩🏽","🧔🏾","👩🏾‍🦱","👨🏿","👩🏻‍🦰","🧑🏾‍💼","👨🏻‍🦱","👩🏿","🧑🏻‍🎨","👨🏽‍🦰","👩🏼‍🚀","🧑🏿‍🚀","👩🏾‍💼","🧔🏻","👨🏾‍🎨"];
+ const ownAvatarKey="lifeline-profile-avatar",ownNameKey="lifeline-profile-display-name";
+ const readStore=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
+ const ownProfile=document.createElement("div");ownProfile.className="profile-overlay own-profile-overlay";ownProfile.id="ownLifelineProfile";
+ ownProfile.innerHTML='<section class="profile-card own-profile-card"><button class="profile-close own-close" aria-label="Close">×</button><div class="own-profile-kicker">YOUR LIFELINE IDENTITY</div><button class="own-avatar-large" type="button" aria-label="Choose your avatar"></button><h2 class="own-profile-name"></h2><label class="own-name-label" for="ownDisplayName">DISPLAY NAME</label><input id="ownDisplayName" class="own-display-name" maxlength="32" placeholder="Choose the name people will see"><div class="avatar-picker-title">CHOOSE YOUR AVATAR</div><div class="avatar-picker"></div><div class="own-profile-stats"><div><b class="own-lp">0</b><small>LP BALANCE</small></div><div><b class="own-city">Haven City</b><small>CURRENT CITY</small></div><div><b class="own-steps">0</b><small>STEPS TAKEN</small></div></div><div class="achievement-heading"><b>YOUR CITY MEDALS</b><small>EVERY ARRIVAL IS KEPT — INCLUDING RETURNS</small></div><div class="own-medal-list"></div><div class="achievement-heading history-heading"><b>YOUR JOURNEY HISTORY</b><small>RISES, RETURNS AND DEMOTIONS</small></div><div class="own-history-list"></div><p class="own-demo-note">This profile is saved on this device for testing. It is not yet connected to a player database.</p><button class="own-profile-done">SAVE PROFILE</button></section>';
+ document.body.appendChild(ownProfile);
+ const drawer=$("notificationDrawer"),menu=$("menuBtn");
+ const avatarTrigger=document.createElement("button");avatarTrigger.className="icon own-avatar-trigger";avatarTrigger.type="button";avatarTrigger.title="Your profile";avatarTrigger.setAttribute("aria-label","Open your profile");avatarTrigger.textContent=readStore(ownAvatarKey,"🧑🏽");menu?.parentNode?.insertBefore(avatarTrigger,menu);
+ if(drawer){const profileEntry=document.createElement("button");profileEntry.className="drawer-profile-entry";profileEntry.type="button";profileEntry.textContent="👤  OPEN MY PROFILE";drawer.appendChild(profileEntry);profileEntry.addEventListener("click",()=>{drawer.classList.remove("open");openOwnProfile()})}
+ function record(){return window.getLifelineJourneyRecord?window.getLifelineJourneyRecord():{achievements:[],history:[],lp:0,steps:0,city:current().name}}
+ function openOwnProfile(){
+  const r=record(),name=readStore(ownNameKey,"");
+  ownProfile.querySelector(".own-avatar-large").textContent=readStore(ownAvatarKey,"🧑🏽");
+  ownProfile.querySelector(".own-profile-name").textContent=name||"Your profile";
+  ownProfile.querySelector("#ownDisplayName").value=name;
+  ownProfile.querySelector(".own-lp").textContent=Number(r.lp||0).toLocaleString();
+  ownProfile.querySelector(".own-city").textContent=r.city||current().name;
+  ownProfile.querySelector(".own-steps").textContent=Number(r.steps||0).toLocaleString();
+  ownProfile.querySelector(".avatar-picker").innerHTML=avatarChoices.map((a,i)=>'<button type="button" class="avatar-choice" data-avatar-index="'+i+'" aria-label="Choose avatar '+(i+1)+'">'+a+'</button>').join("");
+  ownProfile.querySelectorAll(".avatar-choice").forEach((b,i)=>{b.classList.toggle("selected",b.textContent===readStore(ownAvatarKey,"🧑🏽"));b.addEventListener("click",()=>{ownProfile.querySelector(".own-avatar-large").textContent=b.textContent;ownProfile.querySelectorAll(".avatar-choice").forEach(x=>x.classList.toggle("selected",x===b))})});
+  const medals=r.achievements||[];
+  ownProfile.querySelector(".own-medal-list").innerHTML=medals.length?medals.map((m,i)=>'<article class="own-medal"><span class="medal-emblem">🏅</span><div><b>'+esc(m.title||m.city+" Arrival Medal")+'</b><small>'+esc(m.city)+' · '+(m.returnVisit?"RETURN ARRIVAL":"FIRST RECORDED ARRIVAL")+' · '+new Date(m.date).toLocaleDateString()+'</small></div><strong>#'+(medals.length-i)+'</strong></article>').join(""):'<div class="empty-achievements">Your first city medal will appear here when you reach a new city.</div>';
+  const history=r.history||[];
+  ownProfile.querySelector(".own-history-list").innerHTML=history.length?history.slice(0,30).map(h=>'<article class="own-history-item"><span>'+(h.type==="descent"?"↘":"🏙️")+'</span><div><b>'+(h.type==="descent"?"Journey moved down to "+esc(h.city):"Reached "+esc(h.city))+'</b><small>From '+esc(h.from||"the previous stage")+' · '+new Date(h.date).toLocaleDateString()+' · '+Number(h.lp||0).toLocaleString()+' LP</small></div></article>').join(""):'<div class="empty-achievements">Your city rises and returns will be recorded here.</div>';
+  ownProfile.classList.add("open");
+ }
+ avatarTrigger.addEventListener("click",openOwnProfile);
+ ownProfile.querySelector(".own-close").addEventListener("click",()=>ownProfile.classList.remove("open"));
+ ownProfile.addEventListener("click",e=>{if(e.target===ownProfile)ownProfile.classList.remove("open")});
+ ownProfile.querySelector(".own-profile-done").addEventListener("click",()=>{
+  const chosen=ownProfile.querySelector(".own-avatar-large").textContent;
+  const name=ownProfile.querySelector("#ownDisplayName").value.trim();
+  try{localStorage.setItem(ownAvatarKey,chosen);if(name)localStorage.setItem(ownNameKey,name);else localStorage.removeItem(ownNameKey)}catch(e){}
+  avatarTrigger.textContent=chosen;ownProfile.querySelector(".own-profile-name").textContent=name||"Your profile";ownProfile.classList.remove("open");
+ });
  makeHomeScene();layoutExplore();renderFeed();
  const reactions=$("reactions");if(reactions){reactions.style.pointerEvents="auto";const bind=el=>{if(el.dataset.memberBound)return;el.dataset.memberBound="1";el.style.pointerEvents="auto";el.style.cursor="pointer";el.addEventListener("click",()=>openMember(Math.floor(Math.random()*playerRows.length)))};reactions.querySelectorAll(".reaction").forEach(bind);new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1&&n.classList.contains("reaction"))bind(n)}))).observe(reactions,{childList:true})}
  const label=$("citylabel");if(label)new MutationObserver(()=>{makeHomeScene();layoutExplore();renderFeed()}).observe(label,{childList:true,subtree:true,characterData:true});
