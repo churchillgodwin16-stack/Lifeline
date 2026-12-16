@@ -50,21 +50,33 @@
  function layoutExplore(){
   const home=current();
   map.querySelectorAll(".city,.city-node").forEach(n=>n.remove());
-  const higher=cityData.filter(c=>c.level>home.level).sort((a,b)=>b.level-a.level);
-  const lower=cityData.filter(c=>c.level<home.level).sort((a,b)=>b.level-a.level);
-  const highSlots=[[50,12],[22,22],[78,22],[12,42],[88,42],[50,35]];
-  const lowSlots=[[22,79],[78,79],[50,91],[12,87],[88,87],[50,75]];
-  const ordered=[{city:home,pos:[50,54]},...higher.map((city,i)=>({city,pos:highSlots[i]})),...lower.map((city,i)=>({city,pos:lowSlots[i]}))];
-  ordered.forEach(({city:c,pos},i)=>{
-   const node=document.createElement("button");node.type="button";node.className="city-node"+(c.name===home.name?" current":"")+(c.level>home.level?" locked":"")+(c.name==="Heaven"?" heaven":"");
-   node.dataset.city=c.name;node.setAttribute("aria-label",c.name+(c.name===home.name?", your current city":", public preview, locked"));
-   node.style.left=pos[0]+"%";node.style.top=pos[1]+"%";
-   node.innerHTML=miniScene(c)+'<span class="node-level">CITY '+c.level+'</span><span class="city-name">'+esc(c.name)+'</span>'+(c.name===home.name?'<span class="node-status">YOUR HOME</span>':'<span class="node-status">PUBLIC PREVIEW</span>');
+  const ordered=[...cityData].sort((a,b)=>a.level-b.level);
+  const slots=[
+   [50,82],[18,57],[52,25],[84,43],[52,70],[18,87],[84,86]
+  ];
+  const homeIndex=ordered.findIndex(c=>c.name===home.name);
+  const positioned=ordered.map((city,i)=>{
+   const relative=(i-homeIndex+ordered.length)%ordered.length;
+   const pos=slots[i]||[50,50];
+   return {city,pos,relative};
+  });
+  // Re-centre the current city while retaining the seven-city winding route.
+  const offsets=[[-32,29],[-32,0],[0,-29],[32,-11],[0,18],[-32,35],[32,34]];
+  positioned.forEach(({city:c},i)=>{
+   const node=document.createElement("button");
+   node.type="button";
+   node.className="city-node"+(c.name===home.name?" current":"")+(c.level>home.level?" locked":"")+(c.name==="Heaven"?" heaven":"");
+   node.dataset.city=c.name;
+   node.setAttribute("aria-label",c.name+(c.name===home.name?", your current city":", city preview"));
+   const dx=offsets[i][0],dy=offsets[i][1];
+   node.style.left=(50+dx)+"%";
+   node.style.top=(50+dy)+"%";
+   node.innerHTML=miniScene(c)+'<span class="city-name">'+esc(c.name)+'</span>';
    node.addEventListener("click",()=>{if(c.name===home.name){$("homeNav")?.click();return}openExplorer(c.name)});
    map.appendChild(node);
   });
-  const hint=$("worldCityHint");if(hint)hint.textContent=home.name+" · Your home city · Level "+home.level;
-  const legend=document.querySelector(".map-legend");if(legend)legend.innerHTML="YOUR SEVEN-CITY WORLD <span>Your home stays in the centre · Higher destinations above · Earlier cities below</span>";
+  const hint=$("worldCityHint");if(hint)hint.textContent="";
+  const legend=document.querySelector(".map-legend");if(legend)legend.innerHTML="";
  }
  const explorer=document.createElement("div");explorer.className="city-explorer-overlay";explorer.id="cityExplorer";
  explorer.innerHTML='<section class="city-explorer"><button class="explorer-close" aria-label="Close city explorer">×</button><div class="explorer-kicker">LIFELINE · CITY DISCOVERY</div><h2 class="explorer-city-name">City</h2><p class="explorer-description"></p><div class="explorer-scene-wrap"><div class="explorer-scene"></div><div class="explorer-zoom"><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="1" aria-label="Zoom in">+</button></div><div class="explorer-depth">CITY OVERVIEW · ZOOM TO REVEAL DISTRICTS</div></div><div class="explorer-layer-title">DISCOVER THIS CITY</div><div class="explorer-districts"></div><div class="explorer-leaders"><div><b>CITY LEADERS</b><small>PUBLIC RANKING · SAMPLE DATA</small></div><div class="leader-row"><span>👑</span><b class="leader-name"></b><strong class="leader-score"></strong></div><p class="explorer-threshold"></p></div><div class="explorer-access"></div></section>';
@@ -176,33 +188,6 @@
   });
  }
  bindCityBlocks();
- // Explore becomes a live world board: distinct fictional situations rotate across all seven cities.
- const worldMap=$("map");
- if(worldMap&&!worldMap.querySelector(".world-live-board")){
-  const board=document.createElement("section");board.className="world-live-board";board.setAttribute("aria-label","Live world situations");
-  board.innerHTML='<div class="world-live-heading"><span>◉ WORLD IN MOTION</span><small>FICTIONAL DEMO EVENTS · LIVE ROTATION</small></div><div class="world-live-items"></div>';
-  worldMap.appendChild(board);
-  const worldEvents=[
-   ["🚦","Traffic diversion","A signal repair has redirected vehicles around the central market."],
-   ["🏗️","Construction update","A new residential block is rising beside the civic avenue."],
-   ["🎭","Community gathering","Residents are preparing an evening performance in the public square."],
-   ["🌧️","Weather passing","A brief shower has slowed traffic near the waterfront."],
-   ["🏆","City milestone","A neighbourhood team has completed a shared city challenge."],
-   ["🛍️","Market activity","Local traders are opening additional stalls along the main street."],
-   ["🌳","Green-space project","Volunteers are restoring the walking paths around the city park."],
-   ["🚑","Public service movement","A city service vehicle is travelling toward the east district."]
-  ];
-  const cities=cityData.map(x=>x.name);let wi=0;
-  const renderWorldEvent=()=>{
-   const e=worldEvents[wi%worldEvents.length],city=cities[(wi*3+1)%cities.length];wi++;
-   const card=document.createElement("button");card.type="button";card.className="world-live-item";
-   card.innerHTML='<span class="world-event-icon">'+e[0]+'</span><span class="world-event-copy"><b>'+e[1]+' · '+city+'</b><small>'+e[2]+'</small></span><span class="world-event-open">VIEW</span>';
-   card.addEventListener("click",()=>openExplorer(city));
-   const items=board.querySelector(".world-live-items");items.prepend(card);while(items.children.length>3)items.lastElementChild.remove();
-  };
-  for(let i=0;i<3;i++)setTimeout(renderWorldEvent,300+i*500);
-  setInterval(renderWorldEvent,4800);
- }
  // Live score moments are tappable and open a useful explanation.
  const liveLayer=document.querySelector("#homeCity .city-live-reactions");
  if(liveLayer){liveLayer.style.pointerEvents="none";const watch=new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType!==1)return;n.style.pointerEvents="auto";n.style.cursor="pointer";n.title="Open this resident activity";n.addEventListener("click",()=>{const t=document.querySelector(".toast");if(t){t.textContent="CITY ACTIVITY · "+n.textContent.trim()+" · SAMPLE MEMBER UPDATE";t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}})})));watch.observe(liveLayer,{childList:true});}
