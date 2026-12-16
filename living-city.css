@@ -216,3 +216,47 @@ background-size:25% 25%;opacity:.8}
 .city-node .node-lock{position:absolute!important;right:8px!important;top:8px!important;background:#07131bc9!important;border-radius:50%!important;padding:6px!important}
 .city-node.current .mini-world{outline:2px solid #a7f0d2!important;outline-offset:4px!important}
 @keyframes city-photo-drift{from{background-position:46% 48%}to{background-position:54% 56%}}
+
+
+/* Lifeline experience pass: keep the city visible; make activity a compact live rail. */
+.home-events{
+  top:auto!important;left:12px!important;right:12px!important;bottom:82px!important;
+  width:auto!important;max-width:none!important;max-height:68px!important;height:68px!important;
+  display:grid!important;grid-auto-flow:column!important;grid-auto-columns:minmax(210px, min(72vw,300px))!important;
+  grid-template-columns:none!important;gap:8px!important;overflow-x:auto!important;overflow-y:hidden!important;
+  padding:2px 1px 7px!important;scroll-snap-type:x proximity;z-index:11!important;
+  scrollbar-width:none;
+}
+.home-events::-webkit-scrollbar{display:none}
+.home-events .activity-head{display:none!important}
+.home-events article,.home-events .city-feed-item{
+  min-height:54px!important;height:54px!important;padding:7px 9px!important;
+  border-radius:11px!important;background:#071c26d9!important;
+  border:1px solid #9bdcc644!important;backdrop-filter:blur(12px)!important;
+  scroll-snap-align:start;
+}
+.home-events .member-avatar{width:29px!important;height:29px!important}
+.home-events .city-feed-item b{font-size:9px!important}
+.home-events .city-feed-item small{font-size:7px!important}
+.home-events .member-lp{font-size:8px!important}
+.home-status{bottom:157px!important}
+.city-explore-entry{bottom:157px!important}
+.home-step{bottom:12px!important}
+.city-explorer{max-height:92dvh!important;overflow-y:auto!important}
+.explorer-layer-title{margin-top:14px!important;font-size:9px!important;letter-spacing:.16em!important;color:#c5e9d9!important}
+.explorer-districts{grid-template-columns:1fr 1fr!important;gap:8px!important}
+.explorer-district.layer-card{min-height:72px!important;display:grid!important;grid-template-columns:28px 1fr!important;align-items:center!important;text-align:left!important;padding:10px!important}
+.explorer-district.layer-card span{grid-row:1/3!important}
+.explorer-district.layer-card b{font-size:9px!important}
+.explorer-district.layer-card small{font-size:7px!important}
+.explorer-district.layer-card:disabled{opacity:.48!important;cursor:not-allowed!important;filter:saturate(.5)}
+.explorer-district.layer-card.active{border-color:#a7efd5!important;background:#17433f!important;box-shadow:0 0 18px #8ce5c933!important}
+.explorer-access{line-height:1.5!important}
+@media(max-width:620px){
+ .home-events{left:10px!important;right:10px!important;bottom:78px!important;height:61px!important;max-height:61px!important;grid-auto-columns:minmax(210px,78vw)!important}
+ .home-events article,.home-events .city-feed-item{height:50px!important;min-height:50px!important}
+ .home-status{bottom:145px!important}
+ .city-explore-entry{bottom:145px!important}
+ .explorer-districts{grid-template-columns:1fr 1fr!important}
+ .explorer-district.layer-card{min-height:68px!important;padding:8px!important}
+}
