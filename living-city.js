@@ -67,7 +67,7 @@
    node.setAttribute("aria-label",c.name+(c.name===home.name?", your current city":", city preview"));
    const slot=c.name===home.name?{x:50,y:50}:slots[ordered.findIndex(x=>x.name===c.name)];
    node.style.left=slot.x+"%";node.style.top=slot.y+"%";
-   points.push({x:slot.x,y:slot.y});
+   points.push({x:slot.x,y:slot.y,home:c.name===home.name});
    node.innerHTML=miniScene(c)+'<span class="city-name">'+esc(c.name)+'</span>';
    node.addEventListener("click",()=>{if(c.name===home.name){$("homeNav")?.click();return}openExplorer(c.name)});
    map.appendChild(node);
@@ -75,7 +75,7 @@
   // Short, clear route links connect each outer city to the centre without
   // drawing across city architecture.
   const width=map.clientWidth,height=map.clientHeight;
-  points.slice(1).forEach(p=>{
+  points.filter(p=>!p.home).forEach(p=>{
    const x1=width*.5,y1=height*.5,x2=width*p.x/100,y2=height*p.y/100;
    const dx=x2-x1,dy=y2-y1,line=document.createElement("div");
    line.className="road";line.style.left=x1+"px";line.style.top=y1+"px";
@@ -210,7 +210,7 @@
   const showMoment=()=>{
    const item=moments[momentIndex%moments.length],pos=positions[(momentIndex*5)%positions.length];momentIndex++;
    const el=document.createElement("div");el.className="city-live-reaction"+(item[1][0]==="−"?" loss":"");
-   el.style.left=pos[0]+"%";el.style.top=pos[1]+"%";el.innerHTML='<span class="avatar">'+item[0]+'</span><b>'+item[1]+'</b>';live.appendChild(el);
+   el.style.left=pos[0]+"%";el.style.top=pos[1]+"%";el.classList.add(pos[0]<10?"edge-left":pos[0]>90?"edge-right":"edge-center");el.innerHTML='<span class="avatar">'+item[0]+'</span><b>'+item[1]+'</b>';live.appendChild(el);
    requestAnimationFrame(()=>el.classList.add("visible"));
    setTimeout(()=>{el.classList.remove("visible");setTimeout(()=>el.remove(),550)},5200);
   };
@@ -229,7 +229,7 @@
    {player:0,value:"CITY REACHED",label:"NEW ARRIVAL"},
    {player:2,value:"+460 LP",label:"OPPORTUNITY WON"}
   ];
-  const positions=[[50,5],[96,50],[50,95],[4,50],[50,35],[50,65]];
+  const positions=[[5,50],[95,50],[50,35],[50,65]];
   let reactionIndex=0;
   const showExploreReaction=()=>{
    const item=moments[reactionIndex%moments.length],pos=positions[reactionIndex%positions.length];reactionIndex++;
