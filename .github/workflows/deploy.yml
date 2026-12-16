@@ -46,3 +46,5 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+
+# Refresh preview after cinematic step and Godhead circumstance improvements.
