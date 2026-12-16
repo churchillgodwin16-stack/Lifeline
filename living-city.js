@@ -55,19 +55,18 @@
    {x:50,y:89},{x:30,y:76},{x:70,y:63},{x:30,y:50},
    {x:70,y:37},{x:30,y:24},{x:50,y:11}
   ];
-  const activeIndex=cityData.findIndex(c=>c.name===current().name);
-  const active=Math.max(0,activeIndex);
-  const assigned=new Map([[active,3]]);
-  const earlier=cityData.map((c,i)=>i).filter(i=>i<active).reverse();
-  const later=cityData.map((c,i)=>i).filter(i=>i>active);
+  const activeIndex=Math.max(0,cityData.findIndex(c=>c.name===current().name));
+  const assigned=new Map([[activeIndex,3]]);
   const leftSlots=[2,1,0],rightSlots=[4,5,6];
-  earlier.forEach((cityIndex,n)=>assigned.set(cityIndex,leftSlots[n]));
-  later.forEach((cityIndex,n)=>assigned.set(cityIndex,rightSlots[n]));
-  // When the current city is near an end, use the remaining free positions
-  // so all seven cities remain visible while the progression order is retained.
-  const freeSlots=[0,1,2,4,5,6].filter(slot=>![...assigned.values()].includes(slot));
-  const unplaced=cityData.map((c,i)=>i).filter(i=>!assigned.has(i));
-  unplaced.forEach((cityIndex,n)=>assigned.set(cityIndex,freeSlots[n]));
+  const earlier=cityData.map((c,i)=>i).filter(i=>i<activeIndex).reverse();
+  const later=cityData.map((c,i)=>i).filter(i=>i>activeIndex);
+  earlier.slice(0,3).forEach((cityIndex,n)=>assigned.set(cityIndex,leftSlots[n]));
+  later.slice(0,3).forEach((cityIndex,n)=>assigned.set(cityIndex,rightSlots[n]));
+  const overflowEarlier=earlier.slice(3),overflowLater=later.slice(3);
+  const freeLeft=leftSlots.filter(slot=>![...assigned.values()].includes(slot));
+  const freeRight=rightSlots.filter(slot=>![...assigned.values()].includes(slot));
+  overflowEarlier.forEach((cityIndex,n)=>assigned.set(cityIndex,freeRight[n]));
+  overflowLater.forEach((cityIndex,n)=>assigned.set(cityIndex,freeLeft[n]));
   const cityPositions=new Map();
   assigned.forEach((slot,cityIndex)=>cityPositions.set(cityIndex,positions[slot]));
   const routes=document.createElementNS("http://www.w3.org/2000/svg","svg");
