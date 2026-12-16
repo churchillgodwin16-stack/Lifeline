@@ -784,3 +784,39 @@ background-size:25% 25%;opacity:.8}
 #homeEvents .daily-board-item{flex:0 0 auto;width:100%;min-height:48px;cursor:pointer;}
 #homeEvents .daily-board-item:active{transform:scale(.985);}
 .city-live-reaction{appearance:none;-webkit-appearance:none;font:inherit;text-align:left;}
+
+/* Explore: seven distinct city silhouettes held inside a luminous dune-ring. */
+#exploreWorld .map{isolation:isolate!important;background:radial-gradient(ellipse at 50% 48%,#243d42 0 19%,transparent 54%),radial-gradient(ellipse at 10% 22%,#b68b54 0 4%,transparent 36%),radial-gradient(ellipse at 90% 78%,#9b7448 0 5%,transparent 39%),radial-gradient(ellipse at 50% 100%,#70563a 0 9%,transparent 48%),linear-gradient(155deg,#132d35,#263d3e 48%,#101f2a)!important}
+#exploreWorld .map:before{content:"";position:absolute;inset:-8%;z-index:0;pointer-events:none;background:repeating-radial-gradient(ellipse at 50% 48%,transparent 0 72px,#d8b77912 74px 78px,transparent 81px 116px),radial-gradient(ellipse at 50% 50%,transparent 42%,#d7a65b18 67%,transparent 78%);opacity:.9}
+#exploreWorld .map:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 4% 80%,#c79a5b30,transparent 30%),radial-gradient(ellipse at 95% 14%,#d5b47b24,transparent 32%),linear-gradient(180deg,#06131a22,transparent 45%,#06131a44)}
+#exploreWorld .constellation-ring{position:absolute;z-index:1;left:50%;top:50%;width:82%;height:77%;transform:translate(-50%,-50%) rotate(-9deg);border:2px solid #8ceee866;border-radius:50%;box-shadow:0 0 7px #76f5efaa,0 0 22px #54cbdc55,inset 0 0 12px #54cbdc22;pointer-events:none;animation:ringPulse 5s ease-in-out infinite alternate}
+#exploreWorld .constellation-ring:before{content:"";position:absolute;inset:-8px;border:1px dashed #e4c27b55;border-radius:50%;filter:drop-shadow(0 0 6px #eacb8c66)}
+#exploreWorld .constellation-energy{position:absolute;z-index:2;inset:4% 3%;width:94%;height:92%;overflow:visible;pointer-events:none;filter:drop-shadow(0 0 5px #74fff4) drop-shadow(0 0 13px #42c8efaa);opacity:.88}
+#exploreWorld .constellation-energy path{stroke-dasharray:12 7;animation:energyTravel 8s linear infinite}
+@keyframes ringPulse{from{filter:brightness(.8);opacity:.72}to{filter:brightness(1.35);opacity:1}}
+@keyframes energyTravel{to{stroke-dashoffset:-152}}
+#exploreWorld .city-node{z-index:5!important}
+#exploreWorld .city-node.current{z-index:7!important}
+#exploreWorld .city-node .mini-world{border:1px solid #e4d0a855!important;box-shadow:0 12px 28px #020b13bb,inset 0 0 20px #fff2!important}
+#exploreWorld .city-node.city-level-1 .mini-world{background:linear-gradient(155deg,#b78a5c,#426b59 55%,#1a3741)!important}
+#exploreWorld .city-node.city-level-2 .mini-world{background:linear-gradient(145deg,#a6d69b,#397c61 52%,#193e3b)!important}
+#exploreWorld .city-node.city-level-3 .mini-world{background:linear-gradient(145deg,#e7c17d,#a06b3e 55%,#503523)!important}
+#exploreWorld .city-node.city-level-4 .mini-world{background:linear-gradient(145deg,#9bdced,#347f9b 55%,#163b52)!important}
+#exploreWorld .city-node.city-level-5 .mini-world{background:linear-gradient(145deg,#ffe2a0,#b58a4d 55%,#594329)!important}
+#exploreWorld .city-node.city-level-6 .mini-world{background:linear-gradient(145deg,#d9ceff,#6962a3 55%,#302d57)!important}
+#exploreWorld .city-node.city-level-7 .mini-world{background:linear-gradient(145deg,#fff1bd,#b99a5d 55%,#55452f)!important}
+#exploreWorld .city-node.city-level-1 .mini-building{height:30%!important}
+#exploreWorld .city-node.city-level-2 .mini-building{height:48%!important}
+#exploreWorld .city-node.city-level-3 .mini-building{height:62%!important}
+#exploreWorld .city-node.city-level-4 .mini-building{height:74%!important}
+#exploreWorld .city-node.city-level-5 .mini-building{height:84%!important}
+#exploreWorld .city-node.city-level-6 .mini-building{height:94%!important}
+#exploreWorld .city-node.city-level-7 .mini-building{height:100%!important}
+#exploreWorld .style-origin .mini-landmark{height:20%!important;width:12%!important;border:2px solid #dfbd82!important;border-bottom:0!important}
+#exploreWorld .style-green .mini-landmark{height:35%!important;width:25%!important;border:3px solid #d3efad!important;border-bottom:0!important}
+#exploreWorld .style-amber .mini-landmark{height:55%!important;width:18%!important;border:5px solid #ffe0a0!important;border-bottom:0!important}
+#exploreWorld .style-blue .mini-landmark{height:68%!important;width:4%!important;border:0!important;background:#c4f5ff;box-shadow:12px 0 #c4f5ff,24px 0 #c4f5ff!important}
+#exploreWorld .style-sun .mini-landmark{height:70%!important;width:26%!important;border:5px solid #fff0b5!important;border-bottom:0!important}
+#exploreWorld .style-sky .mini-landmark{height:82%!important;width:30%!important;border:4px solid #e2d8ff!important;border-bottom:0!important;box-shadow:0 0 25px #d9caff!important}
+#exploreWorld .style-heaven .mini-landmark{height:92%!important;width:36%!important;border:5px double #fff4c9!important;border-bottom:0!important;box-shadow:0 0 32px #ffe8a5!important}
+@media(max-width:620px){#exploreWorld .constellation-ring{width:88%;height:76%}#exploreWorld .constellation-energy{inset:5% 1%;width:98%;height:90%}}
