@@ -166,6 +166,25 @@
   avatarTrigger.textContent=chosen;ownProfile.querySelector(".own-profile-name").textContent=name||"Your profile";ownProfile.classList.remove("open");
  });
  makeHomeScene();layoutExplore();renderFeed();
+ // Independent live city layer: score and milestone reactions float above the architecture.
+ const homeSky=document.querySelector("#homeCity .home-sky");
+ if(homeSky&&!homeSky.querySelector(".city-live-reactions")){
+  const live=document.createElement("div");live.className="city-live-reactions";live.setAttribute("aria-label","Live resident score activity");homeSky.appendChild(live);
+  const moments=[
+   ["🧑🏽‍🚀","+240 LP"],["👩🏻","+1,200 LP"],["🧔🏾","−18 LP"],["🧑🏼‍🎤","+5,400 LP"],["👩🏾‍🦱","MILESTONE"],["🧑🏻","+820 LP"],["👨🏽‍🦰","−340 LP"],["👩🏼‍🚀","+2,100 LP"],["🧑🏿","CITY REACHED"],["👩🏽‍💼","+460 LP"],["👨🏾‍🎨","CHALLENGE WON"],["🧑🏾‍💻","−90 LP"]
+  ];
+  const positions=[[8,18],[66,12],[16,42],[70,39],[43,25],[48,58],[6,67],[74,68],[34,76],[53,10],[82,51],[23,57]];
+  let momentIndex=0;
+  const showMoment=()=>{
+   const item=moments[momentIndex%moments.length],pos=positions[(momentIndex*5)%positions.length];momentIndex++;
+   const el=document.createElement("div");el.className="city-live-reaction"+(item[1][0]==="−"?" loss":"");
+   el.style.left=pos[0]+"%";el.style.top=pos[1]+"%";el.innerHTML='<span class="avatar">'+item[0]+'</span><b>'+item[1]+'</b>';live.appendChild(el);
+   requestAnimationFrame(()=>el.classList.add("visible"));
+   setTimeout(()=>{el.classList.remove("visible");setTimeout(()=>el.remove(),550)},5200);
+  };
+  for(let i=0;i<5;i++)setTimeout(showMoment,450+i*900);
+  setInterval(showMoment,1650);
+ }
  const reactions=$("reactions");if(reactions){reactions.style.pointerEvents="auto";const bind=el=>{if(el.dataset.memberBound)return;el.dataset.memberBound="1";el.style.pointerEvents="auto";el.style.cursor="pointer";el.addEventListener("click",()=>openMember(Math.floor(Math.random()*playerRows.length)))};reactions.querySelectorAll(".reaction").forEach(bind);new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1&&n.classList.contains("reaction"))bind(n)}))).observe(reactions,{childList:true})}
  const label=$("citylabel");if(label)new MutationObserver(()=>{makeHomeScene();layoutExplore();renderFeed()}).observe(label,{childList:true,subtree:true,characterData:true});
  document.querySelectorAll(".city").forEach(n=>n.remove());
