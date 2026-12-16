@@ -44,42 +44,39 @@
  }
  function miniScene(c){
   const col=palette[c.kind]||palette.origin;
-  const buildings=Array.from({length:9},(_,i)=>'<i class="mini-building mb-'+i+'"></i>').join("");
+  const buildings=Array.from({length:11},(_,i)=>'<i class="mini-building mb-'+i+'"></i>').join("");
   const skyline=c.kind==="origin"?"low-rise neighbourhood":c.kind==="green"?"garden terraces and lakefront villas":c.kind==="amber"?"grand stone arcades and lantern towers":c.kind==="blue"?"glass waterfront towers and bridges":c.kind==="sun"?"monumental golden civic spires":c.kind==="sky"?"elevated sky-palaces and suspended gardens":"celestial crown towers and radiant terraces";
-  return '<div class="mini-world style-'+c.kind+'" data-city-style="'+c.kind+'" aria-label="'+esc(skyline)+'" style="--mini-a:'+col[0]+';--mini-b:'+col[1]+';--mini-c:'+col[2]+'"><div class="mini-sky"></div><div class="mini-road mr-one"></div><div class="mini-road mr-two"></div><div class="mini-park"></div><div class="mini-buildings">'+buildings+'</div><div class="mini-waterline"></div><div class="mini-city-lights"></div><div class="mini-landmark"></div></div>';
+  return '<div class="mini-world style-'+c.kind+'" data-city-style="'+c.kind+'" aria-label="'+esc(skyline)+'" style="--mini-a:'+col[0]+';--mini-b:'+col[1]+';--mini-c:'+col[2]+'"><div class="mini-sky"></div><div class="mini-district district-back"></div><div class="mini-district district-front"></div><div class="mini-road mr-one"></div><div class="mini-road mr-two"></div><div class="mini-park"></div><div class="mini-buildings">'+buildings+'</div><div class="mini-waterline"></div><div class="mini-city-lights"></div><div class="mini-landmark"></div><div class="mini-foreground"></div></div>';
  }
  function layoutExplore(){
-  const home=current();
-  map.querySelectorAll(".city,.city-node,.constellation-ring,.constellation-energy").forEach(n=>n.remove());
+  map.querySelectorAll(".city,.city-node,.constellation-ring,.constellation-energy,.progression-routes").forEach(n=>n.remove());
   map.querySelectorAll(".road").forEach(line=>line.remove());
-  const ring=document.createElement("div");ring.className="constellation-ring";ring.setAttribute("aria-hidden","true");map.appendChild(ring);
-  const energy=document.createElementNS("http://www.w3.org/2000/svg","svg");energy.setAttribute("class","constellation-energy");energy.setAttribute("viewBox","0 0 1000 700");energy.setAttribute("preserveAspectRatio","none");energy.setAttribute("aria-hidden","true");
-  const bolt=document.createElementNS("http://www.w3.org/2000/svg","path");bolt.setAttribute("d","M500 62 L548 70 570 58 610 82 655 76 680 108 730 119 742 150 790 178 778 213 830 246 806 279 845 322 810 350 832 392 785 415 792 458 746 470 728 518 680 510 650 552 604 535 570 570 525 548 500 575 468 548 420 570 390 535 345 551 320 515 272 526 255 485 210 476 220 432 175 405 196 365 153 330 190 295 168 252 214 232 207 190 255 170 270 126 318 132 348 96 394 112 430 78 474 92 Z");bolt.setAttribute("fill","none");bolt.setAttribute("stroke","#83f4ed");bolt.setAttribute("stroke-width","3");bolt.setAttribute("stroke-linejoin","bevel");bolt.setAttribute("vector-effect","non-scaling-stroke");energy.appendChild(bolt);map.appendChild(energy);
-  // Compact seven-city constellation: current city in the middle, six cities
-  // around it. Every city fits in the first Explore screen on mobile Safari.
-  const slots=[
-   {x:50,y:15},{x:80,y:32},{x:80,y:68},
-   {x:50,y:85},{x:20,y:68},{x:20,y:32}
+  const positions=[
+   {x:50,y:89},{x:30,y:76},{x:70,y:63},{x:30,y:50},
+   {x:70,y:37},{x:30,y:24},{x:50,y:11}
   ];
-  const ordered=cityData.filter(c=>c.name!==home.name);
-  const points=[];
-  cityData.forEach(c=>{
-   const node=document.createElement("button");
-   node.type="button";
-   node.className="city-node city-level-"+c.level+" city-style-"+c.kind+(c.name===home.name?" current":"")+(c.name!==home.name?" locked":"")+(c.name==="Heaven"?" heaven":"");
-   node.dataset.city=c.name;
-   node.setAttribute("aria-label",c.name+(c.name===home.name?", your current city":", city preview"));
-   const slot=c.name===home.name?{x:50,y:50}:slots[ordered.findIndex(x=>x.name===c.name)];
-   node.style.left=slot.x+"%";node.style.top=slot.y+"%";
-   points.push({x:slot.x,y:slot.y,home:c.name===home.name});
-   node.innerHTML=miniScene(c)+'<span class="city-name">'+esc(c.name)+'</span>';
-   node.addEventListener("click",()=>{if(c.name===home.name){$("homeNav")?.click();return}openExplorer(c.name)});
+  // One clear ascent: Haven at the foot, Heaven at the summit.
+  const routes=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  routes.setAttribute("class","progression-routes");routes.setAttribute("viewBox","0 0 1000 1120");routes.setAttribute("preserveAspectRatio","none");routes.setAttribute("aria-hidden","true");
+  cityData.slice(0,6).forEach((c,i)=>{
+   const a=positions[i],b=positions[i+1],x1=a.x*10,y1=a.y*11.2,x2=b.x*10,y2=b.y*11.2;
+   const mid=(y1+y2)/2,lean=i%2===0?34:-34;
+   const d="M "+x1+" "+y1+" C "+(x1+lean)+" "+(mid+25)+" "+(x2-lean)+" "+(mid-25)+" "+x2+" "+y2;
+   const base=document.createElementNS("http://www.w3.org/2000/svg","path");base.setAttribute("d",d);base.setAttribute("class","route-base");routes.appendChild(base);
+   const flash=document.createElementNS("http://www.w3.org/2000/svg","path");flash.setAttribute("d",d);flash.setAttribute("class","route-flash flash-"+i);routes.appendChild(flash);
+  });
+  map.appendChild(routes);
+  cityData.forEach((c,i)=>{
+   const node=document.createElement("button");node.type="button";
+   node.className="city-node city-level-"+c.level+" city-style-"+c.kind+(c.name===current().name?" current":"")+(c.name!==current().name?" locked":"")+(c.name==="Heaven"?" heaven":"");
+   node.dataset.city=c.name;node.dataset.level=String(c.level);
+   node.setAttribute("aria-label",c.name+", level "+c.level+(c.name===current().name?", your current city":", locked city preview"));
+   node.style.left=positions[i].x+"%";node.style.top=positions[i].y+"%";
+   node.innerHTML=miniScene(c)+'<span class="city-name">'+esc(c.name)+'</span><span class="node-level">LEVEL '+c.level+'</span>'+(c.name===current().name?'<span class="node-status">YOUR CITY</span>':'<span class="node-lock">🔒</span>');
+   node.addEventListener("click",()=>{if(c.name===current().name){$("homeNav")?.click();return}openExplorer(c.name)});
    map.appendChild(node);
   });
-  // A single decorative electric ring visually unites the seven city nodes.
-  // It is a world ornament, not a route or a claim that cities are physically linked.
-  map.querySelectorAll(".road").forEach(line=>line.remove());
-  const hint=$("worldCityHint");if(hint)hint.textContent="";
+  const hint=$("worldCityHint");if(hint)hint.textContent="Your journey rises from Haven City to Heaven";
   const legend=document.querySelector(".map-legend");if(legend)legend.innerHTML="";
  }
  const explorer=document.createElement("div");explorer.className="city-explorer-overlay";explorer.id="cityExplorer";
