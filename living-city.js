@@ -143,8 +143,10 @@
   ["🏆","Challenge completed",0,"Just now"],["✨","Milestone reached",1,"2 min ago"],["🌟","Opportunity claimed",2,"5 min ago"],["💪","Journey continues",3,"8 min ago"],["🚀","Progress update",0,"12 min ago"]
  ];
  function renderFeed(){
-  feed.innerHTML='<div class="activity-head"><span>YOUR CITY · RESIDENT ACTIVITY</span><small>DEMO ACCOUNTS · SAMPLE FEED</small></div>'+activity.map(r=>'<article class="city-feed-item" data-player="'+r[2]+'"><span class="member-avatar">'+playerRows[r[2]].avatar+'</span><div><b>'+r[1]+'</b><small>'+playerRows[r[2]].name+' '+playerRows[r[2]].event+' · '+r[3]+'</small></div><strong class="member-lp">'+playerRows[r[2]].change+'</strong></article>').join("");
-  feed.querySelectorAll(".city-feed-item").forEach(el=>el.addEventListener("click",()=>openMember(Number(el.dataset.player))));
+  // The personal board is reserved for the three temporary Godhead prompts.
+  // Resident milestones and profile-discovery activity do not belong here.
+  feed.innerHTML="";
+  feed.style.display="none";
  }
 
  // Personal profile: avatar is visible beside the member identity; the name and record
