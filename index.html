@@ -176,12 +176,13 @@ linear-gradient(165deg,#173c48 0%,#102e3a 48%,#0a202c 100%)}
 ];
 const usedCircumstances=(()=>{try{return JSON.parse(localStorage.getItem("lifeline-used-circumstances")||"[]")}catch(e){return []}})();
 function makeCircumstance(){
- const kind=Math.random()<.57?"gain":"loss",pool=circumstanceDeck.filter(x=>x.kind===kind);
+ const recentKinds=(()=>{try{return JSON.parse(localStorage.getItem("lifeline-recent-outcomes")||"[]")}catch(e){return []}})();let kind=Math.random()<.5?"gain":"loss";if(recentKinds.length>=2&&recentKinds[0]===recentKinds[1])kind=recentKinds[0]==="gain"?"loss":"gain";const pool=circumstanceDeck.filter(x=>x.kind===kind);
  let chosen,signature,tries=0;
  do{chosen=pool[Math.floor(Math.random()*pool.length)];signature=[chosen.title,chosen.place[Math.floor(Math.random()*chosen.place.length)],chosen.actor[Math.floor(Math.random()*chosen.actor.length)],chosen.action[Math.floor(Math.random()*chosen.action.length)]].join("|");tries++}while(usedCircumstances.includes(signature)&&tries<30);
  usedCircumstances.push(signature);if(usedCircumstances.length>240)usedCircumstances.shift();try{localStorage.setItem("lifeline-used-circumstances",JSON.stringify(usedCircumstances))}catch(e){}
- const place=signature.split("|")[1],actor=signature.split("|")[2],action=signature.split("|")[3],amount=Math.floor(chosen.min+Math.random()*(chosen.max-chosen.min+1)),result=chosen.result[Math.floor(Math.random()*chosen.result.length)];
- return {...chosen,place,actor,action,amount,detail:actor+" at "+place+" "+action+". "+result+" "+amount+" LP."};
+ const place=signature.split("|")[1],actor=signature.split("|")[2],action=signature.split("|")[3],progress=1+Math.min(2.8,Math.log10(Math.max(1000,lp)/1000)*.72)+Math.min(1.1,steps*.035),amount=Math.max(1,Math.floor((chosen.min+Math.random()*(chosen.max-chosen.min+1))*progress)),result=chosen.result[Math.floor(Math.random()*chosen.result.length)];
+ recentKinds.unshift(kind);recentKinds.length= Math.min(recentKinds.length,8);try{localStorage.setItem("lifeline-recent-outcomes",JSON.stringify(recentKinds))}catch(e){}
+ return {...chosen,place,actor,action,amount,detail:actor+" at "+place+" "+action+". "+result+" "+amount+" LP. The amount is scaled to your current journey progress."};
 }
 function cityFor(score){return score>=5000000?"Heaven":score>=1000000?"Sky Palace":score>=250000?"Solstice":score>=100000?"Azure Heights":score>=10000?"Amber Quarter":score>=1500?"Verdant Rise":"Haven City"}
 function render(){ $("balance").innerHTML=fmt(lp)+' <small>LP</small>'; $("credits").textContent=credits;$("steps").textContent=steps;$("gains").textContent=fmt(gains);$("losses").textContent=fmt(losses);$("citylabel").textContent=cityFor(lp)+" · Your journey";$("creditHint").textContent=credits+" step credits available";$("homeCreditHint").textContent=credits+" step credits available";$("homeCityName").textContent=cityFor(lp);$("worldCityHint").textContent=cityFor(lp)+" · full member access";$("homeTakeStep").disabled=busy||credits<1;$("homeTakeStep").textContent=credits<1?"NO CREDITS":"✦ TAKE A STEP";document.querySelectorAll(".city").forEach(c=>c.classList.toggle("current",c.dataset.city===cityFor(lp)))}
