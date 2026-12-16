@@ -863,3 +863,35 @@ background-size:25% 25%;opacity:.8}
 #exploreWorld .city-node.locked:after{content:"LOCKED";position:absolute;z-index:11;right:8px;top:32px;font-size:7px;letter-spacing:.15em;color:#f1dba6;background:#0b2028dd;padding:3px 5px;border-radius:7px}
 #exploreWorld .world-title{top:10px!important;left:18px!important}
 @media(max-width:430px){#exploreWorld .map{height:1190px!important;min-height:1190px!important}#exploreWorld .city-node{height:144px!important;min-height:144px!important;width:clamp(138px,39vw,170px)!important}}
+
+/* Navigation and restoration correction — Explore is the landing view. */
+#homeCity[hidden],#exploreWorld[hidden]{display:none!important}
+#exploreWorld:not([hidden]){display:block!important}
+#homeCity:not([hidden]){display:block!important}
+.city-back-explore{
+ position:relative;z-index:30;display:inline-flex;align-items:center;gap:9px;
+ margin:8px 0 10px 12px;padding:10px 15px;border:1px solid #9bdcc288;
+ border-radius:22px;background:#092630e8;color:#c9f5e5;
+ font:700 10px/1.2 inherit;letter-spacing:.13em;cursor:pointer;
+ box-shadow:0 5px 18px #020b1266;
+}
+.city-back-explore span{font-size:19px;line-height:12px}
+body.view-explore .city-back-explore{display:none}
+body.view-home .city-back-explore{display:inline-flex}
+/* Remove the accidental framed city-map treatment and stop clipping its districts. */
+.home-sky{overflow:visible!important;min-height:clamp(680px,112vw,980px)!important}
+.city-map-viewport{inset:2% -12% 2%!important;overflow:visible!important;perspective:1250px!important}
+.city-map-scene{
+ border:0!important;border-radius:0!important;outline:0!important;
+ overflow:visible!important;background:transparent!important;
+ box-shadow:none!important;
+ width:min(1120px,138vw)!important;height:min(820px,112vw)!important;
+ min-height:640px!important;top:50%!important;
+}
+.city-map-scene:after{display:none!important}
+@media(max-width:620px){
+ .home-sky{min-height:760px!important}
+ .city-map-viewport{inset:0 -22% 0!important}
+ .city-map-scene{width:145vw!important;height:760px!important;min-height:760px!important}
+ .city-back-explore{margin-left:10px}
+}
