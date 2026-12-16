@@ -260,3 +260,38 @@ background-size:25% 25%;opacity:.8}
  .explorer-districts{grid-template-columns:1fr 1fr!important}
  .explorer-district.layer-card{min-height:68px!important;padding:8px!important}
 }
+
+
+/* Cinematic 3D-style step moment: a moving world scene before the outcome appears. */
+.overlay .reveal{width:min(520px,100%)!important;max-height:92dvh!important;overflow:auto!important;padding:18px!important;border-radius:25px!important;background:linear-gradient(155deg,#102b38f5,#07151ff8 72%)!important;border:1px solid #b4d9c65c!important;box-shadow:0 24px 90px #000c,0 0 50px #7fd8c522!important}
+.step-world-scene{height:clamp(165px,28dvh,235px);position:relative;overflow:hidden;border-radius:18px;margin:10px 0 15px;background:linear-gradient(180deg,#172e4b,#d49a63 55%,#182e35);perspective:650px;isolation:isolate}
+.step-world-sky{position:absolute;inset:0;background:radial-gradient(ellipse at 72% 26%,#fff2bf 0 2%,#f8c77955 3%,transparent 22%),linear-gradient(180deg,#1a3557 0%,#b17a61 54%,#243e45 100%)}
+.step-world-horizon{position:absolute;left:-10%;right:-10%;bottom:35%;height:33%;background:linear-gradient(90deg,#102f3c,#34545a 18%,#182f3e 38%,#426064 55%,#172c3a 80%,#38515a);clip-path:polygon(0 65%,8% 42%,15% 58%,23% 20%,30% 45%,38% 30%,47% 60%,55% 14%,63% 50%,73% 28%,83% 55%,91% 18%,100% 45%,100% 100%,0 100%);filter:drop-shadow(0 7px 9px #07131b)}
+.step-world-road{position:absolute;left:50%;bottom:-42%;width:120%;height:93%;transform:translateX(-50%) perspective(260px) rotateX(57deg);transform-origin:bottom;background:repeating-linear-gradient(90deg,transparent 0 48%,#f4d28b99 49% 50%,transparent 51% 100%),linear-gradient(90deg,#192a30,#64706a 47%,#172a32);clip-path:polygon(39% 0,61% 0,100% 100%,0 100%);box-shadow:0 -8px 30px #ffd78b44}
+.step-world-gate{position:absolute;left:50%;top:19%;width:76px;height:100px;transform:translateX(-50%);border:7px solid #d4b57d;border-bottom:0;border-radius:42px 42px 0 0;box-shadow:0 0 0 3px #533f2c,0 0 28px #ffdb8b88,inset 0 0 28px #ffe6a055;transition:transform 1.2s cubic-bezier(.2,.8,.2,1),filter 1.2s}
+.step-world-gate:after{content:"";position:absolute;inset:9px 8px 0;background:radial-gradient(ellipse at 50% 35%,#fff3c9,#e4a95a66 42%,transparent 72%);border-radius:32px 32px 0 0}
+.step-world-particles{position:absolute;inset:0;background-image:radial-gradient(circle,#ffe8ad 0 1px,transparent 2px),radial-gradient(circle,#a6eddb 0 1px,transparent 2px);background-size:37px 43px,61px 57px;background-position:0 0,22px 16px;opacity:.55;animation:step-particles 5s linear infinite}
+.step-scene-caption{position:absolute;z-index:2;left:10px;right:10px;bottom:9px;text-align:center;font-size:8px;letter-spacing:.2em;color:#fff0c9;text-shadow:0 2px 8px #000}
+.step-world-scene.active .step-world-gate{transform:translateX(-50%) scale(1.18);filter:brightness(1.35);animation:gate-breathe 1.4s ease-in-out infinite alternate}
+.step-world-scene.active .step-world-road{animation:road-rush 3.9s ease-in-out both}
+.step-world-scene.active .step-world-horizon{animation:world-approach 3.9s ease-in-out both}
+.step-world-scene.impact .step-world-gate{transform:translateX(-50%) scale(1.48);filter:brightness(1.8);box-shadow:0 0 0 5px #ffe2a655,0 0 75px #ffe2aacc}
+.step-world-scene[data-mood="gain"] .step-world-particles{filter:drop-shadow(0 0 7px #f8d68c);opacity:.95}
+.step-world-scene[data-mood="loss"] .step-world-sky{filter:saturate(.65) brightness(.72)}
+.step-world-scene[data-mood="loss"] .step-world-gate{border-color:#8faaa9;box-shadow:0 0 30px #9ab8bb66}
+.overlay .suspense-stage{position:relative;z-index:2;padding:5px 4px 12px}
+.overlay .suspense-orbit{transform:scale(1.12);filter:drop-shadow(0 0 18px #f2d18b)}
+.overlay .suspense-message{font-size:18px}
+.overlay #resultStage{position:relative;z-index:2;padding:4px 6px 10px;animation:step-result-arrive .75s cubic-bezier(.18,.85,.25,1) both}
+.overlay #resultStage[data-outcome="gain"] .symbol{filter:drop-shadow(0 0 22px #f5d48c);animation:step-symbol-pop .7s ease-out both}
+.overlay #resultStage[data-outcome="loss"] .symbol{filter:drop-shadow(0 0 18px #a7c2c9);animation:step-symbol-shake .55s ease-out both}
+.overlay .outcome{font-size:22px!important;letter-spacing:.04em;text-shadow:0 0 18px currentColor}
+@keyframes step-particles{from{background-position:0 0,22px 16px}to{background-position:0 -180px,22px -220px}}
+@keyframes gate-breathe{from{filter:brightness(.9)}to{filter:brightness(1.4)}}
+@keyframes road-rush{0%{transform:translateX(-50%) perspective(260px) rotateX(57deg) scaleY(.8)}100%{transform:translateX(-50%) perspective(260px) rotateX(57deg) scaleY(1.2)}}
+@keyframes world-approach{0%{transform:scale(1);filter:blur(0)}75%{transform:scale(1.14);filter:blur(1px)}100%{transform:scale(1.18);filter:blur(2px)}}
+@keyframes step-result-arrive{0%{opacity:0;transform:translateY(22px) scale(.88);filter:blur(8px)}65%{opacity:1;transform:translateY(-3px) scale(1.025);filter:blur(0)}100%{transform:none}}
+@keyframes step-symbol-pop{0%{transform:scale(.35) rotate(-24deg)}75%{transform:scale(1.2) rotate(5deg)}100%{transform:scale(1)}}
+@keyframes step-symbol-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@media(max-width:620px){.overlay .reveal{padding:13px!important}.step-world-scene{height:180px;margin:7px 0 12px}.overlay .suspense-message{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.step-world-particles,.step-world-scene.active .step-world-gate,.step-world-scene.active .step-world-road,.step-world-scene.active .step-world-horizon{animation:none!important}}
