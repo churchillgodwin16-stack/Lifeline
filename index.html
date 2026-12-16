@@ -188,6 +188,11 @@ function cityFor(score){return score>=5000000?"Heaven":score>=1000000?"Sky Palac
 function render(){ $("balance").innerHTML=fmt(lp)+' <small>LP</small>'; $("credits").textContent=credits;$("steps").textContent=steps;$("gains").textContent=fmt(gains);$("losses").textContent=fmt(losses);$("citylabel").textContent=cityFor(lp)+" · Your journey";$("creditHint").textContent=credits+" step credits available";$("homeCreditHint").textContent=credits+" step credits available";$("homeCityName").textContent=cityFor(lp);$("worldCityHint").textContent=cityFor(lp)+" · full member access";$("homeTakeStep").disabled=busy||credits<1;$("homeTakeStep").textContent=credits<1?"NO CREDITS":"✦ TAKE A STEP";document.querySelectorAll(".city").forEach(c=>c.classList.toggle("current",c.dataset.city===cityFor(lp)))}
 const journeyAchievements=(()=>{try{return JSON.parse(localStorage.getItem("lifeline-journey-achievements")||"[]")}catch(e){return []}})();
 const journeyHistory=(()=>{try{return JSON.parse(localStorage.getItem("lifeline-journey-history")||"[]")}catch(e){return []}})();
+if(!journeyAchievements.length&&!journeyHistory.length){
+ const starter={id:"medal-start-haven",city:"Haven City",level:1,title:"Haven City Arrival Medal",date:new Date().toISOString(),lp:lp,returnVisit:false};
+ journeyAchievements.push(starter);journeyHistory.push({type:"arrival",city:"Haven City",from:"Journey beginning",date:starter.date,lp:lp,medalId:starter.id});
+ try{localStorage.setItem("lifeline-journey-achievements",JSON.stringify(journeyAchievements));localStorage.setItem("lifeline-journey-history",JSON.stringify(journeyHistory))}catch(e){}
+}
 function saveJourney(){try{localStorage.setItem("lifeline-journey-achievements",JSON.stringify(journeyAchievements));localStorage.setItem("lifeline-journey-history",JSON.stringify(journeyHistory))}catch(e){}}
 function recordCityMovement(beforeScore,afterScore){
  const before=cityFor(beforeScore),after=cityFor(afterScore),stamp=new Date().toISOString();
