@@ -592,3 +592,12 @@ background-size:25% 25%;opacity:.8}
  #exploreWorld .city-node{width:clamp(106px,29vw,132px)!important;height:124px!important;min-height:124px!important}
  #exploreWorld .city-node.current{width:clamp(116px,32vw,142px)!important;height:132px!important}
 }
+
+/* The shell intentionally locks the document; make Explore itself the vertical
+   scroll container so Safari can reach every city in the 7-city atlas. */
+#exploreWorld{
+ flex:1 1 auto!important;min-height:0!important;height:100%!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+ -webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;
+}
+#exploreWorld .map{flex:none!important;overflow:visible!important}
