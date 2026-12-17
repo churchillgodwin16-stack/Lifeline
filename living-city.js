@@ -199,12 +199,30 @@
  function applyHomeZoom(){scene.style.transform="translate(-50%,-50%) rotateX(48deg) rotateZ(-32deg) scale("+homeZoom+")"}
  oldZoomIn?.addEventListener("click",()=>{homeZoom=Math.min(1.2,homeZoom+.1);applyHomeZoom()});
  oldZoomOut?.addEventListener("click",()=>{homeZoom=Math.max(.58,homeZoom-.1);applyHomeZoom()});
- const playerRows=[
-  {name:"Amara Okafor",avatar:"👩🏽‍🦱",lp:"8,420",change:"+240 LP",event:"completed a neighbourhood challenge"},
-  {name:"Tunde Adebayo",avatar:"🧑🏾‍💼",lp:"6,180",change:"+1,200 LP",event:"reached a 7-day milestone"},
-  {name:"Zara Bello",avatar:"👩🏾",lp:"4,960",change:"+85 LP",event:"claimed a new opportunity"},
-  {name:"Daniel Mensah",avatar:"🧔🏿",lp:"3,710",change:"−120 LP",event:"experienced a setback and continued"}
+ // Demonstration residents are assigned to a real progression band.
+ // Every city has its own residents; losses never exceed a resident's balance or city ceiling.
+ const cityBands=[
+  {name:"Haven City",floor:0,ceiling:9999},{name:"Verdant Rise",floor:10000,ceiling:99999},
+  {name:"Amber Quarter",floor:100000,ceiling:499999},{name:"Azure Heights",floor:500000,ceiling:999999},
+  {name:"Solstice",floor:1000000,ceiling:4999999},{name:"Sky Palace",floor:5000000,ceiling:49999999},
+  {name:"Heaven",floor:50000000,ceiling:50000000}
  ];
+ const demoNames=["Amara Okafor","Tunde Adebayo","Zara Bello","Daniel Mensah","Kelechi Obi","Nia Adeyemi","Mira Johnson","Tariq Musa","Dara Eze","Lola Bennett","Chidi James","Sade Ibrahim"];
+ const demoAvatars=["👩🏽‍🦱","🧑🏾‍💼","👩🏾","🧔🏿","🧑🏽","👩🏿","👨🏾‍🦱","🧕🏽"];
+ const playerRows=cityBands.flatMap((band,ci)=>Array.from({length:5},(_,i)=>{
+  const balance=band.floor===band.ceiling?band.ceiling:band.floor+Math.floor(Math.random()*(band.ceiling-band.floor+1));
+  return {name:demoNames[(ci*5+i)%demoNames.length]+(ci>1?" "+(ci+1):""),avatar:demoAvatars[(ci*5+i)%demoAvatars.length],balance,lp:balance.toLocaleString("en-US"),city:band.name,cityFloor:band.floor,cityCeiling:band.ceiling,change:"+0 LP",event:"active in "+band.name,demonstration:true};
+ }));
+ const residentsForCity=city=>playerRows.filter(p=>p.city===city);
+ const makeDemoMoment=(city,kind)=>{
+  const residents=residentsForCity(city),player=residents[Math.floor(Math.random()*residents.length)]||playerRows[0];
+  const maxLoss=Math.max(0,Math.min(player.balance,player.cityCeiling));
+  const amount=kind==="loss"?Math.floor(Math.random()*Math.max(1,maxLoss+1)):25+Math.floor(Math.random()*49999976);
+  const actual=kind==="loss"?Math.min(player.balance,amount):amount;
+  player.balance=kind==="loss"?player.balance-actual:Math.min(50000000,player.balance+actual);
+  player.lp=player.balance.toLocaleString("en-US");player.change=(kind==="loss"?"−":"+")+actual.toLocaleString("en-US")+" LP";player.amount=actual;player.kind=kind;
+  return player;
+ };
  const profile=document.createElement("div");profile.className="profile-overlay";profile.id="cityMemberProfile";profile.innerHTML='<section class="profile-card"><button class="profile-close" aria-label="Close">×</button><div class="profile-avatar"></div><div class="demo-note">DEMONSTRATION ACCOUNT · NOT A VERIFIED PLAYER</div><h2></h2><p class="profile-city"></p><div class="profile-stats"><div><b class="profile-lp"></b><small>TOTAL LP</small></div><div><b class="profile-gain"></b><small>RECENT MOVEMENT</small></div><div><b class="profile-loss">DEMO</b><small>ACCOUNT TYPE</small></div></div><p class="profile-milestone"></p><div class="profile-achievements"><div class="achievement-heading"><b>CITY ACHIEVEMENTS</b><small>RECORDED ARRIVALS AND DEPARTURES</small></div><div class="member-achievement-summary"></div><div class="member-achievement-list"></div></div><div class="profile-actions"><button class="follow-player">FOLLOW</button><button class="connect-player">SEND REQUEST</button><button class="message-player">MESSAGE THIS PERSON</button></div></section>';document.body.appendChild(profile);
  function openMember(input){
   const p=typeof input==="number"?playerRows[input%playerRows.length]:input;
@@ -341,23 +359,31 @@
  const homeSky=document.querySelector("#homeCity .home-sky");
  if(homeSky&&!homeSky.querySelector(".city-live-reactions")){
   const live=document.createElement("div");live.className="city-live-reactions";live.setAttribute("aria-label","Live resident score activity");live.style.pointerEvents="none";homeSky.appendChild(live);
-  // My City can hold up to 30 simultaneous resident posts in 3 tidy columns.
-  const positions=Array.from({length:30},(_,i)=>[(i%3)*33+2,Math.floor(i/3)*10]);
+  // My City holds no more than 20 posts, placed at varied, collision-checked locations.
   const showMoment=()=>{
    if(document.hidden||!document.body.classList.contains("view-home"))return;
    const active=[...live.querySelectorAll(".city-live-reaction.visible")];
-   if(active.length>=30)return;
-   const occupied=new Set(active.map(el=>Number(el.dataset.slot)));
-   const slot=positions.findIndex((_,i)=>!occupied.has(i));
-   if(slot<0)return;
-   const player=playerRows[Math.floor(Math.random()*playerRows.length)],gain=Math.random()<.58,amount=25+Math.floor(Math.random()*49999976);
-   const value=(gain?"+":"−")+amount.toLocaleString("en-US")+" LP",pos=positions[slot];
-   const el=document.createElement("button");el.type="button";el.className="city-live-reaction"+(gain?"":" loss");
-   el.dataset.slot=String(slot);el.dataset.playerIndex=String(playerRows.indexOf(player));el.style.pointerEvents="auto";el.style.cursor="pointer";el.style.left=pos[0]+"%";el.style.top=pos[1]+"%";el.classList.add(pos[0]<10?"edge-left":pos[0]>90?"edge-right":"edge-center");el.innerHTML='<span class="avatar">'+player.avatar+'</span><b>'+value+'</b>';el.title=player.name+" · illustrative city activity";el.addEventListener("click",()=>openMember(Number(el.dataset.playerIndex)));live.appendChild(el);
+   if(active.length>=20)return;
+   const gain=Math.random()<.58,kind=gain?"gain":"loss",player=makeDemoMoment(current().name,kind);
+   const value=(gain?"+":"−")+player.amount.toLocaleString("en-US")+" LP";
+   const bounds=live.getBoundingClientRect();let pos=null;
+   for(let attempt=0;attempt<50&&!pos;attempt++){
+    const x=7+Math.random()*84,y=18+Math.random()*68,w=150,h=34;
+    const left=bounds.left+bounds.width*x/100-w/2,top=bounds.top+bounds.height*y/100-h/2;
+    if(!active.some(el=>{const r=el.getBoundingClientRect();return left<r.right+12&&left+w>r.left-12&&top<r.bottom+10&&top+h>r.top-10}))pos=[x,y];
+   }
+   if(!pos)return;
+   const playerIndex=playerRows.indexOf(player),el=document.createElement("button");
+   el.type="button";el.className="city-live-reaction"+(gain?"":" loss");el.dataset.playerIndex=String(playerIndex);
+   el.style.pointerEvents="auto";el.style.cursor="pointer";el.style.left=pos[0]+"%";el.style.top=pos[1]+"%";
+   el.classList.add(pos[0]<18?"edge-left":pos[0]>80?"edge-right":"edge-center");
+   el.innerHTML='<span class="avatar">'+player.avatar+'</span><b>'+value+'</b>';
+   el.title=player.name+" · "+player.city+" · illustrative city activity";
+   el.addEventListener("click",()=>openMember(playerIndex));live.appendChild(el);
    requestAnimationFrame(()=>el.classList.add("visible"));
    setTimeout(()=>{el.classList.remove("visible");setTimeout(()=>el.remove(),350)},15000);
   };
-  setTimeout(showMoment,800);setTimeout(showMoment,1100);setTimeout(showMoment,1400);
+setTimeout(showMoment,800);setTimeout(showMoment,1100);setTimeout(showMoment,1400);
   setInterval(showMoment,500);
  }
  const reactions=$("reactions");
@@ -392,15 +418,14 @@
      !otherCities.some(r=>left<r.right+5&&right>r.left-5&&top<r.bottom+5&&bottom>r.top-5);
    });
    if(!slot){reactionIndex++;return}
-   const player=playerRows[Math.floor(Math.random()*playerRows.length)];
    const event=activityLabels[Math.floor(Math.random()*activityLabels.length)];
-   const amount=25+Math.floor(Math.random()*49999976);
-   const value=(event.kind==="gain"?"+":"−")+amount.toLocaleString("en-US")+" LP";
+   const player=makeDemoMoment(city,event.kind),playerIndex=playerRows.indexOf(player);
+   const value=(event.kind==="gain"?"+":"−")+player.amount.toLocaleString("en-US")+" LP";
    const el=document.createElement("div");el.className="reaction"+(event.kind==="loss"?" loss":"");
-   el.dataset.city=city;el.dataset.playerIndex=String(playerRows.indexOf(player));
+   el.dataset.city=city;el.dataset.playerIndex=String(playerIndex);
    el.style.left=slot.x+"px";el.style.top=slot.y+"px";
    el.innerHTML='<span class="avatar">'+player.avatar+'</span><b>'+value+'</b>';
-   el.title=player.name+" · "+event.label+" · illustrative city activity";
+   el.title=player.name+" · "+city+" · "+event.label+" · illustrative city activity";
    reactions.appendChild(el);bind(el);
    requestAnimationFrame(()=>el.classList.add("visible"));
    const life=5200;
