@@ -420,7 +420,8 @@
     const counts=await backend().getUnreadCounts();
     const msgButton=$("messagesBtn"),noticeButton=$("notificationsBtn");
     if(msgButton){let badge=msgButton.querySelector(".godhead-unread");if(!badge){badge=document.createElement("b");badge.className="godhead-unread";msgButton.appendChild(badge)}badge.textContent=counts.messages?String(counts.messages):"";badge.hidden=!counts.messages}
-    if(noticeButton){let badge=noticeButton.querySelector(".godhead-unread");if(!badge){badge=document.createElement("b");badge.className="godhead-unread";noticeButton.appendChild(badge)}badge.textContent=counts.notifications?String(counts.notifications):"";badge.hidden=!counts.notifications}
+    const localNotifications=Number(window.godheadLocalNotificationCount?.()||0),totalNotifications=(counts.notifications||0)+localNotifications;
+     if(noticeButton){let badge=noticeButton.querySelector(".godhead-unread");if(!badge){badge=document.createElement("b");badge.className="godhead-unread";noticeButton.appendChild(badge)}badge.textContent=totalNotifications?String(totalNotifications):"";badge.hidden=!totalNotifications}
    }catch(error){}
   }
   window.refreshGodheadBadges=refreshGodheadBadges;
