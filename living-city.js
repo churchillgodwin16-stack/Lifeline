@@ -114,30 +114,28 @@
  }
 
 
- const cityPulseItems=[
-  {avatar:"🧑🏽‍🚀",value:"+240 LP",label:"CHALLENGE WON",kind:"gain"},
-  {avatar:"👩🏻",value:"+1,200 LP",label:"MILESTONE REACHED",kind:"gain"},
-  {avatar:"🧔🏾",value:"−18 LP",label:"JOURNEY LOSS",kind:"loss"},
-  {avatar:"🧑🏼‍🎤",value:"+5,400 LP",label:"REWARD CLAIMED",kind:"gain"},
-  {avatar:"👩🏾‍🦱",value:"MILESTONE",label:"CITY MILESTONE",kind:"gain"},
-  {avatar:"🧑🏻",value:"+820 LP",label:"OPPORTUNITY WON",kind:"gain"},
-  {avatar:"👨🏽‍🦰",value:"−340 LP",label:"CHALLENGE SETBACK",kind:"loss"},
-  {avatar:"👩🏼‍🚀",value:"+2,100 LP",label:"CITY ARRIVAL",kind:"gain"},
-  {avatar:"🧑🏿",value:"CITY REACHED",label:"NEW ARRIVAL",kind:"gain"}
+ const pulseLabels=[
+  {label:"CHALLENGE WON",kind:"gain"},{label:"SKILL TRIAL COMPLETED",kind:"gain"},
+  {label:"CONTRACT REWARD",kind:"gain"},{label:"CITY MILESTONE",kind:"gain"},
+  {label:"OPPORTUNITY CLAIMED",kind:"gain"},{label:"JOURNEY SETBACK",kind:"loss"},
+  {label:"SERVICE COST",kind:"loss"},{label:"CHALLENGE PENALTY",kind:"loss"},
+  {label:"ROUTE DISRUPTION",kind:"loss"},{label:"RECOVERY EXPENSE",kind:"loss"}
  ];
- let cityPulseStep=0;
+ const pulseAvatars=["🧑🏽‍🚀","👩🏻","🧔🏾","🧑🏼‍🎤","👩🏾‍🦱","🧑🏻","👨🏽‍🦰","👩🏼‍🚀","🧑🏿","👩🏽‍💼","👨🏾‍🎨","🧑🏾‍💻"];
+ const fullLP=n=>Math.floor(n).toLocaleString("en-US")+" LP";
+ const randomPulse=()=>{const e=pulseLabels[Math.floor(Math.random()*pulseLabels.length)],amount=25+Math.floor(Math.random()*999999975);return { ...e,avatar:pulseAvatars[Math.floor(Math.random()*pulseAvatars.length)],value:(e.kind==="gain"?"+":"−")+fullLP(amount)}};
  function pulseExploreCities(){
-  map.querySelectorAll(".city-node").forEach((node,i)=>{
+  if(document.hidden||!document.body.classList.contains("view-explore"))return;
+  map.querySelectorAll(".city-node").forEach(node=>{
    const badge=node.querySelector(".city-node-activity");if(!badge)return;
-   const item=cityPulseItems[(i*2+cityPulseStep*3)%cityPulseItems.length];
+   const item=randomPulse();
    badge.classList.toggle("loss",item.kind==="loss");
    badge.querySelector(".activity-avatar").textContent=item.avatar;
    badge.querySelector("b").textContent=item.value;
-   badge.title=item.label+" · "+node.dataset.city;
+   badge.title=item.label+" · "+node.dataset.city+" · illustrative city activity";
   });
-  cityPulseStep++;
  }
- setInterval(pulseExploreCities,3000);
+ const pulseTimer=setInterval(pulseExploreCities,4200);
 
  const explorer=document.createElement("div");explorer.className="city-explorer-overlay";explorer.id="cityExplorer";
  explorer.innerHTML='<section class="city-explorer"><button class="explorer-close" aria-label="Close city explorer">×</button><div class="explorer-kicker">LIFELINE · CITY DISCOVERY</div><h2 class="explorer-city-name">City</h2><p class="explorer-description"></p><div class="explorer-scene-wrap"><div class="explorer-scene"></div><div class="explorer-zoom"><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="1" aria-label="Zoom in">+</button></div><div class="explorer-depth">CITY OVERVIEW · ZOOM TO REVEAL DISTRICTS</div></div><div class="explorer-layer-title">DISCOVER THIS CITY</div><div class="explorer-districts"></div><div class="explorer-leaders"><div><b>CITY LEADERS</b><small>PUBLIC RANKING · SAMPLE DATA</small></div><div class="leader-row"><span>👑</span><b class="leader-name"></b><strong class="leader-score"></strong></div><p class="explorer-threshold"></p></div><div class="explorer-access"></div></section>';
@@ -278,7 +276,9 @@
   try{localStorage.setItem(ownAvatarKey,chosen);if(name)localStorage.setItem(ownNameKey,name);else localStorage.removeItem(ownNameKey)}catch(e){}
   avatarTrigger.textContent=chosen;ownProfile.querySelector(".own-profile-name").textContent=name||"Your profile";ownProfile.classList.remove("open");
  });
- makeHomeScene();layoutExplore();renderFeed();window.addEventListener("resize",()=>requestAnimationFrame(()=>{if(scene.dataset.city!==current().name){makeHomeScene();bindCityBlocks()}layoutExplore()}));
+ makeHomeScene();layoutExplore();renderFeed();
+ // Explore nodes use percentage positioning and responsive CSS; rebuilding the whole
+ // city map on every resize caused expensive DOM churn during navigation and score updates.
  // Interactive districts: the city itself responds, not only its controls.
  function bindCityBlocks(){
   scene.querySelectorAll(".real-block").forEach((block,i)=>{
@@ -296,48 +296,55 @@
  const homeSky=document.querySelector("#homeCity .home-sky");
  if(homeSky&&!homeSky.querySelector(".city-live-reactions")){
   const live=document.createElement("div");live.className="city-live-reactions";live.setAttribute("aria-label","Live resident score activity");live.style.pointerEvents="none";homeSky.appendChild(live);
-  const moments=[
-   ["🧑🏽‍🚀","+240 LP"],["👩🏻","+1,200 LP"],["🧔🏾","−18 LP"],["🧑🏼‍🎤","+5,400 LP"],["👩🏾‍🦱","MILESTONE"],["🧑🏻","+820 LP"],["👨🏽‍🦰","−340 LP"],["👩🏼‍🚀","+2,100 LP"],["🧑🏿","CITY REACHED"],["👩🏽‍💼","+460 LP"],["👨🏾‍🎨","CHALLENGE WON"],["🧑🏾‍💻","−90 LP"]
-  ];
   const positions=[[8,18],[66,12],[16,42],[70,39],[43,25],[48,58],[6,67],[74,68],[34,76],[53,10],[82,51],[23,57]];
-  let momentIndex=0;
   const showMoment=()=>{
-   const item=moments[momentIndex%moments.length],pos=positions[(momentIndex*5)%positions.length];momentIndex++;
-   const el=document.createElement("button");el.type="button";el.className="city-live-reaction"+(item[1][0]==="−"?" loss":"");
-   el.dataset.playerIndex=String(momentIndex%playerRows.length);el.style.pointerEvents="auto";el.style.cursor="pointer";el.style.left=pos[0]+"%";el.style.top=pos[1]+"%";el.classList.add(pos[0]<10?"edge-left":pos[0]>90?"edge-right":"edge-center");el.innerHTML='<span class="avatar">'+item[0]+'</span><b>'+item[1]+'</b>';el.title="Open resident profile";el.addEventListener("click",()=>openMember(Number(el.dataset.playerIndex)));live.appendChild(el);
+   if(document.hidden||!document.body.classList.contains("view-home"))return;
+   const active=live.querySelectorAll(".city-live-reaction.visible");
+   if(active.length>=2){active[0].classList.remove("visible");setTimeout(()=>active[0].remove(),350)}
+   const player=playerRows[Math.floor(Math.random()*playerRows.length)],gain=Math.random()<.58,amount=25+Math.floor(Math.random()*999999975);
+   const value=(gain?"+":"−")+amount.toLocaleString("en-US")+" LP",pos=positions[Math.floor(Math.random()*positions.length)];
+   const el=document.createElement("button");el.type="button";el.className="city-live-reaction"+(gain?"":" loss");
+   el.dataset.playerIndex=String(playerRows.indexOf(player));el.style.pointerEvents="auto";el.style.cursor="pointer";el.style.left=pos[0]+"%";el.style.top=pos[1]+"%";el.classList.add(pos[0]<10?"edge-left":pos[0]>90?"edge-right":"edge-center");el.innerHTML='<span class="avatar">'+player.avatar+'</span><b>'+value+'</b>';el.title=player.name+" · illustrative city activity";el.addEventListener("click",()=>openMember(Number(el.dataset.playerIndex)));live.appendChild(el);
    requestAnimationFrame(()=>el.classList.add("visible"));
-   setTimeout(()=>{el.classList.remove("visible");setTimeout(()=>el.remove(),550)},5200);
+   setTimeout(()=>{el.classList.remove("visible");setTimeout(()=>el.remove(),350)},4200);
   };
-  for(let i=0;i<5;i++)setTimeout(showMoment,450+i*900);
-  setInterval(showMoment,1650);
+  setTimeout(showMoment,800);setTimeout(showMoment,2100);
+  setInterval(showMoment,3600);
  }
  const reactions=$("reactions");
  if(reactions){
   reactions.style.pointerEvents="none";
-  const bind=el=>{if(el.dataset.memberBound)return;el.dataset.memberBound="1";el.style.pointerEvents="auto";el.style.cursor="pointer";el.addEventListener("click",()=>openMember(Number(el.dataset.playerIndex||Math.floor(Math.random()*playerRows.length))))};
-  const moments=[
-   {player:0,value:"+240 LP",label:"CHALLENGE WON"},
-   {player:1,value:"+1,200 LP",label:"MILESTONE REACHED"},
-   {player:2,value:"+85 LP",label:"REWARD CLAIMED"},
-   {player:3,value:"−120 LP",label:"JOURNEY SETBACK"},
-   {player:0,value:"CITY REACHED",label:"NEW ARRIVAL"},
-   {player:2,value:"+460 LP",label:"OPPORTUNITY WON"}
+  const bind=el=>{if(el.dataset.memberBound)return;el.dataset.memberBound="1";el.style.pointerEvents="auto";el.style.cursor="pointer";el.addEventListener("click",()=>openMember(Number(el.dataset.playerIndex||0)))};
+  const positions=[[8,48],[92,48],[50,28],[50,68],[25,24],[75,72],[24,72],[76,24]];
+  const activityLabels=[
+   {label:"CHALLENGE WON",kind:"gain"},{label:"SKILL TRIAL COMPLETED",kind:"gain"},
+   {label:"CONTRACT REWARD",kind:"gain"},{label:"MILESTONE REACHED",kind:"gain"},
+   {label:"OPPORTUNITY CLAIMED",kind:"gain"},{label:"JOURNEY SETBACK",kind:"loss"},
+   {label:"CHALLENGE PENALTY",kind:"loss"},{label:"SERVICE COST",kind:"loss"},
+   {label:"ROUTE DISRUPTION",kind:"loss"},{label:"RECOVERY EXPENSE",kind:"loss"}
   ];
-  const positions=[[5,50],[95,50],[50,35],[50,65]];
   let reactionIndex=0;
   const showExploreReaction=()=>{
-   const item=moments[reactionIndex%moments.length],pos=positions[reactionIndex%positions.length];reactionIndex++;
-   const el=document.createElement("div");el.className="reaction"+(item.value[0]==="−"?" loss":"");
-   el.dataset.playerIndex=String(item.player);
+   if(document.hidden||!document.body.classList.contains("view-explore"))return;
+   const visible=reactions.querySelectorAll(".reaction.visible");
+   if(visible.length>=2){visible[0].classList.remove("visible");setTimeout(()=>visible[0].remove(),300)}
+   const player=playerRows[Math.floor(Math.random()*playerRows.length)];
+   const event=activityLabels[Math.floor(Math.random()*activityLabels.length)];
+   const amount=25+Math.floor(Math.random()*999999975);
+   const value=(event.kind==="gain"?"+":"−")+amount.toLocaleString("en-US")+" LP";
+   const pos=positions[Math.floor(Math.random()*positions.length)];
+   const el=document.createElement("div");el.className="reaction"+(event.kind==="loss"?" loss":"");
+   el.dataset.playerIndex=String(playerRows.indexOf(player));
    el.style.left=pos[0]+"%";el.style.top=pos[1]+"%";
-   el.innerHTML='<span class="avatar">'+playerRows[item.player].avatar+'</span><b>'+item.value+'</b>';
-   el.title=playerRows[item.player].name+" · "+item.label;
+   el.innerHTML='<span class="avatar">'+player.avatar+'</span><b>'+value+'</b>';
+   el.title=player.name+" · "+event.label+" · illustrative city activity";
    reactions.appendChild(el);bind(el);
    requestAnimationFrame(()=>el.classList.add("visible"));
-   setTimeout(()=>{el.classList.remove("visible");setTimeout(()=>el.remove(),450)},4300);
+   setTimeout(()=>{el.classList.remove("visible");setTimeout(()=>el.remove(),300)},4100);
+   reactionIndex++;
   };
-  for(let i=0;i<6;i++)setTimeout(showExploreReaction,350+i*420);
-  setInterval(showExploreReaction,1850);
+  setTimeout(showExploreReaction,700);setTimeout(showExploreReaction,1900);
+  setInterval(showExploreReaction,3400);
   reactions.querySelectorAll(".reaction").forEach(bind);
   new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1&&n.classList.contains("reaction"))bind(n)}))).observe(reactions,{childList:true});
  }
