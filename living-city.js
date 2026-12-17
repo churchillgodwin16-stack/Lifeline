@@ -292,7 +292,7 @@
   const balance=band.floor===band.ceiling?band.ceiling:band.floor+Math.floor(Math.random()*(band.ceiling-band.floor+1));
   return {name:demoNames[(ci*5+i)%demoNames.length]+(ci>1?" "+(ci+1):""),avatar:demoAvatars[(ci*5+i)%demoAvatars.length],balance,lp:balance.toLocaleString("en-US"),city:band.name,cityFloor:band.floor,cityCeiling:band.ceiling,change:"+0 LP",event:"active in "+band.name,demonstration:true};
  }));
- const ARTIFICIAL_ACCOUNTS_ENABLED=false; // Temporary pause; demonstration profiles and their data remain intact.
+ const ARTIFICIAL_ACCOUNTS_ENABLED=true; // Artificial resident accounts are now active.
  const activityProfiles=[];
  const residentsForCity=city=>playerRows.filter(p=>p.city===city);
  const makeDemoMoment=(city,kind)=>{
