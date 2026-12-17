@@ -124,25 +124,45 @@
  const personalEventKey="lifeline-personal-city-events-v1",ownerKey="lifeline-local-test-owner-v1";
  const localOwnerId=(()=>{try{let id=localStorage.getItem(ownerKey);if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"local-"+Date.now()+"-"+Math.random().toString(36).slice(2);localStorage.setItem(ownerKey,id)}return id}catch(e){return "local-device-owner"} })();
  const readPersonalEvents=()=>{try{return JSON.parse(localStorage.getItem(personalEventKey)||"[]")}catch(e){return []}};
- const savePersonalEvents=items=>{try{localStorage.setItem(personalEventKey,JSON.stringify(items.slice(-12)))}catch(e){}};
- const personalHomeSky=document.querySelector("#homeCity .home-sky");
- let homeEventBadge=personalHomeSky?.querySelector(".personal-city-event");
- if(personalHomeSky&&!homeEventBadge){homeEventBadge=document.createElement("div");homeEventBadge.className="personal-city-event";homeEventBadge.setAttribute("aria-live","polite");personalHomeSky.appendChild(homeEventBadge)}
+ const savePersonalEvents=items=>{try{localStorage.setItem(personalEventKey,JSON.stringify(items.slice(-24)))}catch(e){}};
+ const personalHome=document.querySelector("#homeCity");
+ let homeEventBoard=personalHome?.querySelector(".personal-city-events");
+ if(personalHome&&!homeEventBoard){homeEventBoard=document.createElement("div");homeEventBoard.className="personal-city-events";homeEventBoard.setAttribute("aria-live","polite");personalHome.appendChild(homeEventBoard)}
+ const eventCopy=item=>({title:item.title||"City activity",detail:item.change||"Your event is recorded",avatar:item.avatar||"👤",city:item.city,kind:item.kind,amount:Number(item.amount)||0});
  function paintPersonalCityEvent(){
   const now=Date.now(),items=readPersonalEvents().filter(item=>item.ownerId===localOwnerId&&Number(item.expiresAt)>now);
   savePersonalEvents(items);
-  const active=items.slice().sort((a,b)=>b.createdAt-a.createdAt)[0]||null;
-  if(homeEventBadge){
-   homeEventBadge.hidden=!active||active.city!==current().name;
-   if(active){homeEventBadge.innerHTML="";const icon=document.createElement("span"),copy=document.createElement("span"),heading=document.createElement("b"),detail=document.createElement("small");icon.className="personal-event-icon";icon.textContent=active.emoji||"✨";heading.textContent=active.title||"City activity";detail.textContent=(active.change||"Your event is recorded")+" · "+active.city;copy.append(heading,detail);homeEventBadge.append(icon,copy)}
+  const homeItems=items.filter(item=>item.city===current().name).sort((a,b)=>b.createdAt-a.createdAt).slice(0,4);
+  if(homeEventBoard){
+   homeEventBoard.replaceChildren();
+   homeEventBoard.hidden=!homeItems.length;
+   homeItems.forEach(item=>{
+    const card=document.createElement("div"),avatar=document.createElement("span"),copy=document.createElement("span"),heading=document.createElement("b"),detail=document.createElement("small");
+    card.className="personal-city-event";avatar.className="personal-event-avatar";avatar.textContent=item.avatar||"👤";
+    copy.className="personal-event-copy";heading.textContent=item.title||"City activity";detail.textContent=(item.change||"Your event is recorded")+" · "+item.city;
+    copy.append(heading,detail);card.append(avatar,copy);homeEventBoard.append(card);
+    card.classList.toggle("loss",item.kind==="loss");card.classList.toggle("major-hit",Number(item.amount)>=1000000);card.classList.toggle("mega-hit",Number(item.amount)>=10000000);
+   });
   }
   map.querySelectorAll(".city-node").forEach(node=>{
+   const cityItems=items.filter(item=>item.city===node.dataset.city).sort((a,b)=>b.createdAt-a.createdAt).slice(0,3);
    let badge=node.querySelector(".personal-event-node");
    if(!badge){badge=document.createElement("span");badge.className="personal-event-node";node.appendChild(badge)}
-   const visible=!!active&&active.city===node.dataset.city;
-   badge.hidden=!visible;
-   if(visible){badge.textContent=(active.emoji||"✨")+" "+(active.change||"COMPLETED");badge.title=active.title||"Your personal city event"}
+   badge.replaceChildren();badge.hidden=!cityItems.length;
+   cityItems.forEach(item=>{
+    const row=document.createElement("span"),avatar=document.createElement("i"),copy=document.createElement("b");
+    row.className="personal-event-row";avatar.textContent=item.avatar||"👤";copy.textContent=(item.change||item.title||"COMPLETED");
+    row.classList.toggle("loss",item.kind==="loss");row.classList.toggle("major-hit",Number(item.amount)>=1000000);row.classList.toggle("mega-hit",Number(item.amount)>=10000000);
+    row.append(avatar,copy);badge.append(row);
+   });
+   const strongest=cityItems.reduce((best,item)=>!best||Number(item.amount)>Number(best.amount)?item:best,null);
+   node.classList.toggle("personal-major-event",!!strongest&&Number(strongest.amount)>=1000000);
+   node.classList.toggle("personal-mega-event",!!strongest&&Number(strongest.amount)>=10000000);
+   if(cityItems.length)badge.title=cityItems.map(item=>item.title).join(" · ");
   });
+  const strongestHome=homeItems.reduce((best,item)=>!best||Number(item.amount)>Number(best.amount)?item:best,null);
+  personalHome?.classList.toggle("personal-major-event",!!strongestHome&&Number(strongestHome.amount)>=1000000);
+  personalHome?.classList.toggle("personal-mega-event",!!strongestHome&&Number(strongestHome.amount)>=10000000);
  }
 
  const activeCityItems={};
@@ -173,15 +193,18 @@
  }
  window.recordLifelineCityActivity=event=>{
   if(!event)return;
-  const destinations=[...new Set([...(Array.isArray(event.cities)?event.cities:[]),event.city,event.fromCity,event.toCity].filter(city=>cityNames.includes(city)))];
-  if(!destinations.length)return;
-  const movement=event.fromCity&&event.toCity,city=movement?event.toCity:(event.city||destinations[0]);
-  const title=movement?(event.movement==="descent"?"City change into ":"Arrival in ")+event.toCity:(event.title||"City activity");
-  const item={...event,ownerId:localOwnerId,eventId:"event-"+Date.now()+"-"+Math.random().toString(36).slice(2),city,title,emoji:event.emoji||(movement?(event.movement==="descent"?"↘":"🏆"):(event.kind==="loss"?"⚠️":"✨")),createdAt:Date.now(),expiresAt:Date.now()+60000};
-  const items=readPersonalEvents().filter(x=>Number(x.expiresAt)>Date.now());items.push(item);savePersonalEvents(items);
-  destinations.forEach(destination=>{
-   const legacy={...event,city:destination,title,date:event.date||new Date().toISOString(),cities:undefined,fromCity:undefined,toCity:undefined};
-   (activityQueues[destination]||(activityQueues[destination]=[])).push(legacy);
+  const now=Date.now(),destination=cityNames.includes(event.city)?event.city:(cityNames.includes(event.toCity)?event.toCity:current().name);
+  const common={...event,ownerId:localOwnerId,avatar:event.avatar||"👤",createdAt:now,expiresAt:now+60000};
+  const entries=[];
+  entries.push({...common,eventId:"event-"+now+"-outcome",city:destination,title:event.outcomeTitle||event.title||"City activity"});
+  if(event.fromCity&&event.toCity&&event.movement){
+   entries.push({...common,eventId:"event-"+now+"-movement",city:event.toCity,title:event.movement==="descent"?"City demotion":"City promotion",kind:"milestone",amount:0,change:event.fromCity+" → "+event.toCity});
+  }
+  const items=readPersonalEvents().filter(x=>Number(x.expiresAt)>now);
+  items.push(...entries);savePersonalEvents(items);
+  entries.forEach(entry=>{
+   const legacy={...entry,ownerId:undefined,eventId:undefined,expiresAt:undefined,createdAt:undefined,city:entry.city,title:entry.title};
+   (activityQueues[entry.city]||(activityQueues[entry.city]=[])).push(legacy);
   });
   saveCityQueues();paintCityActivity();paintPersonalCityEvent();
  };
