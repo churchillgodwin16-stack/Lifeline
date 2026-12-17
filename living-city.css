@@ -1358,3 +1358,12 @@ body.view-home .city-back-explore{display:inline-flex}
 /* Keep the final city's name visible without changing its established map coordinate. */
 #exploreWorld .city-node.edge-bottom .city-name{top:-19px!important;bottom:auto!important}
 @media(max-width:620px){#exploreWorld .city-node.edge-bottom .city-name{top:-17px!important;bottom:auto!important}}
+
+@media(max-width:620px){
+ #exploreWorld .city-node,
+ #exploreWorld .city-node.current,
+ #exploreWorld .city-node.heaven{
+  width:var(--city-mobile-width,87px)!important;
+  height:var(--city-mobile-height,76px)!important;
+ }
+}
