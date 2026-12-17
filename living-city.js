@@ -194,7 +194,7 @@
  window.recordLifelineCityActivity=event=>{
   if(!event)return;
   const now=Date.now(),destination=cityNames.includes(event.city)?event.city:(cityNames.includes(event.toCity)?event.toCity:current().name);
-  const common={...event,ownerId:localOwnerId,avatar:event.avatar||"👤",createdAt:now,expiresAt:now+60000};
+  const common={...event,ownerId:localOwnerId,avatar:event.avatar||localStorage.getItem("lifeline-profile-avatar")||"👤",createdAt:now,expiresAt:now+60000};
   const entries=[];
   entries.push({...common,eventId:"event-"+now+"-outcome",city:destination,title:event.outcomeTitle||event.title||"City activity"});
   if(event.fromCity&&event.toCity&&event.movement){
