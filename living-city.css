@@ -721,3 +721,117 @@ document.querySelectorAll(".city").forEach(c=>c.addEventListener("click",()=>{co
   z-index:100!important;pointer-events:auto!important;
 }
 .home-step .step{position:relative!important;z-index:101!important;display:inline-flex!important;visibility:visible!important;opacity:1!important}
+
+
+/* EXPLORE WORLD — restore the original seven independent city structures.
+   This block intentionally affects Explore only; Haven City styles are untouched. */
+#exploreWorld{
+  position:relative!important;
+  flex:1 1 auto!important;
+  min-height:0!important;
+  overflow:hidden!important;
+}
+#exploreWorld .map{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  display:block!important;
+  overflow:visible!important;
+  padding:0!important;
+  isolation:isolate!important;
+}
+#exploreWorld .city-node{
+  position:absolute!important;
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  z-index:15!important;
+  width:clamp(122px,27vw,170px)!important;
+  height:150px!important;
+  min-height:0!important;
+  padding:0!important;
+  overflow:visible!important;
+  border:0!important;
+  border-radius:0!important;
+  outline:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  transform:translate(-50%,-50%)!important;
+  filter:none!important;
+}
+#exploreWorld .city-node.current{
+  width:clamp(132px,29vw,180px)!important;
+  height:160px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+#exploreWorld .city-node:before,
+#exploreWorld .city-node:after{display:none!important;content:none!important}
+#exploreWorld .city-node .mini-world{
+  position:absolute!important;
+  inset:0 0 19px!important;
+  display:block!important;
+  overflow:visible!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+#exploreWorld .city-node .mini-sky{
+  border-radius:50%!important;
+  opacity:.48!important;
+}
+#exploreWorld .city-node .mini-buildings{
+  position:absolute!important;
+  inset:12% 4% 10%!important;
+  display:flex!important;
+  align-items:flex-end!important;
+  filter:drop-shadow(0 9px 9px #06151caa)!important;
+}
+#exploreWorld .city-node .mini-building{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  border:1px solid #cce2bd77!important;
+  box-shadow:0 0 12px #f2d58a33!important;
+}
+#exploreWorld .city-node .city-name{
+  display:block!important;
+  position:absolute!important;
+  z-index:18!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:0!important;
+  transform:translateX(-50%)!important;
+  padding:3px 8px!important;
+  border:0!important;
+  border-radius:12px!important;
+  background:#09232a9c!important;
+  color:#d9eee5!important;
+  font-size:9px!important;
+  font-weight:700!important;
+  letter-spacing:.05em!important;
+  white-space:nowrap!important;
+  box-shadow:none!important;
+}
+#exploreWorld .city-node.current .city-name{color:#baf2dc!important}
+#exploreWorld .city-node .node-lock,
+#exploreWorld .city-node .node-status,
+#exploreWorld .city-node .node-level{display:none!important}
+#exploreWorld .city-node.locked{opacity:1!important;filter:none!important}
+#exploreWorld #reactions{
+  position:absolute!important;
+  inset:0!important;
+  z-index:30!important;
+  overflow:visible!important;
+  pointer-events:none!important;
+}
+#exploreWorld #reactions .reaction{z-index:31!important;pointer-events:auto!important}
+@media(max-width:620px){
+  #exploreWorld .city-node{width:clamp(116px,34vw,148px)!important;height:136px!important}
+  #exploreWorld .city-node.current{width:clamp(126px,36vw,158px)!important;height:146px!important}
+}
