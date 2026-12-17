@@ -243,11 +243,18 @@ window.godheadBackend = {
     if (error) throw error;
     const conversations = [];
     for (const conversation of data || []) {
+      let other = conversation.target;
+      if (conversation.owner_user_id !== user.id) {
+        const { data: ownerProfile } = await supabase.from("godhead_profiles")
+          .select("id,display_name,avatar,is_artificial,auth_user_id")
+          .eq("auth_user_id",conversation.owner_user_id).maybeSingle();
+        if (ownerProfile) other = ownerProfile;
+      }
       const { data: messages, error: messageError } = await supabase.from("godhead_messages")
         .select("id,body,sender_user_id,recipient_user_id,created_at,read_at")
         .eq("conversation_id", conversation.id).order("created_at", {ascending:false}).limit(1);
       if (messageError) throw messageError;
-      conversations.push({...conversation,lastMessage:messages?.[0] || null});
+      conversations.push({...conversation,other,lastMessage:messages?.[0] || null});
     }
     return conversations;
   },
