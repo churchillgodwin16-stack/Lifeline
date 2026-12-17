@@ -327,12 +327,24 @@
     : '<div class="empty-achievements">This demonstration account has no verified personal journey record. Sample activity above is illustrative only.</div>';
   profile.querySelector(".follow-player").textContent="FOLLOW";
   profile.querySelector(".connect-player").textContent="SEND REQUEST";
-  profile.querySelector(".message-player").textContent="MESSAGE THIS PERSON";
+  profile.querySelector(".message-player").textContent="MESSAGE";
   profile.querySelector(".follow-player").disabled=false;
   profile.querySelector(".connect-player").disabled=false;
   profile.classList.add("open")
 }
- profile.querySelector(".profile-close").addEventListener("click",()=>profile.classList.remove("open"));profile.addEventListener("click",e=>{if(e.target===profile)profile.classList.remove("open")});profile.querySelector(".follow-player").addEventListener("click",e=>{e.currentTarget.textContent="FOLLOWING ✓";e.currentTarget.disabled=true});profile.querySelector(".connect-player").addEventListener("click",()=>{const person=profile.querySelector("h2").textContent;openConversation(person);});profile.querySelector(".message-player").addEventListener("click",()=>{const person=profile.querySelector("h2").textContent;openConversation(person);});
+ profile.querySelector(".profile-close").addEventListener("click",()=>profile.classList.remove("open"));
+  profile.addEventListener("click",e=>{if(e.target===profile)profile.classList.remove("open")});
+  profile.querySelector(".follow-player").addEventListener("click",async e=>{
+   const button=e.currentTarget,person=profile.querySelector("h2").textContent;button.disabled=true;
+   try{await window.godheadBackend.createRelationship(person,"follow");button.textContent="FOLLOWING ✓";profile.querySelector(".profile-milestone").textContent="You are now following "+person+"."}
+   catch(error){profile.querySelector(".profile-milestone").textContent=error.message||"Sign in to follow this member.";button.disabled=false}
+  });
+  profile.querySelector(".connect-player").addEventListener("click",async()=>{
+   const button=profile.querySelector(".connect-player"),person=profile.querySelector("h2").textContent;button.disabled=true;
+   try{const result=await window.godheadBackend.createRelationship(person,"connection");button.textContent=result.status==="accepted"?"CONNECTED ✓":"REQUEST SENT ✓";profile.querySelector(".profile-milestone").textContent=result.status==="accepted"?"You are connected.":"Your connection request has been sent to "+person+"."}
+   catch(error){profile.querySelector(".profile-milestone").textContent=error.message||"Sign in to send a connection request.";button.disabled=false}
+  });
+  profile.querySelector(".message-player").addEventListener("click",()=>{const person=profile.querySelector("h2").textContent;openConversation(person)});
  const activity=[
   ["🏆","Challenge completed",0,"Just now"],["✨","Milestone reached",1,"2 min ago"],["🌟","Opportunity claimed",2,"5 min ago"],["💪","Journey continues",3,"8 min ago"],["🚀","Progress update",0,"12 min ago"]
  ];
