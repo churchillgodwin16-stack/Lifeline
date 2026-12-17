@@ -1111,3 +1111,16 @@ body.view-home .city-back-explore{display:inline-flex}
 }
 #exploreWorld .city-node.current:before,
 #exploreWorld .city-node.current:after{content:none!important;display:none!important}
+
+
+/* Remove every progression connector from Explore; keep the seven city scenes clean. */
+#exploreWorld .progression-routes,
+#exploreWorld .route-base,
+#exploreWorld .route-flash{display:none!important;visibility:hidden!important;opacity:0!important;stroke:none!important}
+#exploreWorld .city-node.current,
+#exploreWorld .city-node.current .mini-world,
+#exploreWorld .city-node.current .mini-foreground,
+#exploreWorld .city-node.current:before,
+#exploreWorld .city-node.current:after{outline:0!important;border:0!important;box-shadow:none!important;background-color:transparent!important}
+#exploreWorld .city-node.current:before,
+#exploreWorld .city-node.current:after{content:none!important;display:none!important}
