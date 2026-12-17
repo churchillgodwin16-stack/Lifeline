@@ -118,7 +118,7 @@
  ];
  const pulseAvatars=["🧑🏽‍🚀","👩🏻","🧔🏾","🧑🏼‍🎤","👩🏾‍🦱","🧑🏻","👨🏽‍🦰","👩🏼‍🚀","🧑🏿","👩🏽‍💼","👨🏾‍🎨","🧑🏾‍💻"];
  const fullLP=n=>Math.floor(n).toLocaleString("en-US")+" LP";
- const activityKey="lifeline-city-activity-queue-v2";
+ const activityKey="lifeline-city-activity-queue-v3"; // discard legacy demo events that exceeded the agreed 50m LP ceiling
  const cityNames=["Haven City","Verdant Rise","Sky Palace","Amber Quarter","Azure Heights","Solstice","Heaven"];
  const activityQueues=(()=>{try{return JSON.parse(localStorage.getItem(activityKey)||"{}")}catch(e){return {}}})();
  const activeCityItems={};
@@ -350,7 +350,7 @@
    const occupied=new Set(active.map(el=>Number(el.dataset.slot)));
    const slot=positions.findIndex((_,i)=>!occupied.has(i));
    if(slot<0)return;
-   const player=playerRows[Math.floor(Math.random()*playerRows.length)],gain=Math.random()<.58,amount=25+Math.floor(Math.random()*999999975);
+   const player=playerRows[Math.floor(Math.random()*playerRows.length)],gain=Math.random()<.58,amount=25+Math.floor(Math.random()*49999976);
    const value=(gain?"+":"−")+amount.toLocaleString("en-US")+" LP",pos=positions[slot];
    const el=document.createElement("button");el.type="button";el.className="city-live-reaction"+(gain?"":" loss");
    el.dataset.slot=String(slot);el.dataset.playerIndex=String(playerRows.indexOf(player));el.style.pointerEvents="auto";el.style.cursor="pointer";el.style.left=pos[0]+"%";el.style.top=pos[1]+"%";el.classList.add(pos[0]<10?"edge-left":pos[0]>90?"edge-right":"edge-center");el.innerHTML='<span class="avatar">'+player.avatar+'</span><b>'+value+'</b>';el.title=player.name+" · illustrative city activity";el.addEventListener("click",()=>openMember(Number(el.dataset.playerIndex)));live.appendChild(el);
@@ -394,7 +394,7 @@
    if(!slot){reactionIndex++;return}
    const player=playerRows[Math.floor(Math.random()*playerRows.length)];
    const event=activityLabels[Math.floor(Math.random()*activityLabels.length)];
-   const amount=25+Math.floor(Math.random()*999999975);
+   const amount=25+Math.floor(Math.random()*49999976);
    const value=(event.kind==="gain"?"+":"−")+amount.toLocaleString("en-US")+" LP";
    const el=document.createElement("div");el.className="reaction"+(event.kind==="loss"?" loss":"");
    el.dataset.city=city;el.dataset.playerIndex=String(playerRows.indexOf(player));
