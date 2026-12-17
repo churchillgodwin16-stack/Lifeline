@@ -139,9 +139,10 @@
   document.head.append(activityStyle);
  }
  const eventCopy=item=>({title:item.title||"City activity",detail:item.change||"Your event is recorded",avatar:item.avatar||"👤",city:item.city,kind:item.kind,amount:Number(item.amount)||0});
+ const isVisibleCityEvent=item=>{const amount=Math.abs(Number(item.amount)||0),legacyMoney=!item.eventType&&amount>0,isStep=item.eventType==="take-step"||legacyMoney;return !isStep||amount>=20000;};
  function paintPersonalCityEvent(){
   const now=Date.now(),selectedAvatar=(()=>{try{return localStorage.getItem("lifeline-profile-avatar")||"🧑🏽"}catch(e){return "🧑🏽"}})();
-  const items=readPersonalEvents().filter(item=>item.ownerId===localOwnerId&&Number(item.expiresAt)>now);
+  const items=readPersonalEvents().filter(item=>item.ownerId===localOwnerId&&Number(item.expiresAt)>now&&isVisibleCityEvent(item));
   // Personal activity always uses the member's currently saved profile emoji,
   // including events created before the member last changed their avatar.
   items.forEach(item=>{item.avatar=selectedAvatar});
@@ -149,7 +150,7 @@
   // The step outcome is recorded just before the main page refreshes its city label.
   // Use the newest personal event city as the live home city during that brief transition.
   // Always show this member's unexpired unusual activity inside My City.
-  const homeItems=items.filter(item=>Number(item.amount)>0).sort((a,b)=>b.createdAt-a.createdAt).slice(0,4);
+  const homeItems=items.filter(isVisibleCityEvent).sort((a,b)=>b.createdAt-a.createdAt).slice(0,4);
   if(homeEventBoard){
    homeEventBoard.replaceChildren();
    homeEventBoard.hidden=!homeItems.length;
@@ -162,13 +163,13 @@
    homeItems.forEach(item=>{
     const card=document.createElement("div"),avatar=document.createElement("span"),amount=document.createElement("b");
     card.className="personal-city-event";avatar.className="personal-event-avatar";avatar.textContent=selectedAvatar;
-    amount.className="personal-event-amount";amount.textContent=(item.kind==="loss"?"−":"+")+fullLP(Number(item.amount));
+    amount.className="personal-event-amount";amount.textContent=Number(item.amount)>0?(item.kind==="loss"?"−":"+")+fullLP(Number(item.amount)):(item.change||item.title||"COMPLETED");
     card.append(avatar,amount);homeEventBoard.append(card);
     card.classList.toggle("loss",item.kind==="loss");card.classList.toggle("major-hit",Number(item.amount)>=1000000);card.classList.toggle("mega-hit",Number(item.amount)>=10000000);
    });
   }
   map.querySelectorAll(".city-node").forEach(node=>{
-   const cityItems=items.filter(item=>item.city===node.dataset.city).sort((a,b)=>b.createdAt-a.createdAt).slice(0,3);
+   const cityItems=items.filter(item=>item.city===node.dataset.city&&isVisibleCityEvent(item)).sort((a,b)=>b.createdAt-a.createdAt).slice(0,3);
    let badge=node.querySelector(".personal-event-node");
    if(!badge){badge=document.createElement("span");badge.className="personal-event-node";node.appendChild(badge)}
    badge.replaceChildren();badge.hidden=!cityItems.length;
@@ -194,7 +195,7 @@
  function paintCityActivity(){
   const now=Date.now();
   map.querySelectorAll(".city-node").forEach(node=>{
-   const city=node.dataset.city,queue=activityQueues[city]||(activityQueues[city]=[]);
+   const city=node.dataset.city,queue=activityQueues[city]||(activityQueues[city]=[]);queue.splice(0,queue.length,...queue.filter(item=>{const amount=Math.abs(Number(item.amount)||0);return amount===0||amount>=20000;}));
    let active=activeCityItems[city];
    if(!active||active.until<=now){
     active=queue.shift()||null;
@@ -217,13 +218,13 @@
  window.recordLifelineCityActivity=event=>{
   if(!event)return;
   const now=Date.now(),destination=cityNames.includes(event.city)?event.city:(cityNames.includes(event.toCity)?event.toCity:current().name);
-  const common={...event,ownerId:localOwnerId,avatar:(()=>{try{return localStorage.getItem("lifeline-profile-avatar")||"🧑🏽"}catch(e){return "🧑🏽"}})(),createdAt:now,expiresAt:now+60000};
+  const common={...event,eventType:event.eventType||"announcement",ownerId:localOwnerId,avatar:(()=>{try{return localStorage.getItem("lifeline-profile-avatar")||"🧑🏽"}catch(e){return "🧑🏽"}})(),createdAt:now,expiresAt:now+60000};
   const entries=[];
-  entries.push({...common,eventId:"event-"+now+"-outcome",city:destination,title:event.outcomeTitle||event.title||"City activity"});
+  if(isVisibleCityEvent(common))entries.push({...common,eventId:"event-"+now+"-outcome",city:destination,title:event.outcomeTitle||event.title||"City activity"});
   if(event.fromCity&&event.toCity&&event.movement){
-   entries.push({...common,eventId:"event-"+now+"-movement",city:event.toCity,title:event.movement==="descent"?"City demotion":"City promotion",kind:"milestone",amount:0,change:event.fromCity+" → "+event.toCity});
+   entries.push({...common,eventType:"city-movement",eventId:"event-"+now+"-movement",city:event.toCity,title:event.movement==="descent"?"City demotion":"City promotion",kind:"milestone",amount:0,change:event.fromCity+" → "+event.toCity});
   }
-  const items=readPersonalEvents().filter(x=>Number(x.expiresAt)>now);
+  const items=readPersonalEvents().filter(x=>Number(x.expiresAt)>now&&isVisibleCityEvent(x));
   items.push(...entries);savePersonalEvents(items);
   entries.forEach(entry=>{
    const legacy={...entry,ownerId:undefined,eventId:undefined,expiresAt:undefined,createdAt:undefined,city:entry.city,title:entry.title};
@@ -493,7 +494,7 @@
    if(document.hidden||!document.body.classList.contains("view-home"))return;
    const active=[...live.querySelectorAll(".city-live-reaction.visible")];
    if(active.length>=20)return;
-   const gain=Math.random()<.58,kind=gain?"gain":"loss",player=makeDemoMoment(current().name,kind);
+   const gain=Math.random()<.58,kind=gain?"gain":"loss",player=makeDemoMoment(current().name,kind);if(player.amount<20000)return;
    const value=(gain?"+":"−")+player.amount.toLocaleString("en-US")+" LP";
    const bounds=live.getBoundingClientRect();let pos=null;
    for(let attempt=0;attempt<50&&!pos;attempt++){
@@ -554,7 +555,7 @@ setTimeout(showMoment,800);setTimeout(showMoment,1100);setTimeout(showMoment,140
    }
    if(!slot){reactionIndex++;return}
    const event=activityLabels[Math.floor(Math.random()*activityLabels.length)];
-   const player=makeDemoMoment(city,event.kind),playerIndex=activityProfiles.indexOf(player);
+   const player=makeDemoMoment(city,event.kind),playerIndex=activityProfiles.indexOf(player);if(player.amount<20000){reactionIndex++;return;}
    const value=(event.kind==="gain"?"+":"−")+player.amount.toLocaleString("en-US")+" LP";
    const el=document.createElement("div");el.className="reaction"+(event.kind==="loss"?" loss":"");
    el.dataset.city=city;el.dataset.playerIndex=String(playerIndex);
