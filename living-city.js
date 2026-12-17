@@ -221,6 +221,7 @@
   const balance=band.floor===band.ceiling?band.ceiling:band.floor+Math.floor(Math.random()*(band.ceiling-band.floor+1));
   return {name:demoNames[(ci*5+i)%demoNames.length]+(ci>1?" "+(ci+1):""),avatar:demoAvatars[(ci*5+i)%demoAvatars.length],balance,lp:balance.toLocaleString("en-US"),city:band.name,cityFloor:band.floor,cityCeiling:band.ceiling,change:"+0 LP",event:"active in "+band.name,demonstration:true};
  }));
+ const ARTIFICIAL_ACCOUNTS_ENABLED=false; // Temporary pause; demonstration profiles and their data remain intact.
  const activityProfiles=[];
  const residentsForCity=city=>playerRows.filter(p=>p.city===city);
  const makeDemoMoment=(city,kind)=>{
@@ -368,7 +369,7 @@
  if(liveLayer)liveLayer.style.pointerEvents="none";
  // Independent live city layer: score and milestone reactions float above the architecture.
  const homeSky=document.querySelector("#homeCity .home-sky");
- if(homeSky&&!homeSky.querySelector(".city-live-reactions")){
+ if(ARTIFICIAL_ACCOUNTS_ENABLED&&homeSky&&!homeSky.querySelector(".city-live-reactions")){
   const live=document.createElement("div");live.className="city-live-reactions";live.setAttribute("aria-label","Live resident score activity");live.style.pointerEvents="none";homeSky.appendChild(live);
   // My City holds no more than 20 posts, placed at varied, collision-checked locations.
   const showMoment=()=>{
@@ -398,7 +399,7 @@ setTimeout(showMoment,800);setTimeout(showMoment,1100);setTimeout(showMoment,140
   setInterval(showMoment,500);
  }
  const reactions=$("reactions");
- if(reactions){
+ if(ARTIFICIAL_ACCOUNTS_ENABLED&&reactions){
   reactions.style.pointerEvents="none";
   const bind=el=>{if(el.dataset.memberBound)return;el.dataset.memberBound="1";el.style.pointerEvents="auto";el.style.cursor="pointer";el.addEventListener("click",()=>openMember(Number(el.dataset.playerIndex||0)))};
   const activityLabels=[
