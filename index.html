@@ -233,19 +233,27 @@ if(!journeyAchievements.length&&!journeyHistory.length){
 function saveJourney(){try{localStorage.setItem("lifeline-journey-achievements",JSON.stringify(journeyAchievements));localStorage.setItem("lifeline-journey-history",JSON.stringify(journeyHistory))}catch(e){}}
 function recordCityMovement(beforeScore,afterScore){
  const before=cityFor(beforeScore),after=cityFor(afterScore),stamp=new Date().toISOString();
- if(before!==after){
-  const beforeLevel=cities.find(c=>c.name===before)?.level||1,afterLevel=cities.find(c=>c.name===after)?.level||1;
-  if(afterLevel>beforeLevel){
-   const medal={id:"medal-"+Date.now()+"-"+Math.floor(Math.random()*1e6),city:after,level:afterLevel,title:after+" Arrival Medal",date:stamp,lp:afterScore,returnVisit:journeyAchievements.some(x=>x.city===after)};
+ if(before===after)return null;
+ const beforeLevel=cities.find(c=>c.name===before)?.level||1,afterLevel=cities.find(c=>c.name===after)?.level||1;
+ if(afterLevel>beforeLevel){
+  const crossed=cities.filter(c=>c.level>beforeLevel&&c.level<=afterLevel);
+  crossed.forEach((city,index)=>{
+   const medal={id:"medal-"+Date.now()+"-"+index+"-"+Math.floor(Math.random()*1e6),city:city.name,level:city.level,title:city.name+" Arrival Medal",date:stamp,lp:Math.max(city.threshold,Math.min(afterScore,city.ceiling)),returnVisit:journeyAchievements.some(x=>x.city===city.name)};
    journeyAchievements.unshift(medal);
-   journeyHistory.unshift({type:"arrival",city:after,from:before,date:stamp,lp:afterScore,medalId:medal.id});
-   saveJourney();return {type:"arrival",from:before,to:after,level:afterLevel};
-  }
-  journeyHistory.unshift({type:"descent",city:after,from:before,date:stamp,lp:afterScore});saveJourney();
-  return {type:"descent",from:before,to:after,level:afterLevel};
+   journeyHistory.unshift({type:"arrival",city:city.name,from:index===0?before:crossed[index-1].name,date:stamp,lp:medal.lp,medalId:medal.id});
+  });
+  saveJourney();return {type:"arrival",from:before,to:after,level:afterLevel,arrivals:crossed.map(c=>c.name)};
  }
- return null;
+ journeyHistory.unshift({type:"descent",city:after,from:before,date:stamp,lp:afterScore});saveJourney();
+ return {type:"descent",from:before,to:after,level:afterLevel};
 }
+window.recordLifelineDeath=()=>{
+ journeyAchievements.splice(0,journeyAchievements.length);
+ journeyHistory.splice(0,journeyHistory.length);
+ saveJourney();
+ window.dispatchEvent(new CustomEvent("lifeline:death-recorded"));
+ return {achievements:0,history:0,reset:true};
+};
 window.getLifelineJourneyRecord=()=>({achievements:journeyAchievements.slice(),history:journeyHistory.slice(),lp,steps,gains,losses,city:cityFor(lp)});
 function takeStep(){
  if(busy)return;if(credits<1){$("stepCreditPanel")?.classList.add("open");return}
