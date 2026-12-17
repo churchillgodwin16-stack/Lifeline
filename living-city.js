@@ -213,19 +213,22 @@
   const balance=band.floor===band.ceiling?band.ceiling:band.floor+Math.floor(Math.random()*(band.ceiling-band.floor+1));
   return {name:demoNames[(ci*5+i)%demoNames.length]+(ci>1?" "+(ci+1):""),avatar:demoAvatars[(ci*5+i)%demoAvatars.length],balance,lp:balance.toLocaleString("en-US"),city:band.name,cityFloor:band.floor,cityCeiling:band.ceiling,change:"+0 LP",event:"active in "+band.name,demonstration:true};
  }));
+ const activityProfiles=[];
  const residentsForCity=city=>playerRows.filter(p=>p.city===city);
  const makeDemoMoment=(city,kind)=>{
-  const residents=residentsForCity(city),player=residents[Math.floor(Math.random()*residents.length)]||playerRows[0];
-  const maxLoss=Math.max(0,Math.min(player.balance,player.cityCeiling));
-  const amount=kind==="loss"?Math.floor(Math.random()*Math.max(1,maxLoss+1)):25+Math.floor(Math.random()*49999976);
-  const actual=kind==="loss"?Math.min(player.balance,amount):amount;
-  player.balance=kind==="loss"?player.balance-actual:Math.min(50000000,player.balance+actual);
-  player.lp=player.balance.toLocaleString("en-US");player.change=(kind==="loss"?"−":"+")+actual.toLocaleString("en-US")+" LP";player.amount=actual;player.kind=kind;
-  return player;
+  const residents=residentsForCity(city),resident=residents[Math.floor(Math.random()*residents.length)]||playerRows[0];
+  const before=resident.balance,maxLoss=Math.max(0,Math.min(before,resident.cityCeiling));
+  const amount=kind==="loss"?(maxLoss>0?1+Math.floor(Math.random()*maxLoss):0):25+Math.floor(Math.random()*49999976);
+  const actual=kind==="loss"?Math.min(before,amount):Math.min(amount,50000000-before);
+  const balance=kind==="loss"?before-actual:Math.min(50000000,before+actual);
+  const destination=[...cityBands].reverse().find(b=>balance>=b.floor)?.name||"Haven City";
+  const snapshot={...resident,balance,lp:balance.toLocaleString("en-US"),city:destination,originCity:city,change:(kind==="loss"?"−":"+")+actual.toLocaleString("en-US")+" LP",amount:actual,kind};
+  activityProfiles.push(snapshot);
+  return snapshot;
  };
  const profile=document.createElement("div");profile.className="profile-overlay";profile.id="cityMemberProfile";profile.innerHTML='<section class="profile-card"><button class="profile-close" aria-label="Close">×</button><div class="profile-avatar"></div><div class="demo-note">DEMONSTRATION ACCOUNT · NOT A VERIFIED PLAYER</div><h2></h2><p class="profile-city"></p><div class="profile-stats"><div><b class="profile-lp"></b><small>TOTAL LP</small></div><div><b class="profile-gain"></b><small>RECENT MOVEMENT</small></div><div><b class="profile-loss">DEMO</b><small>ACCOUNT TYPE</small></div></div><p class="profile-milestone"></p><div class="profile-achievements"><div class="achievement-heading"><b>CITY ACHIEVEMENTS</b><small>RECORDED ARRIVALS AND DEPARTURES</small></div><div class="member-achievement-summary"></div><div class="member-achievement-list"></div></div><div class="profile-actions"><button class="follow-player">FOLLOW</button><button class="connect-player">SEND REQUEST</button><button class="message-player">MESSAGE THIS PERSON</button></div></section>';document.body.appendChild(profile);
  function openMember(input){
-  const p=typeof input==="number"?playerRows[input%playerRows.length]:input;
+  const p=typeof input==="number"?(activityProfiles[input]||playerRows[input%playerRows.length]):input;
   profile.querySelector(".profile-avatar").textContent=p.avatar||"👤";
   profile.querySelector("h2").textContent=p.name||"Lifeline member";
   profile.querySelector(".profile-city").textContent=(p.city||current().name)+" · MEMBER ACTIVITY";
@@ -373,7 +376,7 @@
     if(!active.some(el=>{const r=el.getBoundingClientRect();return left<r.right+12&&left+w>r.left-12&&top<r.bottom+10&&top+h>r.top-10}))pos=[x,y];
    }
    if(!pos)return;
-   const playerIndex=playerRows.indexOf(player),el=document.createElement("button");
+   const playerIndex=activityProfiles.indexOf(player),el=document.createElement("button");
    el.type="button";el.className="city-live-reaction"+(gain?"":" loss");el.dataset.playerIndex=String(playerIndex);
    el.style.pointerEvents="auto";el.style.cursor="pointer";el.style.left=pos[0]+"%";el.style.top=pos[1]+"%";
    el.classList.add(pos[0]<18?"edge-left":pos[0]>80?"edge-right":"edge-center");
@@ -419,7 +422,7 @@ setTimeout(showMoment,800);setTimeout(showMoment,1100);setTimeout(showMoment,140
    });
    if(!slot){reactionIndex++;return}
    const event=activityLabels[Math.floor(Math.random()*activityLabels.length)];
-   const player=makeDemoMoment(city,event.kind),playerIndex=playerRows.indexOf(player);
+   const player=makeDemoMoment(city,event.kind),playerIndex=activityProfiles.indexOf(player);
    const value=(event.kind==="gain"?"+":"−")+player.amount.toLocaleString("en-US")+" LP";
    const el=document.createElement("div");el.className="reaction"+(event.kind==="loss"?" loss":"");
    el.dataset.city=city;el.dataset.playerIndex=String(playerIndex);
