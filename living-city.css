@@ -1367,3 +1367,40 @@ body.view-home .city-back-explore{display:inline-flex}
   height:var(--city-mobile-height,76px)!important;
  }
 }
+
+
+/* LIFELINE CITY RESTORE — keep the living road city and lift its camera framing. */
+#homeCity .home-heading{
+ position:absolute!important;z-index:14!important;top:17px!important;left:18px!important;
+ right:auto!important;max-width:calc(100% - 150px)!important;
+}
+#homeCity .home-heading p{max-width:360px!important}
+#homeCity .city-back-explore{
+ position:absolute!important;z-index:16!important;top:14px!important;right:14px!important;
+ left:auto!important;bottom:auto!important;margin:0!important;
+ padding:10px 12px!important;white-space:nowrap!important;
+}
+#homeCity .city-map-viewport{inset:0 -22% 0!important;overflow:hidden!important}
+#homeCity .city-map-scene{top:42%!important}
+#homeCity .city-node-activity{
+ position:absolute!important;z-index:16!important;left:50%!important;top:-17px!important;
+ transform:translateX(-50%)!important;display:flex!important;align-items:center!important;
+ gap:4px!important;padding:3px 6px!important;white-space:nowrap!important;
+ border:1px solid #8de0c099!important;border-radius:16px!important;
+ background:linear-gradient(110deg,#08242df2,#123b3eeF)!important;
+ color:#b9f5dc!important;font-size:7px!important;line-height:1!important;
+ box-shadow:0 4px 14px #020e16aa!important;
+ animation:cityActivityFloat 3.4s ease-in-out infinite!important;
+}
+#homeCity .city-node-activity .activity-avatar{font-size:11px!important;line-height:1!important}
+#homeCity .city-node-activity b{font-size:7px!important;font-weight:850!important}
+#homeCity .city-node-activity.loss{border-color:#f29a9a99!important;color:#ffb0b0!important}
+#homeCity .city-node-activity.loss b{color:#ff9e9e!important}
+@keyframes cityActivityFloat{0%,100%{margin-top:0;filter:brightness(1)}50%{margin-top:-3px;filter:brightness(1.16)}}
+@media(max-width:620px){
+ #homeCity .home-heading{top:17px!important;left:18px!important;max-width:calc(100% - 138px)!important}
+ #homeCity .home-heading h1{font-size:clamp(23px,6vw,32px)!important}
+ #homeCity .home-heading p{font-size:10px!important;line-height:1.35!important}
+ #homeCity .city-back-explore{top:13px!important;right:12px!important;padding:9px 10px!important;font-size:8px!important;letter-spacing:.09em!important}
+ #homeCity .city-map-scene{top:42%!important}
+}
