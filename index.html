@@ -378,6 +378,7 @@ function itemIsAvailable(item){
  return !!state.expiresAt&&now<state.expiresAt;
 }
 function availableDailyItems(){return dailyItems.filter(item=>itemIsAvailable(item))}
+window.godheadLocalNotificationCount=()=>availableDailyItems().length;
 function openMission(itemId){
  const item=dailyItems.find(x=>x.id===itemId);if(!item||!itemIsAvailable(item))return;
  activeMission=item;showView("home");
