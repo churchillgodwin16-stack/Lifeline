@@ -44,7 +44,8 @@
  }
  function miniScene(c){
   const col=palette[c.kind]||palette.origin;
-  const buildings=Array.from({length:11},(_,i)=>'<i class="mini-building mb-'+i+'"></i>').join("");
+  const roofs=["flat","spire","terrace","crown","dome","flat","slant","spire","terrace","crown","flat"];
+  const buildings=Array.from({length:11},(_,i)=>'<i class="mini-building mb-'+i+' roof-'+roofs[i]+'"><b class="mini-face"></b><b class="mini-side"></b><b class="mini-roof"></b><b class="mini-windows"></b></i>').join("");
   const skyline=c.kind==="origin"?"a welcoming low-rise city with a growing skyline":c.kind==="green"?"a garden city of varied residential towers":c.kind==="amber"?"a grand city of stone arcades and civic towers":c.kind==="blue"?"a modern glass city with tall waterfront towers":c.kind==="sun"?"a monumental sunlit capital":c.kind==="sky"?"a prestigious skyline of elevated towers":"the highest city with a monumental crown skyline";
   return '<div class="mini-world style-'+c.kind+'" data-city-style="'+c.kind+'" aria-label="'+esc(skyline)+'" style="--mini-a:'+col[0]+';--mini-b:'+col[1]+';--mini-c:'+col[2]+'"><div class="mini-sky"></div><div class="mini-city-haze"></div><div class="mini-buildings">'+buildings+'</div><div class="mini-city-lights"></div><div class="mini-landmark"></div></div>';
  }
