@@ -71,7 +71,7 @@
   // Seven cities, all visible in one compact world view. The member's city is always the centre.
   const slots=[
    {x:50,y:10},{x:22,y:30},{x:78,y:30},
-   {x:50,y:50},{x:22,y:70},{x:78,y:70},{x:14,y:80}
+   {x:50,y:50},{x:22,y:70},{x:78,y:70},{x:50,y:90}
   ];
   const activeIndex=Math.max(0,cityData.findIndex(c=>c.name===current().name));
   const slotByCity=new Map([[activeIndex,3]]);
@@ -80,6 +80,10 @@
   cityData.forEach((c,i)=>{if(i!==activeIndex)slotByCity.set(i,remaining[next++]);});
   const pointByCity=new Map();
   slotByCity.forEach((slot,i)=>pointByCity.set(i,slots[slot]));
+  // Swap only the topmost and bottommost city positions: Heaven goes to the top,
+  // Verdant Rise goes to the bottom; Haven City remains fixed in the centre.
+  const verdantPoint=pointByCity.get(1), heavenPoint=pointByCity.get(6);
+  pointByCity.set(1,heavenPoint);pointByCity.set(6,verdantPoint);
 
   // No route strokes or dashed progression markers are drawn on the Explore city board.
 
