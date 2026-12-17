@@ -99,7 +99,7 @@
    node.style.setProperty("--city-height",(76+c.level*7)+"px");
    node.style.setProperty("--city-mobile-width",(78+c.level*9)+"px");
    node.style.setProperty("--city-mobile-height",(70+c.level*6)+"px");
-   node.innerHTML=miniExploreScene(c)+'<span class="city-node-activity"><span class="activity-avatar">👩🏽</span><b>+240 LP</b></span>'+'<span class="city-name">'+esc(c.name)+'</span>'+
+   node.innerHTML=miniExploreScene(c)+'<span class="city-node-activity"><span class="activity-avatar">·</span><b>NO NEW ACTIVITY</b></span>'+'<span class="city-name">'+esc(c.name)+'</span>'+
     (c.name===current().name?'<span class="node-status">YOUR CITY</span>':'<span class="node-lock">🔒</span>');
    node.addEventListener("click",()=>{if(c.name===current().name){$("homeNav")?.click();return}openExplorer(c.name)});
    map.appendChild(node);
@@ -118,18 +118,31 @@
  ];
  const pulseAvatars=["🧑🏽‍🚀","👩🏻","🧔🏾","🧑🏼‍🎤","👩🏾‍🦱","🧑🏻","👨🏽‍🦰","👩🏼‍🚀","🧑🏿","👩🏽‍💼","👨🏾‍🎨","🧑🏾‍💻"];
  const fullLP=n=>Math.floor(n).toLocaleString("en-US")+" LP";
- const randomPulse=()=>{const e=pulseLabels[Math.floor(Math.random()*pulseLabels.length)],amount=25+Math.floor(Math.random()*999999975);return { ...e,avatar:pulseAvatars[Math.floor(Math.random()*pulseAvatars.length)],value:(e.kind==="gain"?"+":"−")+fullLP(amount)}};
- function pulseExploreCities(){
-  if(document.hidden||!document.body.classList.contains("view-explore"))return;
+ const activityKey="lifeline-city-activity-v1";
+ const readCityActivity=()=>{try{return JSON.parse(localStorage.getItem(activityKey)||"[]")}catch(e){return []}};
+ const saveCityActivity=items=>{try{localStorage.setItem(activityKey,JSON.stringify(items.slice(0,80)))}catch(e){}};
+ function paintCityActivity(){
+  const items=readCityActivity();
   map.querySelectorAll(".city-node").forEach(node=>{
    const badge=node.querySelector(".city-node-activity");if(!badge)return;
-   const item=randomPulse();
-   badge.classList.toggle("loss",item.kind==="loss");
-   badge.querySelector(".activity-avatar").textContent=item.avatar;
-   badge.querySelector("b").textContent=item.value;
-   badge.title=item.label+" · "+node.dataset.city+" · illustrative city activity";
+   const item=items.find(x=>x.city===node.dataset.city);
+   badge.classList.toggle("loss",!!item&&item.kind==="loss");
+   badge.querySelector(".activity-avatar").textContent=item?.avatar||"·";
+   badge.querySelector("b").textContent=item?(item.kind==="gain"?"+":"−")+fullLP(item.amount):"NO NEW ACTIVITY";
+   badge.title=item?item.title+" · "+node.dataset.city:"No recent city activity";
+   badge.onclick=()=>{if(item)openMember(item)};
+   badge.style.cursor=item?"pointer":"default";
+   badge.setAttribute("role",item?"button":"img");
+   badge.setAttribute("aria-label",item?item.title+" by "+item.name:"No recent activity");
   });
  }
+ window.recordLifelineCityActivity=(event)=>{
+  if(!event||!event.city)return;
+  const items=readCityActivity();
+  items.unshift({...event,date:event.date||new Date().toISOString()});
+  saveCityActivity(items);paintCityActivity();
+ };
+ function pulseExploreCities(){if(!document.hidden&&document.body.classList.contains("view-explore"))paintCityActivity()}
  const pulseTimer=setInterval(pulseExploreCities,4200);
 
  const explorer=document.createElement("div");explorer.className="city-explorer-overlay";explorer.id="cityExplorer";
@@ -184,7 +197,7 @@
   {name:"Daniel Mensah",avatar:"🧔🏿",lp:"3,710",change:"−120 LP",event:"experienced a setback and continued"}
  ];
  const profile=document.createElement("div");profile.className="profile-overlay";profile.id="cityMemberProfile";profile.innerHTML='<section class="profile-card"><button class="profile-close" aria-label="Close">×</button><div class="profile-avatar"></div><div class="demo-note">DEMONSTRATION ACCOUNT · NOT A VERIFIED PLAYER</div><h2></h2><p class="profile-city"></p><div class="profile-stats"><div><b class="profile-lp"></b><small>TOTAL LP</small></div><div><b class="profile-gain"></b><small>RECENT MOVEMENT</small></div><div><b class="profile-loss">DEMO</b><small>ACCOUNT TYPE</small></div></div><p class="profile-milestone"></p><div class="profile-actions"><button class="follow-player">FOLLOW</button><button class="connect-player">SEND REQUEST</button><button class="message-player">MESSAGE THIS PERSON</button></div></section>';document.body.appendChild(profile);
- function openMember(i){const p=playerRows[i%playerRows.length];profile.querySelector(".profile-avatar").textContent=p.avatar;profile.querySelector("h2").textContent=p.name;profile.querySelector(".profile-city").textContent=current().name+" · DEMONSTRATION MEMBER";profile.querySelector(".profile-lp").textContent=p.lp;profile.querySelector(".profile-gain").textContent=p.change;profile.querySelector(".profile-milestone").textContent="Latest activity: "+p.event;profile.querySelector(".follow-player").textContent="FOLLOW";profile.querySelector(".connect-player").textContent="SEND REQUEST";profile.querySelector(".message-player").textContent="MESSAGE THIS PERSON";profile.querySelector(".follow-player").disabled=false;profile.querySelector(".connect-player").disabled=false;profile.classList.add("open")}
+ function openMember(input){const p=typeof input==="number"?playerRows[input%playerRows.length]:input;profile.querySelector(".profile-avatar").textContent=p.avatar||"👤";profile.querySelector("h2").textContent=p.name||"Lifeline member";profile.querySelector(".profile-city").textContent=(p.city||current().name)+" · MEMBER ACTIVITY";profile.querySelector(".profile-lp").textContent=fullLP(p.balance??p.lp??0);profile.querySelector(".profile-gain").textContent=p.change||((p.kind==="loss"?"−":"+")+fullLP(p.amount||0));profile.querySelector(".profile-milestone").textContent="Latest activity: "+(p.title||p.event||"Active in Lifeline");profile.querySelector(".follow-player").textContent="FOLLOW";profile.querySelector(".connect-player").textContent="SEND REQUEST";profile.querySelector(".message-player").textContent="MESSAGE THIS PERSON";profile.querySelector(".follow-player").disabled=false;profile.querySelector(".connect-player").disabled=false;profile.classList.add("open")}
  profile.querySelector(".profile-close").addEventListener("click",()=>profile.classList.remove("open"));profile.addEventListener("click",e=>{if(e.target===profile)profile.classList.remove("open")});profile.querySelector(".follow-player").addEventListener("click",e=>{e.currentTarget.textContent="FOLLOWING ✓";e.currentTarget.disabled=true});profile.querySelector(".connect-player").addEventListener("click",()=>{const person=profile.querySelector("h2").textContent;openConversation(person);});profile.querySelector(".message-player").addEventListener("click",()=>{const person=profile.querySelector("h2").textContent;openConversation(person);});
  const activity=[
   ["🏆","Challenge completed",0,"Just now"],["✨","Milestone reached",1,"2 min ago"],["🌟","Opportunity claimed",2,"5 min ago"],["💪","Journey continues",3,"8 min ago"],["🚀","Progress update",0,"12 min ago"]
@@ -273,7 +286,7 @@
   try{localStorage.setItem(ownAvatarKey,chosen);if(name)localStorage.setItem(ownNameKey,name);else localStorage.removeItem(ownNameKey)}catch(e){}
   avatarTrigger.textContent=chosen;ownProfile.querySelector(".own-profile-name").textContent=name||"Your profile";ownProfile.classList.remove("open");
  });
- makeHomeScene();layoutExplore();renderFeed();
+ makeHomeScene();layoutExplore();paintCityActivity();renderFeed();
  // Explore nodes use percentage positioning and responsive CSS; rebuilding the whole
  // city map on every resize caused expensive DOM churn during navigation and score updates.
  // Interactive districts: the city itself responds, not only its controls.
