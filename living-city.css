@@ -725,3 +725,56 @@ document.querySelectorAll(".city").forEach(c=>c.addEventListener("click",()=>{co
 
 
 /* FINAL CITY VISIBILITY + REAL URBAN ENVIRONMENT */
+
+
+/* Targeted recovery: restore the seven free-standing city worlds and the home action. */
+#exploreWorld .map{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  min-height:100%!important;overflow:visible!important;
+}
+#exploreWorld .city-node{
+  position:absolute!important;display:block!important;
+  width:clamp(104px,27vw,154px)!important;height:clamp(112px,29vw,164px)!important;
+  min-width:0!important;aspect-ratio:auto!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;overflow:visible!important;
+}
+#exploreWorld .city-node.current{
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;
+}
+#exploreWorld .city-node .mini-world{
+  position:absolute!important;left:0!important;right:0!important;top:0!important;bottom:22px!important;
+  border:0!important;border-radius:0!important;background-color:transparent!important;
+  box-shadow:none!important;overflow:visible!important;
+}
+#exploreWorld .city-node .city-name{
+  position:absolute!important;left:50%!important;right:auto!important;bottom:0!important;
+  transform:translateX(-50%)!important;white-space:nowrap!important;text-align:center!important;
+  padding:4px 9px!important;border:0!important;border-radius:20px!important;
+  background:#071b25b8!important;box-shadow:none!important;
+}
+#exploreWorld .city-node.current .mini-world:after{content:none!important}
+#exploreWorld .city-node.locked:after{content:none!important}
+#exploreWorld .city-node .node-status{display:none!important}
+#exploreWorld .city-node .node-level{display:none!important}
+#exploreWorld .city-node .city-node-activity{z-index:9!important}
+@media(max-width:620px){
+  #exploreWorld .map{position:absolute!important;inset:0!important;height:100%!important}
+  #exploreWorld .city-node{
+    width:clamp(94px,27vw,118px)!important;height:clamp(104px,30vw,132px)!important;
+  }
+  #exploreWorld .city-node .mini-world{bottom:20px!important}
+  #exploreWorld .city-node .city-name{font-size:9px!important;padding:3px 7px!important}
+}
+/* Raise the Haven City scene and keep its primary action above every city layer. */
+@media(max-width:620px){
+  .city-map-viewport{inset:10% -7% 13%!important}
+  .city-map-scene{top:46%!important;transform:translate(-50%,-50%) scale(.76)!important}
+}
+.home-step{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:absolute!important;left:50%!important;bottom:12px!important;
+  z-index:100!important;pointer-events:auto!important;
+}
+.home-step .step{position:relative!important;z-index:101!important;display:inline-flex!important;visibility:visible!important;opacity:1!important}
