@@ -45,8 +45,8 @@
  function miniScene(c){
   const col=palette[c.kind]||palette.origin;
   const buildings=Array.from({length:11},(_,i)=>'<i class="mini-building mb-'+i+'"></i>').join("");
-  const skyline=c.kind==="origin"?"low-rise neighbourhood":c.kind==="green"?"garden terraces and lakefront villas":c.kind==="amber"?"grand stone arcades and lantern towers":c.kind==="blue"?"glass waterfront towers and bridges":c.kind==="sun"?"monumental golden civic spires":c.kind==="sky"?"elevated sky-palaces and suspended gardens":"celestial crown towers and radiant terraces";
-  return '<div class="mini-world style-'+c.kind+'" data-city-style="'+c.kind+'" aria-label="'+esc(skyline)+'" style="--mini-a:'+col[0]+';--mini-b:'+col[1]+';--mini-c:'+col[2]+'"><div class="mini-sky"></div><div class="mini-district district-back"></div><div class="mini-district district-front"></div><div class="mini-road mr-one"></div><div class="mini-road mr-two"></div><div class="mini-park"></div><div class="mini-buildings">'+buildings+'</div><div class="mini-waterline"></div><div class="mini-city-lights"></div><div class="mini-landmark"></div><div class="mini-foreground"></div></div>';
+  const skyline=c.kind==="origin"?"a welcoming low-rise city with a growing skyline":c.kind==="green"?"a garden city of varied residential towers":c.kind==="amber"?"a grand city of stone arcades and civic towers":c.kind==="blue"?"a modern glass city with tall waterfront towers":c.kind==="sun"?"a monumental sunlit capital":c.kind==="sky"?"a prestigious skyline of elevated towers":"the highest city with a monumental crown skyline";
+  return '<div class="mini-world style-'+c.kind+'" data-city-style="'+c.kind+'" aria-label="'+esc(skyline)+'" style="--mini-a:'+col[0]+';--mini-b:'+col[1]+';--mini-c:'+col[2]+'"><div class="mini-sky"></div><div class="mini-city-haze"></div><div class="mini-buildings">'+buildings+'</div><div class="mini-city-lights"></div><div class="mini-landmark"></div></div>';
  }
  function layoutExplore(){
   map.querySelectorAll(".city,.city-node,.constellation-ring,.constellation-energy,.progression-routes").forEach(n=>n.remove());
@@ -78,6 +78,7 @@
    node.setAttribute("aria-label",c.name+", level "+c.level+
     (c.name===current().name?", your current city":", city preview"));
    node.style.left=point.x+"%";node.style.top=point.y+"%";
+   node.style.setProperty("--city-rank",String(c.level));
    node.innerHTML=miniScene(c)+'<span class="city-name">'+esc(c.name)+'</span>'+
     (c.name===current().name?'<span class="node-status">YOUR CITY</span>':'<span class="node-lock">🔒</span>');
    node.addEventListener("click",()=>{if(c.name===current().name){$("homeNav")?.click();return}openExplorer(c.name)});
