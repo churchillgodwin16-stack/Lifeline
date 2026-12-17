@@ -161,7 +161,7 @@ function installAccountPanel() {
         catch { return "Godhead member"; }
       })();
       const { data, error } = await supabase.auth.signUp({
-        email, password, options: { data: { display_name: displayName } }
+        email, password, options: { data: { display_name: displayName }, emailRedirectTo: window.location.origin + window.location.pathname }
       });
       if (error) throw error;
       if (data.session) {
