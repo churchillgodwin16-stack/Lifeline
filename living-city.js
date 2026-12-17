@@ -118,33 +118,42 @@
  ];
  const pulseAvatars=["🧑🏽‍🚀","👩🏻","🧔🏾","🧑🏼‍🎤","👩🏾‍🦱","🧑🏻","👨🏽‍🦰","👩🏼‍🚀","🧑🏿","👩🏽‍💼","👨🏾‍🎨","🧑🏾‍💻"];
  const fullLP=n=>Math.floor(n).toLocaleString("en-US")+" LP";
- const activityKey="lifeline-city-activity-v1";
- const readCityActivity=()=>{try{return JSON.parse(localStorage.getItem(activityKey)||"[]")}catch(e){return []}};
- const saveCityActivity=items=>{try{localStorage.setItem(activityKey,JSON.stringify(items.slice(0,80)))}catch(e){}};
+ const activityKey="lifeline-city-activity-queue-v2";
+ const cityNames=["Haven City","Verdant Rise","Sky Palace","Amber Quarter","Azure Heights","Solstice","Heaven"];
+ const activityQueues=(()=>{try{return JSON.parse(localStorage.getItem(activityKey)||"{}")}catch(e){return {}}})();
+ const activeCityItems={};
+ const saveCityQueues=()=>{try{localStorage.setItem(activityKey,JSON.stringify(activityQueues))}catch(e){}};
+ const activityDuration=item=>item.amount>=10000000?15000:item.amount>=1000000?11000:6500;
  function paintCityActivity(){
-  const items=readCityActivity();
+  const now=Date.now();
   map.querySelectorAll(".city-node").forEach(node=>{
+   const city=node.dataset.city,queue=activityQueues[city]||(activityQueues[city]=[]);
+   let active=activeCityItems[city];
+   if(!active||active.until<=now){
+    active=queue.shift()||null;
+    if(active){active.until=now+activityDuration(active);activeCityItems[city]=active;saveCityQueues()}
+    else delete activeCityItems[city];
+   }
    const badge=node.querySelector(".city-node-activity");if(!badge)return;
-   const item=items.find(x=>x.city===node.dataset.city);
-   badge.classList.toggle("loss",!!item&&item.kind==="loss");
-   badge.querySelector(".activity-avatar").textContent=item?.avatar||"·";
-   badge.querySelector("b").textContent=item?(item.amount?(item.kind==="gain"?"+":"−")+fullLP(item.amount):"COMPLETED"):"NO NEW ACTIVITY";
-   badge.title=item?item.title+" · "+node.dataset.city:"No recent city activity";
-   badge.onclick=e=>{e.stopPropagation();if(item)openMember(item)};
-   badge.style.cursor=item?"pointer":"default";
-   badge.setAttribute("role",item?"button":"img");
-   badge.setAttribute("aria-label",item?item.title+" by "+item.name:"No recent activity");
+   badge.classList.toggle("loss",!!active&&active.kind==="loss");
+   badge.classList.toggle("major-hit",!!active&&active.amount>=1000000);
+   badge.classList.toggle("mega-hit",!!active&&active.amount>=10000000);
+   badge.querySelector(".activity-avatar").textContent=active?.avatar||"·";
+   badge.querySelector("b").textContent=active?(active.amount?(active.kind==="loss"?"−":"+")+fullLP(active.amount):"COMPLETED"):"";
+   badge.title=active?active.title+" · "+city:"";
+   badge.onclick=e=>{e.stopPropagation();if(active)openMember(active)};
+   badge.style.cursor=active?"pointer":"default";badge.style.visibility=active?"visible":"hidden";
+   badge.setAttribute("role",active?"button":"img");
+   badge.setAttribute("aria-label",active?active.title+" by "+active.name:"No current city announcement");
   });
  }
- window.recordLifelineCityActivity=(event)=>{
-  if(!event||!event.city)return;
-  const items=readCityActivity();
-  items.unshift({...event,date:event.date||new Date().toISOString()});
-  saveCityActivity(items);paintCityActivity();
+ window.recordLifelineCityActivity=event=>{
+  if(!event||!event.city||!cityNames.includes(event.city))return;
+  (activityQueues[event.city]||(activityQueues[event.city]=[])).push({...event,date:event.date||new Date().toISOString()});
+  saveCityQueues();paintCityActivity();
  };
  function pulseExploreCities(){if(!document.hidden&&document.body.classList.contains("view-explore"))paintCityActivity()}
- const pulseTimer=setInterval(pulseExploreCities,4200);
-
+ const pulseTimer=setInterval(pulseExploreCities,250);
  const explorer=document.createElement("div");explorer.className="city-explorer-overlay";explorer.id="cityExplorer";
  explorer.innerHTML='<section class="city-explorer"><button class="explorer-close" aria-label="Close city explorer">×</button><div class="explorer-kicker">LIFELINE · CITY DISCOVERY</div><h2 class="explorer-city-name">City</h2><p class="explorer-description"></p><div class="explorer-scene-wrap"><div class="explorer-scene"></div><div class="explorer-zoom"><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="1" aria-label="Zoom in">+</button></div><div class="explorer-depth">CITY OVERVIEW · ZOOM TO REVEAL DISTRICTS</div></div><div class="explorer-layer-title">DISCOVER THIS CITY</div><div class="explorer-districts"></div><div class="explorer-leaders"><div><b>CITY LEADERS</b><small>PUBLIC RANKING · SAMPLE DATA</small></div><div class="leader-row"><span>👑</span><b class="leader-name"></b><strong class="leader-score"></strong></div><p class="explorer-threshold"></p></div><div class="explorer-access"></div></section>';
  document.body.appendChild(explorer);
