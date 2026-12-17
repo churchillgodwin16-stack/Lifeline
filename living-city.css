@@ -1683,3 +1683,74 @@ body:has(#homeCity:not([hidden])) header .tagline{visibility:hidden!important;op
   67%{opacity:1;filter:brightness(1.48) drop-shadow(0 0 9px #fff0bd)}
   82%{opacity:.88}
 }
+
+
+/* LIFELINE NIGHTLIGHTS — one warm-gold language, prestige shown by light architecture. */
+#exploreWorld .city-node .mini-face,
+#homeCity #cityScene .real-building .facade{
+ background:linear-gradient(90deg,#11191b 0%,#252b29 30%,#555044 49%,#282d2a 72%,#101719 100%)!important;
+ box-shadow:inset 0 0 14px #fff0c00b,0 0 8px #d8b76a12!important;
+}
+#exploreWorld .city-node .mini-side,
+#homeCity #cityScene .real-building .side{background:linear-gradient(90deg,#111719,#080e10)!important;border-color:#b69a5d55!important}
+#exploreWorld .city-node .mini-roof,
+#homeCity #cityScene .real-building .roofline{background:linear-gradient(90deg,#292a24,#c2a66b 48%,#39372c)!important;box-shadow:0 0 8px #f1d28a44!important}
+#exploreWorld .city-node .mini-windows,
+#homeCity #cityScene .real-building .windows{
+ background:repeating-linear-gradient(90deg,#fff3c5 0 2px,transparent 2px 7px),repeating-linear-gradient(180deg,transparent 0 7px,#ffe4a0 7px 9px)!important;
+ filter:brightness(1.25) drop-shadow(0 0 5px #ffe5a3) drop-shadow(0 0 12px #d7a94e99)!important;
+ animation:lifeline-gold-flicker var(--gold-cycle,4s) ease-in-out infinite!important;
+}
+#homeCity #cityScene .real-building .windows{animation-delay:calc(var(--bi,0)*-.37s)!important}
+#exploreWorld .city-node .mini-building:nth-child(2n) .mini-windows{animation-delay:-1.2s!important}
+#exploreWorld .city-node .mini-building:nth-child(3n) .mini-windows{animation-delay:-2.4s!important}
+#exploreWorld .city-node .mini-building:nth-child(5n) .mini-windows{animation-delay:-.8s!important}
+
+/* Rank tiers: the same gold, with increasingly grand illumination and skyline crowns. */
+#exploreWorld .city-node[data-level="1"]{--gold-glow:3px;--gold-cycle:5.2s;--gold-intensity:1}
+#exploreWorld .city-node[data-level="2"]{--gold-glow:4px;--gold-cycle:4.9s;--gold-intensity:1.08}
+#exploreWorld .city-node[data-level="3"]{--gold-glow:5px;--gold-cycle:4.5s;--gold-intensity:1.16}
+#exploreWorld .city-node[data-level="4"]{--gold-glow:6px;--gold-cycle:4.1s;--gold-intensity:1.25}
+#exploreWorld .city-node[data-level="5"]{--gold-glow:8px;--gold-cycle:3.7s;--gold-intensity:1.38}
+#exploreWorld .city-node[data-level="6"]{--gold-glow:10px;--gold-cycle:3.3s;--gold-intensity:1.52}
+#exploreWorld .city-node[data-level="7"]{--gold-glow:13px;--gold-cycle:2.8s;--gold-intensity:1.7}
+#exploreWorld .city-node .mini-windows{filter:brightness(var(--gold-intensity,1.1)) drop-shadow(0 0 var(--gold-glow,4px) #ffe7a8) drop-shadow(0 0 calc(var(--gold-glow,4px)*2) #dcae5599)!important}
+#exploreWorld .city-node .mini-building:after,
+#homeCity #cityScene .real-building:after{background:#fff0bd!important;box-shadow:0 0 7px 3px #ffe5a0,0 0 16px 6px #dcae5599!important}
+#exploreWorld .city-node[data-level="5"] .mini-building:after,
+#exploreWorld .city-node[data-level="6"] .mini-building:after{height:9px;top:-9px;box-shadow:0 0 9px 4px #ffe7ad,0 0 19px 8px #dcae5599!important}
+#exploreWorld .city-node[data-level="7"] .mini-building:after{height:13px;top:-13px;box-shadow:0 0 12px 5px #fff0bd,0 0 26px 10px #e6b957!important}
+#exploreWorld .city-node[data-level="5"] .mini-roof,
+#exploreWorld .city-node[data-level="6"] .mini-roof,
+#exploreWorld .city-node[data-level="7"] .mini-roof{box-shadow:0 0 12px #ffdf91aa,0 0 22px #e7bd6580!important}
+#exploreWorld .city-node[data-level="7"] .mini-landmark{filter:drop-shadow(0 0 10px #fff2c7) drop-shadow(0 0 24px #e7bb5d)!important}
+
+/* The opened city receives the same rank-specific treatment as its Explore skyline. */
+#homeCity #cityScene{--gold-glow:4px;--gold-cycle:4.2s}
+#homeCity #cityScene[data-city-level="1"]{--gold-glow:3px;--gold-cycle:5.2s}
+#homeCity #cityScene[data-city-level="2"]{--gold-glow:4px;--gold-cycle:4.9s}
+#homeCity #cityScene[data-city-level="3"]{--gold-glow:5px;--gold-cycle:4.5s}
+#homeCity #cityScene[data-city-level="4"]{--gold-glow:6px;--gold-cycle:4.1s}
+#homeCity #cityScene[data-city-level="5"]{--gold-glow:8px;--gold-cycle:3.7s}
+#homeCity #cityScene[data-city-level="6"]{--gold-glow:10px;--gold-cycle:3.3s}
+#homeCity #cityScene[data-city-level="7"]{--gold-glow:13px;--gold-cycle:2.8s}
+#homeCity #cityScene .real-building .windows{filter:brightness(1.2) drop-shadow(0 0 var(--gold-glow,4px) #ffe7a8) drop-shadow(0 0 calc(var(--gold-glow,4px)*2) #dcae5599)!important}
+#homeCity #cityScene .real-building:nth-child(3n) .windows{opacity:.66!important}
+#homeCity #cityScene .real-building:nth-child(4n) .windows{opacity:1!important;filter:brightness(1.42) drop-shadow(0 0 calc(var(--gold-glow,4px)*1.3) #fff0c2) drop-shadow(0 0 calc(var(--gold-glow,4px)*2.6) #e7bd65bb)!important}
+#homeCity #cityScene .real-building .facade:after,
+#exploreWorld .city-node .mini-face:after{
+ content:"";position:absolute;inset:4% 8%;pointer-events:none;
+ background:linear-gradient(90deg,transparent 0%,#ffe8ad00 34%,#fff2c655 49%,#ffe3a000 66%,transparent 100%);
+ opacity:.45;animation:gold-facade-sweep 7s ease-in-out infinite;
+}
+#homeCity #cityScene[data-city-level="6"] .real-building .facade:after,
+#homeCity #cityScene[data-city-level="7"] .real-building .facade:after{opacity:.8;animation-duration:5s}
+#homeCity #cityScene .scene-lamp:after{background:#fff0bd!important;box-shadow:0 0 12px 6px #ffe5a0aa,0 0 24px 9px #dcae5566!important}
+@keyframes lifeline-gold-flicker{
+ 0%,100%{opacity:.66;filter:brightness(.85) drop-shadow(0 0 2px #f4d68b)}
+ 18%{opacity:.96;filter:brightness(1.24) drop-shadow(0 0 6px #ffe7a8)}
+ 33%{opacity:.76}
+ 58%{opacity:1;filter:brightness(1.5) drop-shadow(0 0 10px #fff0bd)}
+ 76%{opacity:.86}
+}
+@keyframes gold-facade-sweep{0%,100%{transform:translateX(-35%);opacity:.12}45%{opacity:.7}70%{transform:translateX(35%);opacity:.2}}
