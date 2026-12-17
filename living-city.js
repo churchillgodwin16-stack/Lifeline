@@ -36,6 +36,7 @@
   scene.innerHTML='<div class="city-terrain"></div><div class="city-river"></div><div class="city-road road-eastwest"></div><div class="city-road road-northsouth"></div><div class="city-road road-diagonal"></div><div class="city-road road-loop"></div><div class="city-road road-branch"></div><div class="city-road-lane lane-one"></div><div class="city-road-lane lane-two"></div><div class="city-green green-one"></div><div class="city-green green-two"></div><div class="city-green green-three"></div>'+blocksHTML+'<div class="city-landmark civic-hall"><span>✦</span><b>'+esc(c.name.toUpperCase())+' HALL</b></div><div class="city-landmark arena"><span>◈</span><b>GRAND ARENA</b></div><div class="city-landmark plaza"><span>✧</span><b>FOUNDERS PLAZA</b></div>'+trees+lamps+cars+'<div class="city-scene-river-label">WATERFRONT PROMENADE</div>';
   scene.dataset.city=c.name;
   scene.dataset.cityKind=c.kind;
+  scene.dataset.cityLevel=String(c.level);
   scene.style.setProperty("--city-rank",String(c.level));
   scene.style.setProperty("--city-light-intensity",String(0.72+c.level*0.11));
   scene.style.setProperty("--city-accent",c.accent);
