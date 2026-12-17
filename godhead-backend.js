@@ -226,6 +226,105 @@ window.godheadBackend = {
     const { data, error } = await supabase.from("godhead_profiles").select("*").eq("auth_user_id", user.id).maybeSingle();
     if (error) throw error;
     return data;
+  },
+  async findMember(displayName) {
+    const { data, error } = await supabase.from("godhead_profiles")
+      .select("id,display_name,avatar,city,lp_balance,is_artificial,auth_user_id")
+      .eq("display_name", displayName).limit(1).maybeSingle();
+    if (error) throw error;
+    return data;
+  },
+  async listInbox() {
+    const user = await this.getUser();
+    if (!user) throw new Error("Sign in to use private messages.");
+    const { data, error } = await supabase.from("godhead_conversations")
+      .select("id,owner_user_id,target_profile_id,created_at,last_message_at,target:godhead_profiles!godhead_conversations_target_profile_id_fkey(id,display_name,avatar,is_artificial,auth_user_id)")
+      .order("last_message_at", {ascending:false});
+    if (error) throw error;
+    const conversations = [];
+    for (const conversation of data || []) {
+      const { data: messages, error: messageError } = await supabase.from("godhead_messages")
+        .select("id,body,sender_user_id,recipient_user_id,created_at,read_at")
+        .eq("conversation_id", conversation.id).order("created_at", {ascending:false}).limit(1);
+      if (messageError) throw messageError;
+      conversations.push({...conversation,lastMessage:messages?.[0] || null});
+    }
+    return conversations;
+  },
+  async openConversation(displayName) {
+    const user = await this.getUser();
+    if (!user) throw new Error("Sign in to send private messages.");
+    const target = await this.findMember(displayName);
+    if (!target) throw new Error("This member profile is not yet connected to Godhead.");
+    if (target.auth_user_id === user.id) throw new Error("You cannot message your own profile.");
+    const { data: existing, error: lookupError } = await supabase.from("godhead_conversations")
+      .select("id,owner_user_id,target_profile_id")
+      .eq("owner_user_id",user.id).eq("target_profile_id",target.id).maybeSingle();
+    if (lookupError) throw lookupError;
+    if (existing) return {conversation:existing,target};
+    const { data: created, error } = await supabase.from("godhead_conversations")
+      .insert({owner_user_id:user.id,target_profile_id:target.id})
+      .select("id,owner_user_id,target_profile_id").single();
+    if (error) throw error;
+    return {conversation:created,target};
+  },
+  async getConversationMessages(conversationId) {
+    const { data, error } = await supabase.from("godhead_messages")
+      .select("id,body,sender_user_id,recipient_user_id,created_at,read_at")
+      .eq("conversation_id",conversationId).order("created_at",{ascending:true});
+    if (error) throw error;
+    return data || [];
+  },
+  async sendMessage(conversationId, body) {
+    const user = await this.getUser();
+    if (!user) throw new Error("Sign in to send private messages.");
+    const { data: conversation, error: cError } = await supabase.from("godhead_conversations")
+      .select("id,owner_user_id,target_profile_id,target:godhead_profiles!godhead_conversations_target_profile_id_fkey(auth_user_id,is_artificial)")
+      .eq("id",conversationId).single();
+    if (cError) throw cError;
+    const recipient = conversation.owner_user_id === user.id
+      ? conversation.target?.auth_user_id || null
+      : conversation.owner_user_id;
+    const { data, error } = await supabase.from("godhead_messages")
+      .insert({conversation_id:conversationId,sender_user_id:user.id,recipient_user_id:recipient,body:body.trim()})
+      .select("id,body,sender_user_id,recipient_user_id,created_at,read_at").single();
+    if (error) throw error;
+    await supabase.from("godhead_conversations").update({last_message_at:new Date().toISOString()}).eq("id",conversationId);
+    return data;
+  },
+  async markConversationRead(conversationId) {
+    const user = await this.getUser();
+    if (!user) return;
+    const { error } = await supabase.from("godhead_messages").update({read_at:new Date().toISOString()})
+      .eq("conversation_id",conversationId).eq("recipient_user_id",user.id).is("read_at",null);
+    if (error) throw error;
+  },
+  async getUnreadCounts() {
+    const user = await this.getUser();
+    if (!user) return {messages:0,notifications:0};
+    const [messages,notifications] = await Promise.all([
+      supabase.from("godhead_messages").select("id",{count:"exact",head:true}).eq("recipient_user_id",user.id).is("read_at",null),
+      supabase.from("godhead_notifications").select("id",{count:"exact",head:true}).eq("recipient_user_id",user.id).is("read_at",null)
+    ]);
+    if (messages.error) throw messages.error;
+    if (notifications.error) throw notifications.error;
+    return {messages:messages.count||0,notifications:notifications.count||0};
+  },
+  async listNotifications() {
+    const user = await this.getUser();
+    if (!user) throw new Error("Sign in to view your notifications.");
+    const { data, error } = await supabase.from("godhead_notifications")
+      .select("id,kind,title,body,created_at,read_at").eq("recipient_user_id",user.id)
+      .order("created_at",{ascending:false}).limit(50);
+    if (error) throw error;
+    return data || [];
+  },
+  async markNotificationsRead() {
+    const user = await this.getUser();
+    if (!user) return;
+    const { error } = await supabase.from("godhead_notifications").update({read_at:new Date().toISOString()})
+      .eq("recipient_user_id",user.id).is("read_at",null);
+    if (error) throw error;
   }
 };
 
