@@ -188,6 +188,80 @@ linear-gradient(165deg,#173c48 0%,#102e3a 48%,#0a202c 100%)}
 }
 </style>
 <link rel="stylesheet" href="./living-city.css?v=43">
+<style id="godhead-messaging-page-v2">
+/* Dedicated full-screen messaging destination */
+.lifeline-messages-overlay{position:fixed!important;inset:0!important;z-index:999!important;display:none!important;align-items:stretch!important;justify-content:stretch!important;padding:0!important;background:#071820!important;backdrop-filter:none!important}
+.lifeline-messages-overlay.open{display:flex!important}
+.lifeline-messages-card{width:100vw!important;height:100dvh!important;max-height:100dvh!important;min-height:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#0b2029!important}
+.messages-main-header{min-height:72px!important;padding:14px clamp(16px,3vw,32px)!important;background:#0d2831!important}
+.messages-main-header h2{font-size:24px!important;letter-spacing:-.4px!important}
+.messages-close{width:40px!important;height:40px!important}
+.messages-workspace{grid-template-columns:minmax(270px,min(32vw,390px)) minmax(0,1fr)!important}
+.messages-sidebar{background:#0a1e27!important}
+.messages-sidebar-title{gap:7px!important;padding:18px 16px 14px!important}
+.messages-sidebar-title b{font-size:12px!important;letter-spacing:1.4px!important}
+.messages-chat-count{font-size:10px!important}
+.messages-search-wrap{display:flex!important;align-items:center!important;gap:8px!important;height:40px!important;padding:0 11px!important;border:1px solid #8bd6bc35!important;border-radius:11px!important;background:#102e37!important;color:#a7c9bc!important}
+.messages-search-wrap span{font-size:19px!important}
+.messages-search{width:100%!important;min-width:0!important;border:0!important;outline:0!important;background:transparent!important;color:#f2faf5!important;font:inherit!important;font-size:12px!important}
+.messages-search::placeholder{color:#8ea9a2!important}
+.messages-thread{gap:11px!important;padding:13px 12px!important;min-height:70px!important}
+.thread-avatar{flex-basis:42px!important;width:42px!important;height:42px!important;font-size:21px!important}
+.thread-copy{gap:5px!important}
+.thread-copy b{font-size:13px!important}
+.thread-copy small{font-size:11px!important;line-height:1.35!important}
+.thread-meta time{font-size:9px!important}
+.thread-meta i{font-size:8px!important}
+.messages-chat-pane{background:#0b2029!important}
+.conversation-head{min-height:70px!important;padding:13px 20px!important;background:#0e2a33!important}
+.conversation-avatar{flex-basis:42px!important;width:42px!important;height:42px!important;font-size:21px!important}
+.conversation-head b{font-size:14px!important}
+.conversation-head small{font-size:9px!important}
+.conversation-messages{padding:22px clamp(14px,4vw,54px)!important;gap:14px!important}
+.message-line{max-width:min(78%,620px)!important}
+.message-bubble{padding:11px 14px!important;font-size:13px!important;line-height:1.55!important;border-radius:16px 16px 16px 5px!important}
+.message-line.mine .message-bubble{border-radius:16px 16px 5px 16px!important}
+.message-line time{font-size:9px!important}
+.message-compose{padding:14px clamp(12px,3vw,28px)!important;gap:10px!important}
+.message-compose input{padding:13px 16px!important;font-size:13px!important;border-radius:24px!important}
+.message-compose button{flex-basis:44px!important;width:44px!important;height:44px!important}
+.messages-chat-empty b{font-size:16px!important}
+.messages-chat-empty p{font-size:12px!important}
+@media(max-width:620px){
+ .messages-main-header{min-height:64px!important;padding:10px 13px!important}
+ .messages-main-header h2{font-size:21px!important}
+ .messages-workspace{grid-template-columns:minmax(132px,42%) minmax(0,1fr)!important}
+ .messages-sidebar-title{padding:12px 8px 10px!important;gap:6px!important}
+ .messages-sidebar-title b{font-size:10px!important}
+ .messages-chat-count{font-size:8px!important}
+ .messages-search-wrap{height:34px!important;gap:4px!important;padding:0 6px!important}
+ .messages-search-wrap span{font-size:15px!important}
+ .messages-search{font-size:9px!important}
+ .messages-thread{gap:6px!important;padding:10px 6px!important;min-height:62px!important}
+ .thread-avatar{flex-basis:27px!important;width:27px!important;height:27px!important;font-size:15px!important}
+ .thread-copy{gap:3px!important}
+ .thread-copy b{font-size:9px!important}
+ .thread-copy small{font-size:8px!important;line-height:1.25!important}
+ .thread-meta time{font-size:7px!important}
+ .thread-meta i{font-size:6px!important;padding:2px 3px!important}
+ .conversation-head{min-height:58px!important;padding:9px 7px!important;gap:6px!important}
+ .conversation-avatar{flex-basis:29px!important;width:29px!important;height:29px!important;font-size:16px!important}
+ .conversation-head b{font-size:10px!important}
+ .conversation-head small{font-size:7px!important}
+ .conversation-secure{font-size:6px!important}
+ .conversation-messages{padding:12px 7px!important;gap:10px!important}
+ .message-line{max-width:96%!important}
+ .message-bubble{padding:8px 9px!important;font-size:10px!important;line-height:1.45!important}
+ .message-line time{font-size:7px!important}
+ .message-compose{padding:8px 6px!important;gap:5px!important}
+ .message-compose input{padding:10px 9px!important;font-size:10px!important}
+ .message-compose button{flex-basis:33px!important;width:33px!important;height:33px!important;font-size:15px!important}
+ .messages-chat-empty{padding:9px 5px!important;gap:7px!important}
+ .messages-chat-empty>span{width:34px!important;height:34px!important;font-size:17px!important}
+ .messages-chat-empty b{font-size:10px!important}
+ .messages-chat-empty p{font-size:8px!important;line-height:1.4!important}
+}
+</style>
 </head>
 <body><div class="shell">
 <header><div class="head-left"><div class="brand"><div class="logo">✦</div><div><b>GODHEAD</b><small>A WORLD IN MOTION</small></div></div><div class="tagline">Every journey leaves its mark.</div></div><div class="actions"><button class="explore-back-button" id="exploreBackNav" type="button" aria-label="Go to Explore"><span aria-hidden="true">←</span> Explore</button><button class="icon" id="messagesBtn" aria-label="Messages">✉<i class="ping"></i></button><button class="icon" id="notificationsBtn" aria-label="Notifications">♧<i class="ping"></i></button><button class="icon" id="menuBtn" aria-label="Menu">☰</button></div></header>
@@ -489,4 +563,4 @@ $("missionClose").addEventListener("click",()=>{$("missionOverlay").classList.re
 let cityZoom=.78;function setCityZoom(){const scene=$("cityScene");if(scene)scene.style.transform="translate(-50%,-50%) rotateX(53deg) rotateZ(-37deg) scale("+cityZoom+")"}$("cityZoomIn").addEventListener("click",()=>{cityZoom=Math.min(1.12,cityZoom+.1);setCityZoom()});$("cityZoomOut").addEventListener("click",()=>{cityZoom=Math.max(.55,cityZoom-.1);setCityZoom()});$("cityDistricts").querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>{$("homeStatusText").textContent=btn.dataset.district.toUpperCase()+" · "+btn.dataset.info;$("homeStatusSub").textContent="MEMBER DISTRICT · HAVEN CITY"}));render();syncCityNotice();
 document.querySelectorAll(".city").forEach(c=>c.addEventListener("click",()=>{const t=document.querySelector(".toast");if(c.dataset.city===cityFor(lp)){showView("home");t.textContent="WELCOME HOME · "+c.dataset.city.toUpperCase()+" · FULL MEMBER ACCESS"}else{t.textContent="CITY RESTRICTED · "+c.dataset.city.toUpperCase()+" · PUBLIC OVERVIEW ONLY"}setTimeout(()=>t.textContent="A WORLD IN MOTION · CONNECTED JOURNEYS",3000)}));
 })();
-</script><script src="./living-city.js?v=47"></script><script type="module" src="./godhead-backend.js?v=2"></script></body></html>
+</script><script src="./living-city.js?v=48"></script><script type="module" src="./godhead-backend.js?v=2"></script></body></html>
