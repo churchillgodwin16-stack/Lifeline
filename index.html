@@ -309,7 +309,7 @@ function syncCityNotice(){
 function completeMission(){
  const item=activeMission;if(!item||!itemIsAvailable(item))return;
  if(item.mode!=="claim"&&!$("missionAnswer").value.trim()){$("missionFeedback").textContent="Please enter your response first.";return}
- handledItems[item.id]=true;saveDailyBoard();
+ handledItems[item.id]=true;saveDailyBoard();window.recordLifelineCityActivity?.({name:localStorage.getItem("lifeline-profile-display-name")||"A Lifeline member",avatar:localStorage.getItem("lifeline-profile-avatar")||"👤",city:cityFor(lp),kind:"gain",amount:0,balance:lp,title:item.mode==="claim"?"Daily reward claimed":item.mode==="question"?"Challenge completed":"Personal check-up completed",change:"Completed successfully"});
  $("missionTitle").textContent=item.mode==="claim"?"Reward claimed":"Response received";
  $("missionDescription").textContent="Thank you. This item has been completed and has been removed from your city board.";
  $("missionSymbol").textContent="✨";$("missionKind").textContent="COMPLETED";$("missionAnswer").classList.remove("show");$("missionAction").style.display="none";$("missionFeedback").textContent="";
