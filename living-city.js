@@ -415,14 +415,12 @@
    catch(error){messageStatus(error.message||"Unable to start this conversation.")}
   }
   async function refreshGodheadBadges(){
-   if(!backend())return;
-   try{
-    const counts=await backend().getUnreadCounts();
-    const msgButton=$("messagesBtn"),noticeButton=$("notificationsBtn");
-    if(msgButton){let badge=msgButton.querySelector(".godhead-unread");if(!badge){badge=document.createElement("b");badge.className="godhead-unread";msgButton.appendChild(badge)}badge.textContent=counts.messages?String(counts.messages):"";badge.hidden=!counts.messages}
-    const localNotifications=Number(window.godheadLocalNotificationCount?.()||0),totalNotifications=(counts.notifications||0)+localNotifications;
-     if(noticeButton){let badge=noticeButton.querySelector(".godhead-unread");if(!badge){badge=document.createElement("b");badge.className="godhead-unread";noticeButton.appendChild(badge)}badge.textContent=totalNotifications?String(totalNotifications):"";badge.hidden=!totalNotifications}
-   }catch(error){}
+   let counts={messages:0,notifications:0};
+   try{if(backend())counts=await backend().getUnreadCounts()}catch(error){}
+   const msgButton=$("messagesBtn"),noticeButton=$("notificationsBtn");
+   if(msgButton){let badge=msgButton.querySelector(".godhead-unread");if(!badge){badge=document.createElement("b");badge.className="godhead-unread";msgButton.appendChild(badge)}badge.textContent=counts.messages?String(counts.messages):"";badge.hidden=!counts.messages}
+   const localNotifications=Number(window.godheadLocalNotificationCount?.()||0),totalNotifications=(counts.notifications||0)+localNotifications;
+   if(noticeButton){let badge=noticeButton.querySelector(".godhead-unread");if(!badge){badge=document.createElement("b");badge.className="godhead-unread";noticeButton.appendChild(badge)}badge.textContent=totalNotifications?String(totalNotifications):"";badge.hidden=!totalNotifications}
   }
   window.refreshGodheadBadges=refreshGodheadBadges;
   window.addEventListener("godhead:auth-ready",refreshGodheadBadges);
