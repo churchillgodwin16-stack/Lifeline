@@ -135,7 +135,7 @@
   homeEventBoard.hidden=true;
   personalHome.append(homeEventBoard);
   const activityStyle=document.createElement("style");
-  activityStyle.textContent=`.personal-city-events{position:absolute!important;z-index:9999!important;top:112px!important;right:clamp(14px,4vw,42px)!important;bottom:auto!important;width:min(245px,42%);max-height:22%;overflow:auto;display:grid;gap:4px;pointer-events:none;visibility:visible!important;opacity:1!important}.personal-city-event{display:flex;align-items:center;gap:7px;padding:6px 8px;border:1px solid #b8f2d66b;border-radius:9px;background:#0b252def;color:#f3f8f5;box-shadow:0 5px 14px #0006;backdrop-filter:blur(8px)}.personal-event-avatar{display:grid;place-items:center;flex:none;width:23px;height:23px;border-radius:50%;background:#d8eee51c;font-size:16px}.personal-event-copy{min-width:0}.personal-event-copy b{display:block;font-size:8px;line-height:1.25}.personal-event-copy small{display:block;margin-top:2px;color:#b8d0c8;font-size:7px;line-height:1.25}.personal-city-event.loss{border-color:#e99b9b88}.personal-city-event.major-hit,.personal-city-event.mega-hit{border-color:#f1d18c}.personal-city-events[hidden]{display:none!important}@media(max-width:620px){.personal-city-events{left:13px!important;right:auto!important;top:112px!important;bottom:auto!important;width:min(245px,72vw);max-height:22%;gap:4px}.personal-city-event{padding:6px 8px}.personal-event-avatar{width:23px;height:23px}}`;
+  activityStyle.textContent=`.personal-city-events{position:absolute!important;z-index:9999!important;top:112px!important;right:clamp(14px,4vw,42px)!important;bottom:auto!important;width:max-content;max-width:150px;max-height:22%;overflow:auto;display:grid;justify-items:start;gap:3px;pointer-events:none;visibility:visible!important;opacity:1!important}.personal-city-event{display:inline-flex;align-items:center;gap:5px;width:max-content;max-width:150px;min-height:26px;padding:3px 6px;border:1px solid #b8f2d66b;border-radius:7px;background:#0b252def;color:#f3f8f5;box-shadow:0 2px 6px #0005;backdrop-filter:blur(6px)}.personal-event-avatar{display:grid;place-items:center;flex:none;width:18px;height:18px;border-radius:50%;background:#d8eee51c;font-size:13px}.personal-event-copy{display:none!important}.personal-event-amount{display:block;white-space:nowrap;font-size:10px;font-weight:800;line-height:1;color:#62e6a1}.personal-city-event.loss{border-color:#e99b9b88}.personal-city-event.loss .personal-event-amount{color:#ff7777}.personal-city-event.major-hit,.personal-city-event.mega-hit{border-color:#f1d18c}.personal-city-events[hidden]{display:none!important}@media(max-width:620px){.personal-city-events{left:13px!important;right:auto!important;top:112px!important;bottom:auto!important;width:max-content;max-width:150px;max-height:22%;gap:3px}.personal-city-event{min-height:26px;padding:3px 6px}.personal-event-avatar{width:18px;height:18px;font-size:13px}.personal-event-amount{font-size:10px}}`;;
   document.head.append(activityStyle);
  }
  const eventCopy=item=>({title:item.title||"City activity",detail:item.change||"Your event is recorded",avatar:item.avatar||"👤",city:item.city,kind:item.kind,amount:Number(item.amount)||0});
@@ -149,7 +149,7 @@
   // The step outcome is recorded just before the main page refreshes its city label.
   // Use the newest personal event city as the live home city during that brief transition.
   // Always show this member's unexpired unusual activity inside My City.
-  const homeItems=items.slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0,4);
+  const homeItems=items.filter(item=>Number(item.amount)>0).sort((a,b)=>b.createdAt-a.createdAt).slice(0,4);
   if(homeEventBoard){
    homeEventBoard.replaceChildren();
    homeEventBoard.hidden=!homeItems.length;
@@ -160,10 +160,10 @@
    homeEventBoard.style.right="14px";
    homeEventBoard.style.left=window.matchMedia("(max-width: 620px)").matches?"13px":"auto";
    homeItems.forEach(item=>{
-    const card=document.createElement("div"),avatar=document.createElement("span"),copy=document.createElement("span"),heading=document.createElement("b"),detail=document.createElement("small");
+    const card=document.createElement("div"),avatar=document.createElement("span"),amount=document.createElement("b");
     card.className="personal-city-event";avatar.className="personal-event-avatar";avatar.textContent=selectedAvatar;
-    copy.className="personal-event-copy";heading.textContent=item.title||"City activity";detail.textContent=(item.change||"Your event is recorded")+" · "+item.city;
-    copy.append(heading,detail);card.append(avatar,copy);homeEventBoard.append(card);
+    amount.className="personal-event-amount";amount.textContent=(item.kind==="loss"?"−":"+")+fullLP(Number(item.amount));
+    card.append(avatar,amount);homeEventBoard.append(card);
     card.classList.toggle("loss",item.kind==="loss");card.classList.toggle("major-hit",Number(item.amount)>=1000000);card.classList.toggle("mega-hit",Number(item.amount)>=10000000);
    });
   }
