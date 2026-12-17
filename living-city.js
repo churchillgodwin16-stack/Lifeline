@@ -357,7 +357,7 @@
  bindCityBlocks();
  // Live score moments are tappable and open a useful explanation.
  const liveLayer=document.querySelector("#homeCity .city-live-reactions");
- if(liveLayer){liveLayer.style.pointerEvents="none";const watch=new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType!==1)return;n.style.pointerEvents="auto";n.style.cursor="pointer";n.title="Open resident profile";n.dataset.playerIndex=String(Math.floor(Math.random()*playerRows.length));n.addEventListener("click",()=>openMember(Number(n.dataset.playerIndex)))})));watch.observe(liveLayer,{childList:true});}
+ if(liveLayer)liveLayer.style.pointerEvents="none";
  // Independent live city layer: score and milestone reactions float above the architecture.
  const homeSky=document.querySelector("#homeCity .home-sky");
  if(homeSky&&!homeSky.querySelector(".city-live-reactions")){
@@ -371,7 +371,7 @@
    const value=(gain?"+":"−")+player.amount.toLocaleString("en-US")+" LP";
    const bounds=live.getBoundingClientRect();let pos=null;
    for(let attempt=0;attempt<50&&!pos;attempt++){
-    const x=7+Math.random()*84,y=18+Math.random()*68,w=150,h=34;
+    const x=22+Math.random()*56,y=20+Math.random()*62,w=150,h=34;
     const left=bounds.left+bounds.width*x/100-w/2,top=bounds.top+bounds.height*y/100-h/2;
     if(!active.some(el=>{const r=el.getBoundingClientRect();return left<r.right+12&&left+w>r.left-12&&top<r.bottom+10&&top+h>r.top-10}))pos=[x,y];
    }
@@ -411,15 +411,21 @@ setTimeout(showMoment,800);setTimeout(showMoment,1100);setTimeout(showMoment,140
    if(visibleForCity.length>=MAX_PER_CITY){reactionIndex++;return}
    const mapRect=reactions.getBoundingClientRect(),nodeRect=node.getBoundingClientRect();
    const cx=nodeRect.left-mapRect.left+nodeRect.width/2,cy=nodeRect.top-mapRect.top+nodeRect.height/2;
-   const offsets=[[-68,-43],[68,-43],[-68,43],[68,43],[0,-58],[0,58]];
+   const offsets=[[-72,-48],[72,-48],[-72,48],[72,48],[0,-66],[0,66],[-96,0],[96,0]];
    const occupied=[...reactions.querySelectorAll(".reaction")].map(el=>el.getBoundingClientRect());
    const otherCities=nodes.filter(n=>n!==node).map(n=>n.getBoundingClientRect());
-   const slot=offsets.map(([dx,dy])=>({x:cx+dx,y:cy+dy})).find(p=>{
-    const left=mapRect.left+p.x-64,right=mapRect.left+p.x+64,top=mapRect.top+p.y-15,bottom=mapRect.top+p.y+15;
+   const fits=p=>{
+    const left=mapRect.left+p.x-64,right=mapRect.left+p.x+64,top=mapRect.top+p.y-16,bottom=mapRect.top+p.y+16;
     return left>=mapRect.left+4&&right<=mapRect.right-4&&top>=mapRect.top+4&&bottom<=mapRect.bottom-4&&
-     !occupied.some(r=>left<r.right+12&&right>r.left-12&&top<r.bottom+10&&bottom>r.top-10)&&
-     !otherCities.some(r=>left<r.right+5&&right>r.left-5&&top<r.bottom+5&&bottom>r.top-5);
-   });
+     !occupied.some(r=>left<r.right+8&&right>r.left-8&&top<r.bottom+8&&bottom>r.top-8)&&
+     !otherCities.some(r=>left<r.right+2&&right>r.left-2&&top<r.bottom+2&&bottom>r.top-2);
+   };
+   let slot=offsets.map(([dx,dy])=>({x:cx+dx,y:cy+dy})).find(fits);
+   if(!slot){
+    const safeX=Math.max(68,Math.min(mapRect.width-68,cx)),safeY=Math.max(18,Math.min(mapRect.height-18,cy+nodeRect.height/2+24));
+    const fallback=[{x:safeX,y:safeY},{x:safeX,y:Math.max(18,cy- nodeRect.height/2-24)},{x:Math.max(68,Math.min(mapRect.width-68,cx+76)),y:safeY},{x:Math.max(68,Math.min(mapRect.width-68,cx-76)),y:safeY}];
+    slot=fallback.find(fits);
+   }
    if(!slot){reactionIndex++;return}
    const event=activityLabels[Math.floor(Math.random()*activityLabels.length)];
    const player=makeDemoMoment(city,event.kind),playerIndex=activityProfiles.indexOf(player);
