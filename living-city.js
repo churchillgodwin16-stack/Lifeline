@@ -44,6 +44,13 @@
  }
  function miniScene(c){
   const col=palette[c.kind]||palette.origin;
+  const buildings=Array.from({length:11},(_,i)=>'<i class="mini-building mb-'+i+'"></i>').join("");
+  const skyline=c.kind==="origin"?"low-rise neighbourhood":c.kind==="green"?"garden terraces and lakefront villas":c.kind==="amber"?"grand stone arcades and lantern towers":c.kind==="blue"?"glass waterfront towers and bridges":c.kind==="sun"?"monumental golden civic spires":c.kind==="sky"?"elevated sky-palaces and suspended gardens":"celestial crown towers and radiant terraces";
+  return '<div class="mini-world style-'+c.kind+'" data-city-style="'+c.kind+'" aria-label="'+esc(skyline)+'" style="--mini-a:'+col[0]+';--mini-b:'+col[1]+';--mini-c:'+col[2]+'"><div class="mini-sky"></div><div class="mini-district district-back"></div><div class="mini-district district-front"></div><div class="mini-road mr-one"></div><div class="mini-road mr-two"></div><div class="mini-park"></div><div class="mini-buildings">'+buildings+'</div><div class="mini-waterline"></div><div class="mini-city-lights"></div><div class="mini-landmark"></div><div class="mini-foreground"></div></div>';
+ }
+ 
+ function miniExploreScene(c){
+  const col=palette[c.kind]||palette.origin;
   const roofs=["flat","spire","terrace","crown","dome","flat","slant","spire","terrace","crown","flat"];
   const buildings=Array.from({length:11},(_,i)=>'<i class="mini-building mb-'+i+' roof-'+roofs[i]+'"><b class="mini-face"></b><b class="mini-side"></b><b class="mini-roof"></b><b class="mini-windows"></b></i>').join("");
   const skyline=c.kind==="origin"?"a welcoming low-rise city with a growing skyline":c.kind==="green"?"a garden city of varied residential towers":c.kind==="amber"?"a grand city of stone arcades and civic towers":c.kind==="blue"?"a modern glass city with tall waterfront towers":c.kind==="sun"?"a monumental sunlit capital":c.kind==="sky"?"a prestigious skyline of elevated towers":"the highest city with a monumental crown skyline";
@@ -78,9 +85,14 @@
    node.dataset.city=c.name;node.dataset.level=String(c.level);
    node.setAttribute("aria-label",c.name+", level "+c.level+
     (c.name===current().name?", your current city":", city preview"));
-   node.style.left=point.x+"%";node.style.top=point.y+"%";\n   if(point.y>=85)node.classList.add("edge-bottom");
-   node.style.setProperty("--city-rank",String(c.level));\n   node.style.setProperty("--city-width",(88+c.level*10)+"px");\n   node.style.setProperty("--city-height",(76+c.level*7)+"px");\n   node.style.setProperty("--city-mobile-width",(78+c.level*9)+"px");\n   node.style.setProperty("--city-mobile-height",(70+c.level*6)+"px");
-   node.innerHTML=miniScene(c)+'<span class="city-name">'+esc(c.name)+'</span>'+
+   node.style.left=point.x+"%";node.style.top=point.y+"%";
+   if(point.y>=85)node.classList.add("edge-bottom");
+   node.style.setProperty("--city-rank",String(c.level));
+   node.style.setProperty("--city-width",(88+c.level*10)+"px");
+   node.style.setProperty("--city-height",(76+c.level*7)+"px");
+   node.style.setProperty("--city-mobile-width",(78+c.level*9)+"px");
+   node.style.setProperty("--city-mobile-height",(70+c.level*6)+"px");
+   node.innerHTML=miniExploreScene(c)+'<span class="city-node-activity"><span class="activity-avatar">👩🏽</span><b>+240 LP</b></span>'+'<span class="city-name">'+esc(c.name)+'</span>'+
     (c.name===current().name?'<span class="node-status">YOUR CITY</span>':'<span class="node-lock">🔒</span>');
    node.addEventListener("click",()=>{if(c.name===current().name){$("homeNav")?.click();return}openExplorer(c.name)});
    map.appendChild(node);
@@ -88,6 +100,32 @@
   const hint=$("worldCityHint");if(hint)hint.textContent="All seven cities · one connected world";
   const legend=document.querySelector(".map-legend");if(legend)legend.innerHTML="";
  }
+
+
+ const cityPulseItems=[
+  {avatar:"🧑🏽‍🚀",value:"+240 LP",label:"CHALLENGE WON",kind:"gain"},
+  {avatar:"👩🏻",value:"+1,200 LP",label:"MILESTONE REACHED",kind:"gain"},
+  {avatar:"🧔🏾",value:"−18 LP",label:"JOURNEY LOSS",kind:"loss"},
+  {avatar:"🧑🏼‍🎤",value:"+5,400 LP",label:"REWARD CLAIMED",kind:"gain"},
+  {avatar:"👩🏾‍🦱",value:"MILESTONE",label:"CITY MILESTONE",kind:"gain"},
+  {avatar:"🧑🏻",value:"+820 LP",label:"OPPORTUNITY WON",kind:"gain"},
+  {avatar:"👨🏽‍🦰",value:"−340 LP",label:"CHALLENGE SETBACK",kind:"loss"},
+  {avatar:"👩🏼‍🚀",value:"+2,100 LP",label:"CITY ARRIVAL",kind:"gain"},
+  {avatar:"🧑🏿",value:"CITY REACHED",label:"NEW ARRIVAL",kind:"gain"}
+ ];
+ let cityPulseStep=0;
+ function pulseExploreCities(){
+  map.querySelectorAll(".city-node").forEach((node,i)=>{
+   const badge=node.querySelector(".city-node-activity");if(!badge)return;
+   const item=cityPulseItems[(i*2+cityPulseStep*3)%cityPulseItems.length];
+   badge.classList.toggle("loss",item.kind==="loss");
+   badge.querySelector(".activity-avatar").textContent=item.avatar;
+   badge.querySelector("b").textContent=item.value;
+   badge.title=item.label+" · "+node.dataset.city;
+  });
+  cityPulseStep++;
+ }
+ setInterval(pulseExploreCities,3000);
 
  const explorer=document.createElement("div");explorer.className="city-explorer-overlay";explorer.id="cityExplorer";
  explorer.innerHTML='<section class="city-explorer"><button class="explorer-close" aria-label="Close city explorer">×</button><div class="explorer-kicker">LIFELINE · CITY DISCOVERY</div><h2 class="explorer-city-name">City</h2><p class="explorer-description"></p><div class="explorer-scene-wrap"><div class="explorer-scene"></div><div class="explorer-zoom"><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="1" aria-label="Zoom in">+</button></div><div class="explorer-depth">CITY OVERVIEW · ZOOM TO REVEAL DISTRICTS</div></div><div class="explorer-layer-title">DISCOVER THIS CITY</div><div class="explorer-districts"></div><div class="explorer-leaders"><div><b>CITY LEADERS</b><small>PUBLIC RANKING · SAMPLE DATA</small></div><div class="leader-row"><span>👑</span><b class="leader-name"></b><strong class="leader-score"></strong></div><p class="explorer-threshold"></p></div><div class="explorer-access"></div></section>';
