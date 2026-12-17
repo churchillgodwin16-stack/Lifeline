@@ -907,3 +907,15 @@ document.querySelectorAll(".city").forEach(c=>c.addEventListener("click",()=>{co
   #exploreWorld .city-node{width:clamp(88px,27vw,116px)!important;height:clamp(82px,15vh,98px)!important}
   #exploreWorld .city-node.current{width:clamp(102px,30vw,130px)!important;height:clamp(94px,17vh,110px)!important}
 }
+
+
+/* Keep Explore fitted to its actual viewport; never push the city board below the screen */
+#exploreWorld .map{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:hidden!important;
+}
