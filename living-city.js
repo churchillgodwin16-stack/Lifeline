@@ -382,7 +382,7 @@
    reactionIndex++;
   };
   setTimeout(showExploreReaction,700);
-  setInterval(showExploreReaction,1500);
+  setInterval(showExploreReaction,150);
   reactions.querySelectorAll(".reaction").forEach(bind);
   new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1&&n.classList.contains("reaction"))bind(n)}))).observe(reactions,{childList:true});
  }
