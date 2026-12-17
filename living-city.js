@@ -2,13 +2,13 @@
  const $=id=>document.getElementById(id), scene=$("cityScene"),feed=$("homeEvents"),map=$("map");
  if(!scene||!feed||!map)return;
  const cityData=[
-  {name:"Haven City",level:1,tag:"THE ORIGIN CITY",kind:"origin",accent:"#82d9bd",districts:["Founders Quarter","Market Mile","Riverside Gardens","Old Town"],desc:"The great starting city: welcoming, energetic and full of new journeys.",leader:"Mira Sol",score:"1,499 LP",threshold:"1,500 LP to Verdant Rise"},
-  {name:"Verdant Rise",level:2,tag:"GARDEN CITY",kind:"green",accent:"#a5e2a0",districts:["Canopy Gardens","Lakefront","Civic Market","Hill Residences"],desc:"A greener city of garden avenues, lakeside homes and lively public squares.",leader:"Kelechi North",score:"9,998 LP",threshold:"10,000 LP to Amber Quarter"},
-  {name:"Amber Quarter",level:3,tag:"THE GOLDEN DISTRICT",kind:"amber",accent:"#e7bd78",districts:["Gold Arcade","Lantern Row","Amber Park","Foundry Square"],desc:"Warm stone architecture, grand arcades and busy trading streets define this city.",leader:"Nia West",score:"99,980 LP",threshold:"100,000 LP to Azure Heights"},
-  {name:"Azure Heights",level:4,tag:"THE WATERFRONT CITY",kind:"blue",accent:"#83cde3",districts:["Marina Walk","Glass Harbour","Skyline Promenade","Blue Gardens"],desc:"A modern waterfront of glass towers, bridges, promenades and bright city nights.",leader:"Tariq Vale",score:"249,940 LP",threshold:"250,000 LP to Solstice"},
-  {name:"Solstice",level:5,tag:"THE SUNLIT CAPITAL",kind:"sun",accent:"#f2d48f",districts:["Sun Court","Solar Boulevard","Crescent Gardens","Grand Exchange"],desc:"Monumental avenues, golden architecture and a celebrated civic centre.",leader:"Amara Lux",score:"999,800 LP",threshold:"1,000,000 LP to Sky Palace"},
-  {name:"Sky Palace",level:6,tag:"THE SKY CITY",kind:"sky",accent:"#c6b6f3",districts:["Cloudline","Crown Heights","Aerial Gardens","Summit Plaza"],desc:"A prestigious high-altitude city with elevated parks, dramatic towers and panoramic views.",leader:"Dara Crown",score:"4,999,900 LP",threshold:"5,000,000 LP to Heaven"},
-  {name:"Heaven",level:7,tag:"THE HIGHEST DESTINATION",kind:"heaven",accent:"#ffe7a5",districts:["Celestial Gate","Crown Gardens","Aurora Heights","Eternal Plaza"],desc:"The rarest destination in Lifeline. Heaven is earned through exceptional progress; it is never granted automatically.",leader:"The first Crown awaits",score:"—",threshold:"The highest progression destination"}
+  {name:"Haven City",level:1,tag:"THE ORIGIN CITY",kind:"origin",accent:"#82d9bd",districts:["Founders Quarter","Market Mile","Riverside Gardens","Old Town"],desc:"The great starting city: welcoming, energetic and full of new journeys.",leader:"Mira Sol",score:"1,499 LP",threshold:"10,000 LP to Verdant Rise"},
+  {name:"Verdant Rise",level:2,tag:"GARDEN CITY",kind:"green",accent:"#a5e2a0",districts:["Canopy Gardens","Lakefront","Civic Market","Hill Residences"],desc:"A greener city of garden avenues, lakeside homes and lively public squares.",leader:"Kelechi North",score:"9,998 LP",threshold:"100,000 LP to Amber Quarter"},
+  {name:"Amber Quarter",level:3,tag:"THE GOLDEN DISTRICT",kind:"amber",accent:"#e7bd78",districts:["Gold Arcade","Lantern Row","Amber Park","Foundry Square"],desc:"Warm stone architecture, grand arcades and busy trading streets define this city.",leader:"Nia West",score:"99,980 LP",threshold:"500,000 LP to Azure Heights"},
+  {name:"Azure Heights",level:4,tag:"THE WATERFRONT CITY",kind:"blue",accent:"#83cde3",districts:["Marina Walk","Glass Harbour","Skyline Promenade","Blue Gardens"],desc:"A modern waterfront of glass towers, bridges, promenades and bright city nights.",leader:"Tariq Vale",score:"249,940 LP",threshold:"1,000,000 LP to Solstice"},
+  {name:"Solstice",level:5,tag:"THE SUNLIT CAPITAL",kind:"sun",accent:"#f2d48f",districts:["Sun Court","Solar Boulevard","Crescent Gardens","Grand Exchange"],desc:"Monumental avenues, golden architecture and a celebrated civic centre.",leader:"Amara Lux",score:"999,800 LP",threshold:"5,000,000 LP to Sky Palace"},
+  {name:"Sky Palace",level:6,tag:"THE SKY CITY",kind:"sky",accent:"#c6b6f3",districts:["Cloudline","Crown Heights","Aerial Gardens","Summit Plaza"],desc:"A prestigious high-altitude city with elevated parks, dramatic towers and panoramic views.",leader:"Dara Crown",score:"4,999,900 LP",threshold:"50,000,000 LP to Heaven"},
+  {name:"Heaven",level:7,tag:"THE HIGHEST DESTINATION",kind:"heaven",accent:"#ffe7a5",districts:["Celestial Gate","Crown Gardens","Aurora Heights","Eternal Plaza"],desc:"The highest destination in Lifeline, reached automatically when a member’s balance qualifies.",leader:"The first Crown awaits",score:"—",threshold:"The highest progression destination"}
  ];
  const palette={origin:["#193f49","#347c72","#c4a66e"],green:["#183d39","#3d8060","#a9d69b"],amber:["#4a3427","#9a6339","#f1c77e"],blue:["#163c51","#347f9b","#a5e3ef"],sun:["#56452d","#a87b42","#f5dc9b"],sky:["#302d57","#68639e","#d5c5ff"],heaven:["#51452f","#a98d55","#fff0b9"]};
  const cityForName=()=>(( $("citylabel")?.textContent||"Haven City").split(" · ")[0]||"Haven City");
@@ -130,7 +130,7 @@
    badge.querySelector(".activity-avatar").textContent=item?.avatar||"·";
    badge.querySelector("b").textContent=item?(item.kind==="gain"?"+":"−")+fullLP(item.amount):"NO NEW ACTIVITY";
    badge.title=item?item.title+" · "+node.dataset.city:"No recent city activity";
-   badge.onclick=()=>{if(item)openMember(item)};
+   badge.onclick=e=>{e.stopPropagation();if(item)openMember(item)};
    badge.style.cursor=item?"pointer":"default";
    badge.setAttribute("role",item?"button":"img");
    badge.setAttribute("aria-label",item?item.title+" by "+item.name:"No recent activity");
