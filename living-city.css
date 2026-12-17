@@ -835,3 +835,75 @@ document.querySelectorAll(".city").forEach(c=>c.addEventListener("click",()=>{co
   #exploreWorld .city-node{width:clamp(116px,34vw,148px)!important;height:136px!important}
   #exploreWorld .city-node.current{width:clamp(126px,36vw,158px)!important;height:146px!important}
 }
+
+
+/* EXPLORE RESTORATION: free-standing city structures, never rectangular cards */
+#exploreWorld .city-node{
+  width:clamp(88px,27vw,126px)!important;
+  height:clamp(82px,16vh,106px)!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+  transform:translate(-50%,-50%)!important;
+}
+#exploreWorld .city-node.current{
+  width:clamp(100px,30vw,138px)!important;
+  height:clamp(94px,18vh,116px)!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+#exploreWorld .city-node:active{transform:translate(-50%,-50%) scale(.97)!important}
+#exploreWorld .city-node .mini-world{
+  inset:0!important;
+  overflow:visible!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+#exploreWorld .city-node .mini-sky{background:none!important}
+#exploreWorld .city-node .mini-city-haze{opacity:.38!important;filter:blur(9px)!important}
+#exploreWorld .city-node .mini-buildings{
+  inset:7% 2% 18%!important;
+  justify-content:center!important;
+  align-items:flex-end!important;
+  gap:2px!important;
+  filter:drop-shadow(0 8px 8px #06151cbb)!important;
+}
+#exploreWorld .city-node .mini-building{
+  border:0!important;
+  box-shadow:inset 0 0 8px #fff2,0 0 9px #f2d58a22!important;
+}
+#exploreWorld .city-node .city-name{
+  bottom:-13px!important;
+  padding:2px 0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#e3f2e9!important;
+  text-shadow:0 2px 7px #06151c,0 0 12px #06151c!important;
+  font-size:9px!important;
+  font-weight:750!important;
+}
+#exploreWorld .city-node.current .city-name{color:#baf2dc!important}
+#exploreWorld .city-node.current:before{
+  content:"";
+  position:absolute;
+  left:50%;bottom:2%;
+  width:76%;height:16%;
+  transform:translateX(-50%);
+  border-radius:50%;
+  background:radial-gradient(ellipse,#9de8c566,transparent 72%);
+  pointer-events:none;
+}
+#exploreWorld .city-node-activity{z-index:8!important}
+@media(max-width:620px){
+  #exploreWorld .city-node{width:clamp(88px,27vw,116px)!important;height:clamp(82px,15vh,98px)!important}
+  #exploreWorld .city-node.current{width:clamp(102px,30vw,130px)!important;height:clamp(94px,17vh,110px)!important}
+}
