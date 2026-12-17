@@ -326,8 +326,19 @@ settingsStyle.textContent='.godhead-settings-overlay{position:fixed;inset:0;z-in
 document.head.appendChild(settingsStyle);
 const settingEmail=document.querySelector("#godheadEmailUpdates"),settingDaily=document.querySelector("#godheadDailyPrompts");
 try{settingEmail.checked=localStorage.getItem("godhead-email-updates")!=="false";settingDaily.checked=localStorage.getItem("godhead-daily-prompts")!=="false"}catch(e){}
-settingEmail.addEventListener("change",()=>{try{localStorage.setItem("godhead-email-updates",String(settingEmail.checked))}catch(e){}});
-settingDaily.addEventListener("change",()=>{try{localStorage.setItem("godhead-daily-prompts",String(settingDaily.checked))}catch(e){}});
+async function saveGodheadSettings(){
+ const preferences={emailUpdates:settingEmail.checked,dailyPrompts:settingDaily.checked};
+ try{localStorage.setItem("godhead-email-updates",String(settingEmail.checked));localStorage.setItem("godhead-daily-prompts",String(settingDaily.checked))}catch(e){}
+ const status=settingsLayer.querySelector(".godhead-settings-status");
+ if(window.godheadBackend){try{await window.godheadBackend.saveSettings(preferences);status.textContent="Your preferences are saved to your Godhead account.";return}catch(error){status.textContent=error.message||"Settings saved on this device only.";return}}
+ status.textContent="Preferences saved on this device. Sign in to sync them to your account.";
+}
+settingEmail.addEventListener("change",saveGodheadSettings);
+settingDaily.addEventListener("change",saveGodheadSettings);
+window.addEventListener("godhead:auth-ready",async()=>{
+ try{const preferences=await window.godheadBackend.getSettings();if(preferences){if(typeof preferences.emailUpdates==="boolean")settingEmail.checked=preferences.emailUpdates;if(typeof preferences.dailyPrompts==="boolean")settingDaily.checked=preferences.dailyPrompts;}}
+ catch(error){}
+});
 settingsLayer.querySelector(".godhead-settings-close").addEventListener("click",()=>settingsLayer.classList.remove("open"));
 settingsLayer.addEventListener("click",e=>{if(e.target===settingsLayer)settingsLayer.classList.remove("open")});
 settingsLayer.querySelectorAll("[data-setting]").forEach(button=>button.addEventListener("click",async()=>{
