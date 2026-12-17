@@ -400,6 +400,7 @@ function syncCityNotice(){
  homeEvents.style.display=active||hasPersonalEvents?"flex":"none";
  homeEvents.querySelectorAll("[data-daily-item]").forEach(el=>el.addEventListener("click",()=>openMission(el.dataset.dailyItem)));
  refreshNotifications();
+ window.refreshGodheadBadges?.();
 }
 function completeMission(){
  const item=activeMission;if(!item||!itemIsAvailable(item))return;
