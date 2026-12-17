@@ -315,20 +315,24 @@
  const homeSky=document.querySelector("#homeCity .home-sky");
  if(homeSky&&!homeSky.querySelector(".city-live-reactions")){
   const live=document.createElement("div");live.className="city-live-reactions";live.setAttribute("aria-label","Live resident score activity");live.style.pointerEvents="none";homeSky.appendChild(live);
-  const positions=[[8,18],[66,12],[16,42],[70,39],[43,25],[48,58],[6,67],[74,68],[34,76],[53,10],[82,51],[23,57]];
+  // My City can hold up to 30 simultaneous resident posts in 3 tidy columns.
+  const positions=Array.from({length:30},(_,i)=>[(i%3)*33+2,Math.floor(i/3)*10]);
   const showMoment=()=>{
    if(document.hidden||!document.body.classList.contains("view-home"))return;
-   const active=live.querySelectorAll(".city-live-reaction.visible");
-   if(active.length>=2){active[0].classList.remove("visible");setTimeout(()=>active[0].remove(),350)}
+   const active=[...live.querySelectorAll(".city-live-reaction.visible")];
+   if(active.length>=30)return;
+   const occupied=new Set(active.map(el=>Number(el.dataset.slot)));
+   const slot=positions.findIndex((_,i)=>!occupied.has(i));
+   if(slot<0)return;
    const player=playerRows[Math.floor(Math.random()*playerRows.length)],gain=Math.random()<.58,amount=25+Math.floor(Math.random()*999999975);
-   const value=(gain?"+":"−")+amount.toLocaleString("en-US")+" LP",pos=positions[Math.floor(Math.random()*positions.length)];
+   const value=(gain?"+":"−")+amount.toLocaleString("en-US")+" LP",pos=positions[slot];
    const el=document.createElement("button");el.type="button";el.className="city-live-reaction"+(gain?"":" loss");
-   el.dataset.playerIndex=String(playerRows.indexOf(player));el.style.pointerEvents="auto";el.style.cursor="pointer";el.style.left=pos[0]+"%";el.style.top=pos[1]+"%";el.classList.add(pos[0]<10?"edge-left":pos[0]>90?"edge-right":"edge-center");el.innerHTML='<span class="avatar">'+player.avatar+'</span><b>'+value+'</b>';el.title=player.name+" · illustrative city activity";el.addEventListener("click",()=>openMember(Number(el.dataset.playerIndex)));live.appendChild(el);
+   el.dataset.slot=String(slot);el.dataset.playerIndex=String(playerRows.indexOf(player));el.style.pointerEvents="auto";el.style.cursor="pointer";el.style.left=pos[0]+"%";el.style.top=pos[1]+"%";el.classList.add(pos[0]<10?"edge-left":pos[0]>90?"edge-right":"edge-center");el.innerHTML='<span class="avatar">'+player.avatar+'</span><b>'+value+'</b>';el.title=player.name+" · illustrative city activity";el.addEventListener("click",()=>openMember(Number(el.dataset.playerIndex)));live.appendChild(el);
    requestAnimationFrame(()=>el.classList.add("visible"));
-   setTimeout(()=>{el.classList.remove("visible");setTimeout(()=>el.remove(),350)},4200);
+   setTimeout(()=>{el.classList.remove("visible");setTimeout(()=>el.remove(),350)},15000);
   };
-  setTimeout(showMoment,800);setTimeout(showMoment,2100);
-  setInterval(showMoment,3600);
+  setTimeout(showMoment,800);setTimeout(showMoment,1100);setTimeout(showMoment,1400);
+  setInterval(showMoment,500);
  }
  const reactions=$("reactions");
  if(reactions){
@@ -341,22 +345,25 @@
    {label:"CHALLENGE PENALTY",kind:"loss"},{label:"SERVICE COST",kind:"loss"},
    {label:"ROUTE DISRUPTION",kind:"loss"},{label:"RECOVERY EXPENSE",kind:"loss"}
   ];
-  const MAX_VISIBLE_REACTIONS=4;
+  const MAX_PER_CITY=5;
   let reactionIndex=0;
   const showExploreReaction=()=>{
    if(document.hidden||!document.body.classList.contains("view-explore"))return;
-   const visible=[...reactions.querySelectorAll(".reaction.visible")];
-   if(visible.length>=MAX_VISIBLE_REACTIONS)return;
    const nodes=[...document.querySelectorAll("#exploreWorld .city-node")];
    if(!nodes.length)return;
-   const node=nodes[reactionIndex%nodes.length],mapRect=reactions.getBoundingClientRect(),nodeRect=node.getBoundingClientRect();
+   const node=nodes[reactionIndex%nodes.length],city=node.dataset.city;
+   const visibleForCity=[...reactions.querySelectorAll(".reaction.visible")].filter(el=>el.dataset.city===city);
+   if(visibleForCity.length>=MAX_PER_CITY){reactionIndex++;return}
+   const mapRect=reactions.getBoundingClientRect(),nodeRect=node.getBoundingClientRect();
    const cx=nodeRect.left-mapRect.left+nodeRect.width/2,cy=nodeRect.top-mapRect.top+nodeRect.height/2;
    const offsets=[[-68,-43],[68,-43],[-68,43],[68,43],[0,-58],[0,58]];
-   const occupied=[...reactions.querySelectorAll('.reaction')].map(el=>el.getBoundingClientRect());
+   const occupied=[...reactions.querySelectorAll(".reaction")].map(el=>el.getBoundingClientRect());
+   const otherCities=nodes.filter(n=>n!==node).map(n=>n.getBoundingClientRect());
    const slot=offsets.map(([dx,dy])=>({x:cx+dx,y:cy+dy})).find(p=>{
     const left=mapRect.left+p.x-64,right=mapRect.left+p.x+64,top=mapRect.top+p.y-15,bottom=mapRect.top+p.y+15;
     return left>=mapRect.left+4&&right<=mapRect.right-4&&top>=mapRect.top+4&&bottom<=mapRect.bottom-4&&
-     !occupied.some(r=>left<r.right+12&&right>r.left-12&&top<r.bottom+10&&bottom>r.top-10);
+     !occupied.some(r=>left<r.right+12&&right>r.left-12&&top<r.bottom+10&&bottom>r.top-10)&&
+     !otherCities.some(r=>left<r.right+5&&right>r.left-5&&top<r.bottom+5&&bottom>r.top-5);
    });
    if(!slot){reactionIndex++;return}
    const player=playerRows[Math.floor(Math.random()*playerRows.length)];
@@ -364,7 +371,7 @@
    const amount=25+Math.floor(Math.random()*999999975);
    const value=(event.kind==="gain"?"+":"−")+amount.toLocaleString("en-US")+" LP";
    const el=document.createElement("div");el.className="reaction"+(event.kind==="loss"?" loss":"");
-   el.dataset.playerIndex=String(playerRows.indexOf(player));
+   el.dataset.city=city;el.dataset.playerIndex=String(playerRows.indexOf(player));
    el.style.left=slot.x+"px";el.style.top=slot.y+"px";
    el.innerHTML='<span class="avatar">'+player.avatar+'</span><b>'+value+'</b>';
    el.title=player.name+" · "+event.label+" · illustrative city activity";
