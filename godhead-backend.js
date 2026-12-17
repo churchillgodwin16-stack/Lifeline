@@ -29,6 +29,8 @@ style.textContent = `
 `;
 document.head.appendChild(style);
 
+const profileSyncJobs = new Map();
+
 function installAccountPanel() {
   const profile = $("#ownLifelineProfile");
   const card = $(".own-profile-card", profile);
@@ -63,6 +65,8 @@ function installAccountPanel() {
   const setBusy = (busy) => panel.querySelectorAll("button").forEach((button) => button.disabled = busy);
 
   async function ensureGodheadProfile(user) {
+    if (profileSyncJobs.has(user.id)) return profileSyncJobs.get(user.id);
+    const job = (async () => {
     const { data: existing, error: readError } = await supabase
       .from("godhead_profiles")
       .select("id,display_name,avatar,city,lp_balance")
@@ -97,6 +101,10 @@ function installAccountPanel() {
       .single();
     if (insertError) throw insertError;
     return created;
+    })();
+    profileSyncJobs.set(user.id, job);
+    try { return await job; }
+    catch (error) { profileSyncJobs.delete(user.id); throw error; }
   }
 
   async function showSession(session) {
@@ -201,7 +209,7 @@ function installAccountPanel() {
 
   supabase.auth.getSession().then(({ data }) => showSession(data.session));
   supabase.auth.onAuthStateChange((_event, session) => {
-    showSession(session);
+    window.setTimeout(() => showSession(session), 0);
   });
 }
 
