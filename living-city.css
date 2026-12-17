@@ -1804,3 +1804,60 @@ body:has(#homeCity:not([hidden])) header .tagline{visibility:hidden!important;op
 #exploreWorld .city-node[data-level="7"] .mini-landmark{filter:drop-shadow(0 0 12px #fff0a0) drop-shadow(0 0 30px #e8b84d)!important}
 #exploreWorld .city-node[data-level="6"] .mini-landmark{filter:drop-shadow(0 0 9px #f4f6f4) drop-shadow(0 0 20px #aebbc3)!important}
 #exploreWorld .city-node[data-level="5"] .mini-landmark{filter:drop-shadow(0 0 9px #e5c17b) drop-shadow(0 0 18px #a77c3c)!important}
+
+
+/* FINAL HEAVEN — pure gold architecture; preserve its existing atlas position and footprint. */
+#exploreWorld .city-node.city-style-heaven .mini-world{
+  --mini-a:#8b6827!important;--mini-b:#38280e!important;--mini-c:#fff4bd!important;
+  background:radial-gradient(ellipse at 50% 36%,#d7ad4f 0,#806020 48%,#2d210d 100%)!important;
+}
+#exploreWorld .city-node.city-style-heaven .mini-sky{
+  background:radial-gradient(circle at 50% 28%,#fff8d7 0, #e8c66e44 24%,transparent 55%),linear-gradient(180deg,#8b682766,#38280e22)!important;
+}
+#exploreWorld .city-node.city-style-heaven .mini-building{
+  border:1px solid #fff0ad!important;
+  background:linear-gradient(90deg,#624516 0%,#bd9137 16%,#fff0a6 43%,#d5a33e 66%,#67491a 100%)!important;
+  box-shadow:inset 0 0 12px #fff4c9aa,0 0 10px #f5d16caa,0 0 22px #dba83d77!important;
+}
+#exploreWorld .city-node.city-style-heaven .mini-face{
+  background:linear-gradient(90deg,#75521b 0%,#d5a43c 20%,#fff5bd 48%,#e5bd5c 72%,#76521b 100%)!important;
+  box-shadow:inset 0 0 14px #fff8d6cc,0 0 14px #ffe7a0cc!important;
+}
+#exploreWorld .city-node.city-style-heaven .mini-side{
+  background:linear-gradient(180deg,#b88b32,#49300d)!important;
+}
+#exploreWorld .city-node.city-style-heaven .mini-roof{
+  background:linear-gradient(90deg,#8b641f,#fff8d7 48%,#c99531)!important;
+  border-color:#fff1b5!important;
+  box-shadow:0 0 12px #fff0b5,0 0 26px #e8b647!important;
+}
+#exploreWorld .city-node.city-style-heaven .mini-windows{
+  background:repeating-linear-gradient(90deg,#fffde9 0 3px,transparent 3px 7px),repeating-linear-gradient(180deg,transparent 0 6px,#fff0b0 6px 9px)!important;
+  filter:drop-shadow(0 0 4px #fff4c2)!important;opacity:1!important;
+}
+#exploreWorld .city-node.city-style-heaven .mini-city-lights,
+#exploreWorld .city-node.city-style-heaven .mini-landmark{
+  filter:sepia(1) saturate(1.8) hue-rotate(350deg) brightness(1.3) drop-shadow(0 0 14px #fff0a0)!important;
+}
+#exploreWorld .city-node.city-style-heaven .city-name{
+  border-color:#e9c66a!important;color:#fff1b8!important;
+}
+#homeCity #cityScene[data-city-kind="heaven"] .real-building .facade{
+  background:linear-gradient(90deg,#68491a 0%,#bd9137 17%,#fff0a6 47%,#d7a63e 72%,#624418 100%)!important;
+  border-color:#fff0ad!important;box-shadow:inset 0 0 14px #fff4c9aa,0 0 12px #f5d16caa!important;
+}
+#homeCity #cityScene[data-city-kind="heaven"] .real-building .side{
+  background:linear-gradient(180deg,#b88b32,#49300d)!important;
+}
+#homeCity #cityScene[data-city-kind="heaven"] .real-building .roofline{
+  background:linear-gradient(90deg,#8b641f,#fff8d7 48%,#c99531)!important;
+  border-color:#fff1b5!important;box-shadow:0 0 12px #fff0b5,0 0 26px #e8b647!important;
+}
+#homeCity #cityScene[data-city-kind="heaven"] .real-building .windows{
+  background:repeating-linear-gradient(90deg,#fffde9 0 3px,transparent 3px 9px),repeating-linear-gradient(180deg,transparent 0 9px,#fff0b0 9px 12px)!important;
+  filter:drop-shadow(0 0 4px #fff4c2)!important;opacity:1!important;
+}
+#homeCity #cityScene[data-city-kind="heaven"] .city-landmark{
+  background:linear-gradient(145deg,#fff0a6,#b88b32 60%,#624418)!important;
+  border-color:#fff0ad!important;box-shadow:0 0 18px #fff0a0,0 0 38px #dba83d!important;
+}
