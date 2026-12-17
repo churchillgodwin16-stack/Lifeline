@@ -369,12 +369,14 @@
   messagesLayer.innerHTML='<section class="lifeline-messages-card"><header><div><small>GODHEAD · PRIVATE</small><h2>Messages</h2></div><button type="button" class="messages-close" aria-label="Close messages">×</button></header><div class="messages-content"></div></section>';
   document.body.appendChild(messagesLayer);
   const msgContent=messagesLayer.querySelector(".messages-content");
+  let activeConversationId="";
   const escMsg=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const backend=()=>window.godheadBackend;
   function messageStatus(text){
    msgContent.innerHTML='<div class="messages-empty"><span>✉</span><b>'+escMsg(text)+'</b><p>Sign in to your Godhead account to use private messaging across devices.</p></div>';
   }
   async function renderMessageInbox(){
+   activeConversationId="";
    if(!backend()){messageStatus("Connecting to Godhead…");return}
    try{
     const threads=await backend().listInbox();
@@ -388,6 +390,7 @@
    }catch(error){messageStatus(error.message||"Unable to load messages.")}
   }
   async function openConversationById(id,person){
+   activeConversationId=id;
    try{
     const user=await backend().getUser();
     window.godheadCurrentUserId=user?.id||"";
@@ -421,6 +424,15 @@
    }catch(error){}
   }
   window.refreshGodheadBadges=refreshGodheadBadges;
+  window.addEventListener("godhead:auth-ready",refreshGodheadBadges);
+  window.addEventListener("godhead:realtime-update",event=>{
+   refreshGodheadBadges();
+   if(!messagesLayer.classList.contains("open"))return;
+   if(activeConversationId){
+    const person=msgContent.querySelector(".conversation-head b")?.textContent||"Godhead member";
+    openConversationById(activeConversationId,person);
+   }else renderMessageInbox();
+  });
   messagesLayer.querySelector(".messages-close").addEventListener("click",()=>messagesLayer.classList.remove("open"));
   messagesLayer.addEventListener("click",e=>{if(e.target===messagesLayer)messagesLayer.classList.remove("open")});
   window.addEventListener("lifeline:open-messages",()=>{messagesLayer.classList.add("open");renderMessageInbox()});
