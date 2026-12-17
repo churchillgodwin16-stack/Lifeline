@@ -125,14 +125,14 @@
  const localOwnerId=(()=>{try{let id=localStorage.getItem(ownerKey);if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"local-"+Date.now()+"-"+Math.random().toString(36).slice(2);localStorage.setItem(ownerKey,id)}return id}catch(e){return "local-device-owner"} })();
  const readPersonalEvents=()=>{try{return JSON.parse(localStorage.getItem(personalEventKey)||"[]")}catch(e){return []}};
  const savePersonalEvents=items=>{try{localStorage.setItem(personalEventKey,JSON.stringify(items.slice(-24)))}catch(e){}};
- const personalHome=document.querySelector("#homeCity");
- let homeEventBoard=personalHome?.querySelector(".personal-city-events");
- if(personalHome&&!homeEventBoard){homeEventBoard=document.createElement("div");homeEventBoard.className="personal-city-events";homeEventBoard.setAttribute("aria-live","polite");personalHome.appendChild(homeEventBoard)}
+ const personalHome=document.querySelector("#homeCity"),homeEventContainer=document.querySelector("#homeEvents");
+ let homeEventBoard=homeEventContainer?.querySelector(".personal-city-events");
+ if(homeEventContainer&&!homeEventBoard){homeEventBoard=document.createElement("div");homeEventBoard.className="personal-city-events";homeEventBoard.setAttribute("aria-live","polite");homeEventContainer.prepend(homeEventBoard)}
  const eventCopy=item=>({title:item.title||"City activity",detail:item.change||"Your event is recorded",avatar:item.avatar||"👤",city:item.city,kind:item.kind,amount:Number(item.amount)||0});
  function paintPersonalCityEvent(){
   const now=Date.now(),items=readPersonalEvents().filter(item=>item.ownerId===localOwnerId&&Number(item.expiresAt)>now);
   savePersonalEvents(items);
-  const homeItems=items.filter(item=>item.city===current().name).sort((a,b)=>b.createdAt-a.createdAt).slice(0,4);
+  const homeItems=items.slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0,4);
   if(homeEventBoard){
    homeEventBoard.replaceChildren();
    homeEventBoard.hidden=!homeItems.length;
