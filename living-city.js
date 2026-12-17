@@ -335,7 +335,7 @@
    const node=nodes[reactionIndex%nodes.length],mapRect=reactions.getBoundingClientRect(),nodeRect=node.getBoundingClientRect();
    const cx=nodeRect.left-mapRect.left+nodeRect.width/2,cy=nodeRect.top-mapRect.top+nodeRect.height/2;
    const offsets=[[-68,-43],[68,-43],[-68,43],[68,43],[0,-58],[0,58]];
-   const occupied=visible.map(el=>el.getBoundingClientRect());
+   const occupied=[...reactions.querySelectorAll('.reaction')].map(el=>el.getBoundingClientRect());
    const slot=offsets.map(([dx,dy])=>({x:cx+dx,y:cy+dy})).find(p=>{
     const left=mapRect.left+p.x-64,right=mapRect.left+p.x+64,top=mapRect.top+p.y-15,bottom=mapRect.top+p.y+15;
     return left>=mapRect.left+4&&right<=mapRect.right-4&&top>=mapRect.top+4&&bottom<=mapRect.bottom-4&&
