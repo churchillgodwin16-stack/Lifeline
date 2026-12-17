@@ -1044,3 +1044,23 @@ document.querySelectorAll(".city").forEach(c=>c.addEventListener("click",()=>{co
   #exploreWorld .city-node.current{width:clamp(100px,27vw,116px)!important;height:108px!important}
   #exploreWorld .city-node .city-name{font-size:8px!important}
 }
+
+/* Personal real-member event: same timestamped event is shown in both city views. */
+#homeCity .home-sky{position:relative}
+#homeCity .personal-city-event{
+ position:absolute;z-index:40;top:12px;left:50%;transform:translateX(-50%);
+ display:flex;align-items:center;gap:10px;width:min(92%,390px);padding:10px 13px;
+ border:1px solid #b9e8d477;border-radius:13px;background:linear-gradient(120deg,#102c2ddd,#183d36ee);
+ color:#f4fff9;box-shadow:0 8px 24px #06151c66;pointer-events:none;
+}
+#homeCity .personal-city-event[hidden],#exploreWorld .personal-event-node[hidden]{display:none!important}
+#homeCity .personal-event-icon{font-size:25px;line-height:1}
+#homeCity .personal-city-event b,#homeCity .personal-city-event small{display:block}
+#homeCity .personal-city-event b{font-size:12px;letter-spacing:.03em}
+#homeCity .personal-city-event small{margin-top:3px;font-size:10px;color:#c5e6d7}
+#exploreWorld .city-node .personal-event-node{
+ position:absolute;z-index:28;left:50%;top:-17px;transform:translateX(-50%);
+ max-width:145px;padding:4px 7px;border:1px solid #b9e8d477;border-radius:9px;
+ background:#12342fee;color:#f5fff9;font-size:9px;font-weight:800;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;
+}
