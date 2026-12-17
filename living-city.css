@@ -1178,8 +1178,8 @@ body.view-home .city-back-explore{display:inline-flex}
 #exploreWorld .city-node.current,
 #exploreWorld .city-node.heaven{
   position:absolute!important;
-  width:calc(88px + var(--city-rank,1)*10px)!important;
-  height:calc(76px + var(--city-rank,1)*7px)!important;
+  width:var(--city-width,98px)!important;
+  height:var(--city-height,83px)!important;
   min-height:0!important;
   padding:0!important;
   overflow:visible!important;
@@ -1287,7 +1287,7 @@ body.view-home .city-back-explore{display:inline-flex}
 #exploreWorld .style-heaven .mini-building{--mini-c:#fff1c1!important;--mini-a:#b89a5e!important;--mini-b:#675333!important}
 @media(max-width:620px){
  #exploreWorld .map{height:620px!important;min-height:620px!important;max-height:620px!important}
- #exploreWorld .city-node{width:calc(78px + var(--city-rank,1)*9px)!important;height:calc(70px + var(--city-rank,1)*6px)!important}
+ #exploreWorld .city-node{width:var(--city-mobile-width,87px)!important;height:var(--city-mobile-height,76px)!important}
  #exploreWorld .city-node .city-name{font-size:7px!important;bottom:-17px!important}
 }
 
