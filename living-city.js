@@ -163,7 +163,7 @@
    homeItems.forEach(item=>{
     const card=document.createElement("div"),avatar=document.createElement("span"),amount=document.createElement("b");
     card.className="personal-city-event";avatar.className="personal-event-avatar";avatar.textContent=selectedAvatar;
-    amount.className="personal-event-amount";amount.textContent=Number(item.amount)>0?(item.kind==="loss"?"−":"+")+fullLP(Number(item.amount)):(item.change||item.title||"COMPLETED");
+    amount.className="personal-event-amount";amount.textContent=Number(item.amount)>0?(item.kind==="loss"?"−":"+")+fullLP(Number(item.amount)):(item.title||item.change||"COMPLETED");
     card.append(avatar,amount);homeEventBoard.append(card);
     card.classList.toggle("loss",item.kind==="loss");card.classList.toggle("major-hit",Number(item.amount)>=1000000);card.classList.toggle("mega-hit",Number(item.amount)>=10000000);
    });
@@ -175,7 +175,7 @@
    badge.replaceChildren();badge.hidden=!cityItems.length;
    cityItems.forEach(item=>{
     const row=document.createElement("span"),avatar=document.createElement("i"),copy=document.createElement("b");
-    row.className="personal-event-row";avatar.textContent=selectedAvatar;copy.textContent=(item.change||item.title||"COMPLETED");
+    row.className="personal-event-row";avatar.textContent=selectedAvatar;copy.textContent=(item.title||item.change||"COMPLETED");
     row.classList.toggle("loss",item.kind==="loss");row.classList.toggle("major-hit",Number(item.amount)>=1000000);row.classList.toggle("mega-hit",Number(item.amount)>=10000000);
     row.append(avatar,copy);badge.append(row);
    });
