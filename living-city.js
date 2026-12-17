@@ -408,6 +408,7 @@
     if(noticeButton){let badge=noticeButton.querySelector(".godhead-unread");if(!badge){badge=document.createElement("b");badge.className="godhead-unread";noticeButton.appendChild(badge)}badge.textContent=counts.notifications?String(counts.notifications):"";badge.hidden=!counts.notifications}
    }catch(error){}
   }
+  window.refreshGodheadBadges=refreshGodheadBadges;
   messagesLayer.querySelector(".messages-close").addEventListener("click",()=>messagesLayer.classList.remove("open"));
   messagesLayer.addEventListener("click",e=>{if(e.target===messagesLayer)messagesLayer.classList.remove("open")});
   window.addEventListener("lifeline:open-messages",()=>{messagesLayer.classList.add("open");renderMessageInbox()});
