@@ -1861,3 +1861,5 @@ body:has(#homeCity:not([hidden])) header .tagline{visibility:hidden!important;op
   background:linear-gradient(145deg,#fff0a6,#b88b32 60%,#624418)!important;
   border-color:#fff0ad!important;box-shadow:0 0 18px #fff0a0,0 0 38px #dba83d!important;
 }
+
+.own-city-progression{display:grid;gap:6px;margin:8px 0 14px}.progress-city{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid #8bd6bc28;border-radius:11px;background:#09252d}.progress-city.reached{border-color:#8bd6bc66;background:linear-gradient(100deg,#143b35,#0b2830)}.progress-city.active{border-color:#e8c779;background:linear-gradient(100deg,#403820,#112c31);box-shadow:0 0 14px #e8c77920}.progress-rank{display:grid;place-items:center;flex:none;width:25px;height:25px;border-radius:50%;background:#183c3d;color:#b6f0d8;font-size:10px;font-weight:800}.progress-city-copy{flex:1;min-width:0}.progress-city-copy b{display:block;font-size:10px}.progress-city-copy small{display:block;margin-top:2px;color:#9dbbb4;font-size:7px;letter-spacing:.08em}.progress-city>strong{font-size:7px;color:#e8d18e;text-align:right;max-width:105px}.progress-city.reached>strong{color:#9ce7c8}
