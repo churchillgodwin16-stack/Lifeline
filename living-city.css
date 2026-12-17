@@ -1382,7 +1382,7 @@ body.view-home .city-back-explore{display:inline-flex}
 }
 #homeCity .city-map-viewport{inset:0 -22% 0!important;overflow:hidden!important}
 #homeCity .city-map-scene{top:42%!important}
-#homeCity .city-node-activity{
+#exploreWorld .city-node-activity{
  position:absolute!important;z-index:16!important;left:50%!important;top:-17px!important;
  transform:translateX(-50%)!important;display:flex!important;align-items:center!important;
  gap:4px!important;padding:3px 6px!important;white-space:nowrap!important;
@@ -1392,10 +1392,10 @@ body.view-home .city-back-explore{display:inline-flex}
  box-shadow:0 4px 14px #020e16aa!important;
  animation:cityActivityFloat 3.4s ease-in-out infinite!important;
 }
-#homeCity .city-node-activity .activity-avatar{font-size:11px!important;line-height:1!important}
-#homeCity .city-node-activity b{font-size:7px!important;font-weight:850!important}
-#homeCity .city-node-activity.loss{border-color:#f29a9a99!important;color:#ffb0b0!important}
-#homeCity .city-node-activity.loss b{color:#ff9e9e!important}
+#exploreWorld .city-node-activity .activity-avatar{font-size:11px!important;line-height:1!important}
+#exploreWorld .city-node-activity b{font-size:7px!important;font-weight:850!important}
+#exploreWorld .city-node-activity.loss{border-color:#f29a9a99!important;color:#ffb0b0!important}
+#exploreWorld .city-node-activity.loss b{color:#ff9e9e!important}
 @keyframes cityActivityFloat{0%,100%{margin-top:0;filter:brightness(1)}50%{margin-top:-3px;filter:brightness(1.16)}}
 @media(max-width:620px){
  #homeCity .home-heading{top:17px!important;left:18px!important;max-width:calc(100% - 138px)!important}
@@ -1404,3 +1404,38 @@ body.view-home .city-back-explore{display:inline-flex}
  #homeCity .city-back-explore{top:13px!important;right:12px!important;padding:9px 10px!important;font-size:8px!important;letter-spacing:.09em!important}
  #homeCity .city-map-scene{top:42%!important}
 }
+
+
+/* Mature architectural finish for the seven Explore skylines. */
+#exploreWorld .city-node .mini-buildings{filter:drop-shadow(0 9px 8px #020d16cc)!important}
+#exploreWorld .city-node .mini-building{transform:rotateY(-7deg) translateZ(1px)!important}
+#exploreWorld .city-node .mini-face{
+ background:
+  linear-gradient(90deg,#102c37 0%,#244c59 10%,var(--mini-a) 19%,var(--mini-c) 45%,#d0d5bb 49%,var(--mini-b) 57%,#244650 87%,#0d2832 100%)!important;
+ border:1px solid #c8d7c277!important;
+ box-shadow:inset 3px 0 8px #f6f1d51c,inset -5px 0 9px #06182088,0 0 0 1px #071b24aa!important;
+}
+#exploreWorld .city-node .mini-side{
+ right:-4px!important;width:4px!important;
+ background:linear-gradient(180deg,#31515a,#102831 82%)!important;
+}
+#exploreWorld .city-node .mini-roof{
+ height:4px!important;top:-3px!important;
+ background:linear-gradient(90deg,#304f56,#a8b8a4 45%,#526e68)!important;
+ border:1px solid #d4d6bd66!important;
+}
+#exploreWorld .city-node .mini-windows{
+ inset:9% 14% 6%!important;
+ background:
+  repeating-linear-gradient(90deg,#f7dba0 0 1.5px,transparent 1.5px 6px),
+  repeating-linear-gradient(180deg,transparent 0 8px,#f1dca477 8px 9px),
+  linear-gradient(90deg,transparent,#e8f1df18 48%,transparent)!important;
+ opacity:.62!important;filter:drop-shadow(0 0 2px #ffe5ad)!important;
+}
+#exploreWorld .city-node .mini-building:nth-child(3n) .mini-face{
+ background:linear-gradient(90deg,#102b36,#316477 23%,#b0d0ca 48%,#47727b 66%,#102c37)!important;
+}
+#exploreWorld .city-node .mini-building:nth-child(4n) .mini-face{
+ background:linear-gradient(90deg,#172e37,#8b9b8d 18%,#d2c6a2 47%,#667d72 75%,#142d37)!important;
+}
+#exploreWorld .city-node .mini-building:nth-child(5n) .mini-roof{height:7px!important;top:-6px!important}
