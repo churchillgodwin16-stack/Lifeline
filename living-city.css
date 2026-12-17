@@ -1124,3 +1124,36 @@ body.view-home .city-back-explore{display:inline-flex}
 #exploreWorld .city-node.current:after{outline:0!important;border:0!important;box-shadow:none!important;background-color:transparent!important}
 #exploreWorld .city-node.current:before,
 #exploreWorld .city-node.current:after{content:none!important;display:none!important}
+
+
+/* Final Explore cleanup: remove the actual frame pseudo-element and all route marks. */
+#exploreWorld .city-node.current,
+#exploreWorld .city-node.current .mini-world,
+#exploreWorld .city-node.current .mini-world:before,
+#exploreWorld .city-node.current .mini-world:after,
+#exploreWorld .city-node.current .mini-foreground{
+  border:0!important;outline:0!important;box-shadow:none!important;
+}
+#exploreWorld .city-node.current .mini-world:before,
+#exploreWorld .city-node.current .mini-world:after{content:none!important;display:none!important}
+#exploreWorld .city-node,
+#exploreWorld .city-node.current{border:0!important;outline:0!important}
+#exploreWorld .progression-routes,
+#exploreWorld .progression-routes path,
+#exploreWorld .route-base,
+#exploreWorld .route-flash{display:none!important;visibility:hidden!important;opacity:0!important;stroke:transparent!important;stroke-width:0!important}
+
+/* Give each skyline varied, upright building proportions without moving any city. */
+#exploreWorld .city-node .mini-buildings{inset:8% 8% 10%!important;align-items:flex-end!important;justify-content:space-around!important;gap:3px!important}
+#exploreWorld .city-node .mini-building{width:7.5%!important;min-width:0!important;position:relative!important;border-radius:2px 2px 0 0!important}
+#exploreWorld .city-node .mini-building:nth-child(1){height:36%!important;width:8%!important}
+#exploreWorld .city-node .mini-building:nth-child(2){height:68%!important;width:7%!important}
+#exploreWorld .city-node .mini-building:nth-child(3){height:48%!important;width:9%!important}
+#exploreWorld .city-node .mini-building:nth-child(4){height:88%!important;width:7%!important}
+#exploreWorld .city-node .mini-building:nth-child(5){height:56%!important;width:8%!important}
+#exploreWorld .city-node .mini-building:nth-child(6){height:76%!important;width:7%!important}
+#exploreWorld .city-node .mini-building:nth-child(7){height:42%!important;width:9%!important}
+#exploreWorld .city-node .mini-building:nth-child(8){height:96%!important;width:7%!important}
+#exploreWorld .city-node .mini-building:nth-child(9){height:61%!important;width:8%!important}
+#exploreWorld .city-node .mini-building:nth-child(10){height:80%!important;width:7%!important}
+#exploreWorld .city-node .mini-building:nth-child(11){height:51%!important;width:8%!important}
