@@ -284,4 +284,4 @@ let cityZoom=.78;function setCityZoom(){const scene=$("cityScene");if(scene)scen
 for(let i=0;i<4;i++)setTimeout(addReaction,i*1100+500);setInterval(addReaction,2600);render();syncCityNotice();showView("explore");
 document.querySelectorAll(".city").forEach(c=>c.addEventListener("click",()=>{const t=document.querySelector(".toast");if(c.dataset.city===cityFor(lp)){showView("home");t.textContent="WELCOME HOME · "+c.dataset.city.toUpperCase()+" · FULL MEMBER ACCESS"}else{t.textContent="CITY RESTRICTED · "+c.dataset.city.toUpperCase()+" · PUBLIC OVERVIEW ONLY"}setTimeout(()=>t.textContent="A WORLD IN MOTION · CONNECTED JOURNEYS",3000)}));
 })();
-</script><script src="./living-city.js?v=30"></script></body></html>
+</script><script src="./living-city.js?v=31"></script></body></html>
