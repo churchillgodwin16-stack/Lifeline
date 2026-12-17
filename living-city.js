@@ -125,9 +125,19 @@
  const localOwnerId=(()=>{try{let id=localStorage.getItem(ownerKey);if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"local-"+Date.now()+"-"+Math.random().toString(36).slice(2);localStorage.setItem(ownerKey,id)}return id}catch(e){return "local-device-owner"} })();
  const readPersonalEvents=()=>{try{return JSON.parse(localStorage.getItem(personalEventKey)||"[]")}catch(e){return []}};
  const savePersonalEvents=items=>{try{localStorage.setItem(personalEventKey,JSON.stringify(items.slice(-24)))}catch(e){}};
- const personalHome=document.querySelector("#homeCity"),homeEventContainer=document.querySelector("#homeEvents");
- let homeEventBoard=homeEventContainer?.querySelector(".personal-city-events");
- if(homeEventContainer&&!homeEventBoard){homeEventBoard=document.createElement("div");homeEventBoard.className="personal-city-events";homeEventBoard.setAttribute("aria-live","polite");homeEventContainer.prepend(homeEventBoard)}
+ const personalHome=document.querySelector("#homeCity");
+ // Keep personal activity outside the daily-notice container, which is rebuilt periodically.
+ let homeEventBoard=personalHome?.querySelector(":scope > .personal-city-events");
+ if(personalHome&&!homeEventBoard){
+  homeEventBoard=document.createElement("div");
+  homeEventBoard.className="personal-city-events";
+  homeEventBoard.setAttribute("aria-live","polite");
+  homeEventBoard.hidden=true;
+  personalHome.append(homeEventBoard);
+  const activityStyle=document.createElement("style");
+  activityStyle.textContent=`.personal-city-events{position:absolute;z-index:7;right:clamp(14px,4vw,42px);bottom:158px;width:min(350px,44%);max-height:34%;overflow:auto;display:grid;gap:7px;pointer-events:none}.personal-city-event{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #b8f2d68c;border-radius:13px;background:#0b252def;color:#f3f8f5;box-shadow:0 8px 24px #0007;backdrop-filter:blur(10px)}.personal-event-avatar{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:#d8eee51c;font-size:21px}.personal-event-copy{min-width:0}.personal-event-copy b{display:block;font-size:10px;line-height:1.35}.personal-event-copy small{display:block;margin-top:3px;color:#b8d0c8;font-size:8px;line-height:1.35}.personal-city-event.loss{border-color:#e99b9b88}.personal-city-event.major-hit,.personal-city-event.mega-hit{border-color:#f1d18c}.personal-city-events[hidden]{display:none!important}@media(max-width:620px){.personal-city-events{left:13px;right:13px;bottom:158px;width:auto;max-height:30%;gap:6px}.personal-city-event{padding:8px 10px}.personal-event-avatar{width:29px;height:29px}}`;
+  document.head.append(activityStyle);
+ }
  const eventCopy=item=>({title:item.title||"City activity",detail:item.change||"Your event is recorded",avatar:item.avatar||"👤",city:item.city,kind:item.kind,amount:Number(item.amount)||0});
  function paintPersonalCityEvent(){
   const now=Date.now(),selectedAvatar=(()=>{try{return localStorage.getItem("lifeline-profile-avatar")||"🧑🏽"}catch(e){return "🧑🏽"}})();
@@ -138,12 +148,11 @@
   savePersonalEvents(items);
   // The step outcome is recorded just before the main page refreshes its city label.
   // Use the newest personal event city as the live home city during that brief transition.
-  const activeCity=items.slice().sort((a,b)=>b.createdAt-a.createdAt)[0]?.city||current().name;
-  const homeItems=items.filter(item=>item.city===activeCity).sort((a,b)=>b.createdAt-a.createdAt).slice(0,4);
+  // Always show this member's unexpired unusual activity inside My City.
+  const homeItems=items.slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0,4);
   if(homeEventBoard){
    homeEventBoard.replaceChildren();
    homeEventBoard.hidden=!homeItems.length;
-   if(homeEventContainer)homeEventContainer.style.display=homeItems.length?"grid":(homeEventContainer.querySelector("[data-daily-item]")?"flex":"none");
    homeItems.forEach(item=>{
     const card=document.createElement("div"),avatar=document.createElement("span"),copy=document.createElement("span"),heading=document.createElement("b"),detail=document.createElement("small");
     card.className="personal-city-event";avatar.className="personal-event-avatar";avatar.textContent=selectedAvatar;
