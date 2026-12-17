@@ -317,7 +317,6 @@
  if(reactions){
   reactions.style.pointerEvents="none";
   const bind=el=>{if(el.dataset.memberBound)return;el.dataset.memberBound="1";el.style.pointerEvents="auto";el.style.cursor="pointer";el.addEventListener("click",()=>openMember(Number(el.dataset.playerIndex||0)))};
-  const positions=[[8,48],[92,48],[50,28],[50,68],[25,24],[75,72],[24,72],[76,24]];
   const activityLabels=[
    {label:"CHALLENGE WON",kind:"gain"},{label:"SKILL TRIAL COMPLETED",kind:"gain"},
    {label:"CONTRACT REWARD",kind:"gain"},{label:"MILESTONE REACHED",kind:"gain"},
@@ -325,28 +324,41 @@
    {label:"CHALLENGE PENALTY",kind:"loss"},{label:"SERVICE COST",kind:"loss"},
    {label:"ROUTE DISRUPTION",kind:"loss"},{label:"RECOVERY EXPENSE",kind:"loss"}
   ];
+  const MAX_VISIBLE_REACTIONS=4;
   let reactionIndex=0;
   const showExploreReaction=()=>{
    if(document.hidden||!document.body.classList.contains("view-explore"))return;
-   const visible=reactions.querySelectorAll(".reaction.visible");
-   if(visible.length>=2){visible[0].classList.remove("visible");setTimeout(()=>visible[0].remove(),300)}
+   const visible=[...reactions.querySelectorAll(".reaction.visible")];
+   if(visible.length>=MAX_VISIBLE_REACTIONS)return;
+   const nodes=[...document.querySelectorAll("#exploreWorld .city-node")];
+   if(!nodes.length)return;
+   const node=nodes[reactionIndex%nodes.length],mapRect=reactions.getBoundingClientRect(),nodeRect=node.getBoundingClientRect();
+   const cx=nodeRect.left-mapRect.left+nodeRect.width/2,cy=nodeRect.top-mapRect.top+nodeRect.height/2;
+   const offsets=[[-68,-43],[68,-43],[-68,43],[68,43],[0,-58],[0,58]];
+   const occupied=visible.map(el=>el.getBoundingClientRect());
+   const slot=offsets.map(([dx,dy])=>({x:cx+dx,y:cy+dy})).find(p=>{
+    const left=mapRect.left+p.x-64,right=mapRect.left+p.x+64,top=mapRect.top+p.y-15,bottom=mapRect.top+p.y+15;
+    return left>=mapRect.left+4&&right<=mapRect.right-4&&top>=mapRect.top+4&&bottom<=mapRect.bottom-4&&
+     !occupied.some(r=>left<r.right+12&&right>r.left-12&&top<r.bottom+10&&bottom>r.top-10);
+   });
+   if(!slot){reactionIndex++;return}
    const player=playerRows[Math.floor(Math.random()*playerRows.length)];
    const event=activityLabels[Math.floor(Math.random()*activityLabels.length)];
    const amount=25+Math.floor(Math.random()*999999975);
    const value=(event.kind==="gain"?"+":"−")+amount.toLocaleString("en-US")+" LP";
-   const pos=positions[Math.floor(Math.random()*positions.length)];
    const el=document.createElement("div");el.className="reaction"+(event.kind==="loss"?" loss":"");
    el.dataset.playerIndex=String(playerRows.indexOf(player));
-   el.style.left=pos[0]+"%";el.style.top=pos[1]+"%";
+   el.style.left=slot.x+"px";el.style.top=slot.y+"px";
    el.innerHTML='<span class="avatar">'+player.avatar+'</span><b>'+value+'</b>';
    el.title=player.name+" · "+event.label+" · illustrative city activity";
    reactions.appendChild(el);bind(el);
    requestAnimationFrame(()=>el.classList.add("visible"));
-   setTimeout(()=>{el.classList.remove("visible");setTimeout(()=>el.remove(),300)},4100);
+   const life=5200;
+   setTimeout(()=>{el.classList.remove("visible");setTimeout(()=>el.remove(),550)},life);
    reactionIndex++;
   };
-  setTimeout(showExploreReaction,700);setTimeout(showExploreReaction,1900);
-  setInterval(showExploreReaction,3400);
+  setTimeout(showExploreReaction,700);
+  setInterval(showExploreReaction,1500);
   reactions.querySelectorAll(".reaction").forEach(bind);
   new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1&&n.classList.contains("reaction"))bind(n)}))).observe(reactions,{childList:true});
  }
