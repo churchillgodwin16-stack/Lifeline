@@ -365,55 +365,75 @@
  ownProfile.innerHTML='<section class="profile-card own-profile-card"><button class="profile-close own-close" aria-label="Close">×</button><div class="own-profile-kicker">YOUR GODHEAD IDENTITY</div><button class="own-avatar-large" type="button" aria-label="Choose your avatar"></button><h2 class="own-profile-name"></h2><label class="own-name-label" for="ownDisplayName">DISPLAY NAME</label><input id="ownDisplayName" class="own-display-name" maxlength="32" placeholder="Choose the name people will see"><div class="avatar-picker-title">CHOOSE YOUR AVATAR</div><div class="avatar-picker"></div><div class="own-profile-stats"><div><b class="own-lp">0</b><small>LP BALANCE</small></div><div><b class="own-city">Haven City</b><small>CURRENT CITY</small></div><div><b class="own-steps">0</b><small>STEPS TAKEN</small></div></div><div class="achievement-heading progression-heading"><b>YOUR CITY PROGRESSION</b><small>THE FULL JOURNEY · ENTRY BALANCE AND DISTANCE TO GO</small></div><div class="own-city-progression"></div><div class="achievement-heading"><b>YOUR CITY MEDALS</b><small>EVERY ARRIVAL IS KEPT — INCLUDING RETURNS</small></div><div class="own-medal-list"></div><div class="achievement-heading history-heading"><b>YOUR JOURNEY HISTORY</b><small>RISES, RETURNS AND DEMOTIONS · ARRIVALS AND DEPARTURES ARE COUNTED</small></div><div class="own-journey-counts"></div><div class="own-history-list"></div><p class="own-demo-note">Your journey history and city medals are currently stored on this device.</p><button class="own-profile-done">SAVE PROFILE</button></section>';
  document.body.appendChild(ownProfile);
 
- // Private one-to-one messages are stored in Godhead's Supabase backend.
+ // Private one-to-one messaging: persistent conversation list beside the active chat.
   const messagesLayer=document.createElement("div");messagesLayer.className="lifeline-messages-overlay";messagesLayer.id="lifelineMessages";
-  messagesLayer.innerHTML='<section class="lifeline-messages-card"><header><div><small>GODHEAD · PRIVATE</small><h2>Messages</h2></div><button type="button" class="messages-close" aria-label="Close messages">×</button></header><div class="messages-content"></div></section>';
+  messagesLayer.innerHTML='<section class="lifeline-messages-card"><header class="messages-main-header"><div><small>GODHEAD · PRIVATE</small><h2>Messages</h2></div><button type="button" class="messages-close" aria-label="Close messages">×</button></header><div class="messages-workspace"><aside class="messages-sidebar"><div class="messages-sidebar-title"><b>CHATS</b><small class="messages-chat-count">0 conversations</small></div><div class="messages-thread-list"><div class="messages-loading">Your conversations will appear here.</div></div></aside><section class="messages-chat-pane"><div class="messages-chat-empty"><span>✉</span><b>Your conversations</b><p>Select a person from your chats to read and send private messages.</p></div></section></div></section>';
   document.body.appendChild(messagesLayer);
-  const msgContent=messagesLayer.querySelector(".messages-content");
-  let activeConversationId="";
+  const msgContent=messagesLayer.querySelector(".messages-chat-pane"),threadList=messagesLayer.querySelector(".messages-thread-list");
+  let activeConversationId="",activeConversationPerson="",inboxCache=[];
   const escMsg=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const backend=()=>window.godheadBackend;
-  function messageStatus(text){
-   msgContent.innerHTML='<div class="messages-empty"><span>✉</span><b>'+escMsg(text)+'</b><p>Sign in to your Godhead account to use private messaging across devices.</p></div>';
+  const messageTime=value=>{if(!value)return "";const d=new Date(value);if(Number.isNaN(d.getTime()))return "";const today=new Date();return d.toDateString()===today.toDateString()?d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):d.toLocaleDateString([],{month:"short",day:"numeric"});};
+  function messageStatus(title,detail){
+   threadList.innerHTML='<div class="messages-loading">'+escMsg(title)+'</div>';
+   msgContent.innerHTML='<div class="messages-chat-empty"><span>✉</span><b>'+escMsg(title)+'</b><p>'+escMsg(detail||"Sign in to your Godhead account to use private messaging across devices.")+'</p></div>';
+  }
+  function renderThreadList(){
+   messagesLayer.querySelector(".messages-chat-count").textContent=inboxCache.length+" "+(inboxCache.length===1?"conversation":"conversations");
+   if(!inboxCache.length){threadList.innerHTML='<div class="messages-loading"><span>✉</span><b>No chats yet</b><small>When you message someone, your conversation will appear here.</small></div>';return;}
+   threadList.innerHTML=inboxCache.map(t=>{
+    const person=t.other?.display_name||"Godhead member",last=t.lastMessage,preview=last?((last.sender_user_id===t.currentUserId?"You: ":"")+last.body):"Conversation started";
+    const unread=!!(last&&last.recipient_user_id===t.currentUserId&&!last.read_at);
+    return '<button type="button" class="messages-thread'+(t.id===activeConversationId?" active":"")+'" data-conversation="'+escMsg(t.id)+'" data-person="'+escMsg(person)+'"><span class="thread-avatar">'+escMsg(t.other?.avatar||"👤")+'</span><span class="thread-copy"><b>'+escMsg(person)+'</b><small>'+escMsg(preview)+'</small></span><span class="thread-meta"><time>'+escMsg(messageTime(last?.created_at||t.last_message_at))+'</time>'+(unread?'<i>NEW</i>':'')+'</span></button>';
+   }).join("");
+   threadList.querySelectorAll(".messages-thread").forEach(button=>button.addEventListener("click",()=>openConversationById(button.dataset.conversation,button.dataset.person)));
   }
   async function renderMessageInbox(){
-   activeConversationId="";
-   if(!backend()){messageStatus("Connecting to Godhead…");return}
-   try{
-    const threads=await backend().listInbox();
-    if(!threads.length){msgContent.innerHTML='<div class="messages-empty"><span>✉</span><b>No private messages</b><p>Your private conversations will appear here. Notifications are kept separately.</p></div>';return}
-    msgContent.innerHTML='<div class="messages-thread-list">'+threads.map(t=>{
-     const person=t.other?.display_name||"Godhead member",last=t.lastMessage;
-     const preview=last?(last.sender_user_id===t.owner_user_id?"You: ":"")+last.body:"Conversation started";
-     return '<button type="button" class="messages-thread" data-conversation="'+escMsg(t.id)+'" data-person="'+escMsg(person)+'"><span class="thread-avatar">'+escMsg(t.other?.avatar||"👤")+'</span><span><b>'+escMsg(person)+'</b><small>'+escMsg(preview)+'</small></span><i>'+(last&&!last.read_at&&last.recipient_user_id?"NEW":"OPEN")+'</i></button>';
-    }).join("")+'</div>';
-    msgContent.querySelectorAll(".messages-thread").forEach(b=>b.addEventListener("click",()=>openConversationById(b.dataset.conversation,b.dataset.person)));
-   }catch(error){messageStatus(error.message||"Unable to load messages.")}
-  }
-  async function openConversationById(id,person){
-   activeConversationId=id;
+   if(!backend()){messageStatus("Connecting to Godhead…");return;}
    try{
     const user=await backend().getUser();
-    window.godheadCurrentUserId=user?.id||"";
+    if(!user){messageStatus("Sign in to use messages.","Your private conversations will appear here after you sign in.");return;}
+    inboxCache=await backend().listInbox();
+    inboxCache=inboxCache.map(t=>({...t,currentUserId:user.id})).sort((a,b)=>new Date(b.lastMessage?.created_at||b.last_message_at||b.created_at||0)-new Date(a.lastMessage?.created_at||a.last_message_at||a.created_at||0));
+    renderThreadList();
+    if(activeConversationId){
+     const active=inboxCache.find(t=>t.id===activeConversationId);
+     if(active){activeConversationPerson=active.other?.display_name||activeConversationPerson;return;}
+     activeConversationId="";activeConversationPerson="";
+    }
+    msgContent.innerHTML='<div class="messages-chat-empty"><span>✉</span><b>Your conversations</b><p>Select a person from your chats to read and send private messages.</p></div>';
+   }catch(error){messageStatus(error.message||"Unable to load messages.");}
+  }
+  async function openConversationById(id,person){
+   activeConversationId=id;activeConversationPerson=person||"Godhead member";renderThreadList();
+   msgContent.innerHTML='<div class="messages-chat-empty"><span>◌</span><b>Opening conversation…</b><p>Loading your private messages.</p></div>';
+   try{
+    const user=await backend().getUser();
+    if(!user)throw new Error("Sign in to use private messages.");
+    window.godheadCurrentUserId=user.id;
     const messages=await backend().getConversationMessages(id);
     await backend().markConversationRead(id);
-    msgContent.innerHTML='<div class="conversation-head"><button type="button" class="conversation-back">←</button><div><b>'+escMsg(person)+'</b><small>GODHEAD · PRIVATE CONVERSATION</small></div></div><div class="conversation-messages">'+(messages.map(m=>'<div class="message-bubble '+(m.sender_user_id===window.godheadCurrentUserId?"mine":"theirs")+'">'+escMsg(m.body)+'</div>').join("")||'<div class="messages-empty compact"><b>No messages yet</b><p>Start your private conversation.</p></div>')+'</div><form class="message-compose"><input name="message" maxlength="4000" placeholder="Write a private message…" autocomplete="off" required><button type="submit">SEND</button></form>';
-    msgContent.querySelector(".conversation-back").addEventListener("click",renderMessageInbox);
+    msgContent.innerHTML='<header class="conversation-head"><span class="conversation-avatar">'+escMsg(inboxCache.find(t=>t.id===id)?.other?.avatar||"👤")+'</span><div><b>'+escMsg(activeConversationPerson)+'</b><small>PRIVATE CONVERSATION</small></div><span class="conversation-secure">PRIVATE</span></header><div class="conversation-messages">'+(messages.map(m=>'<div class="message-line '+(m.sender_user_id===user.id?"mine":"theirs")+'"><div class="message-bubble">'+escMsg(m.body)+'</div><time>'+escMsg(messageTime(m.created_at))+'</time></div>').join("")||'<div class="messages-chat-empty compact"><b>No messages yet</b><p>Send the first message to start this conversation.</p></div>')+'</div><form class="message-compose"><input name="message" maxlength="4000" placeholder="Write a message…" autocomplete="off" required><button type="submit" aria-label="Send message">➤</button></form>';
+    renderThreadList();
     msgContent.querySelector(".message-compose").addEventListener("submit",async e=>{
      e.preventDefault();const field=e.currentTarget.elements.message,text=field.value.trim();if(!text)return;
      const send=e.currentTarget.querySelector("button");send.disabled=true;
-     try{await backend().sendMessage(id,text);await openConversationById(id,person)}
+     try{await backend().sendMessage(id,text);await openConversationById(id,activeConversationPerson);await renderMessageInbox();}
      catch(error){send.disabled=false;field.placeholder=error.message||"Message could not be sent";}
     });
     const scroller=msgContent.querySelector(".conversation-messages");if(scroller)scroller.scrollTop=scroller.scrollHeight;
     refreshGodheadBadges();
-   }catch(error){messageStatus(error.message||"Unable to open this conversation.")}
+   }catch(error){msgContent.innerHTML='<div class="messages-chat-empty"><span>!</span><b>Could not open this chat</b><p>'+escMsg(error.message||"Please try again.")+'</p><button type="button" class="messages-retry">RETRY</button></div>';msgContent.querySelector(".messages-retry")?.addEventListener("click",()=>openConversationById(id,activeConversationPerson));}
   }
   async function openConversation(person){
-   if(!backend()){messageStatus("Godhead is still connecting. Please try again.");messagesLayer.classList.add("open");return}
    messagesLayer.classList.add("open");
-   try{const result=await backend().openConversation(person);await openConversationById(result.conversation.id,person)}
-   catch(error){messageStatus(error.message||"Unable to start this conversation.")}
+   if(!backend()){messageStatus("Connecting to Godhead…");return;}
+   try{
+    const result=await backend().openConversation(person);
+    activeConversationId=result.conversation.id;activeConversationPerson=person;
+    await renderMessageInbox();
+    await openConversationById(result.conversation.id,person);
+   }catch(error){messageStatus(error.message||"Unable to start this conversation.");}
   }
   async function refreshGodheadBadges(){
    let counts={messages:0,notifications:0};
