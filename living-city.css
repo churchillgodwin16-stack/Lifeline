@@ -1354,3 +1354,7 @@ body.view-home .city-back-explore{display:inline-flex}
   content:"";position:absolute;z-index:-1;left:2%;right:2%;bottom:0;height:8%;
   border-radius:50%;background:radial-gradient(ellipse,#071c20aa,transparent 72%);
 }
+
+/* Keep the final city's name visible without changing its established map coordinate. */
+#exploreWorld .city-node.edge-bottom .city-name{top:-19px!important;bottom:auto!important}
+@media(max-width:620px){#exploreWorld .city-node.edge-bottom .city-name{top:-17px!important;bottom:auto!important}}
