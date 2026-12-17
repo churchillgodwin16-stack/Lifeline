@@ -332,6 +332,22 @@ window.godheadBackend = {
     const { error } = await supabase.from("godhead_notifications").update({read_at:new Date().toISOString()})
       .eq("recipient_user_id",user.id).is("read_at",null);
     if (error) throw error;
+  },
+  async getSettings() {
+    const user = await this.getUser();
+    if (!user) return null;
+    const { data, error } = await supabase.from("godhead_settings").select("preferences").eq("user_id",user.id).maybeSingle();
+    if (error) throw error;
+    return data?.preferences || {};
+  },
+  async saveSettings(preferences) {
+    const user = await this.getUser();
+    if (!user) throw new Error("Sign in to sync your settings.");
+    const { error } = await supabase.from("godhead_settings").upsert({
+      user_id:user.id, preferences, updated_at:new Date().toISOString()
+    }, {onConflict:"user_id"});
+    if (error) throw error;
+    return true;
   }
 };
 
