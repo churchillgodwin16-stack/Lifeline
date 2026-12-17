@@ -128,7 +128,7 @@
    const item=items.find(x=>x.city===node.dataset.city);
    badge.classList.toggle("loss",!!item&&item.kind==="loss");
    badge.querySelector(".activity-avatar").textContent=item?.avatar||"·";
-   badge.querySelector("b").textContent=item?(item.kind==="gain"?"+":"−")+fullLP(item.amount):"NO NEW ACTIVITY";
+   badge.querySelector("b").textContent=item?(item.amount?(item.kind==="gain"?"+":"−")+fullLP(item.amount):"COMPLETED"):"NO NEW ACTIVITY";
    badge.title=item?item.title+" · "+node.dataset.city:"No recent city activity";
    badge.onclick=e=>{e.stopPropagation();if(item)openMember(item)};
    badge.style.cursor=item?"pointer":"default";
