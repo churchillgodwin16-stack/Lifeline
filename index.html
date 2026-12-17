@@ -376,7 +376,7 @@ function openMission(itemId){
 function syncCityNotice(){
  const available=availableDailyItems(),active=available.length>0;
  $("worldAlert").style.display=active?"block":"none";$("homeAlert").style.display=active?"block":"none";
- $("notificationsBtn").innerHTML=active?'♧<i class="ping"></i>':'♧';
+ const noticeButton=$("notificationsBtn"),unreadBadge=noticeButton.querySelector(".godhead-unread");noticeButton.innerHTML=active?'♧<i class="ping"></i>':'♧';if(unreadBadge)noticeButton.appendChild(unreadBadge);
  const cards=available.map(item=>'<article class="city-feed-item daily-board-item" data-daily-item="'+item.id+'"><span class="member-avatar">'+item.icon+'</span><div><b>'+item.title+'</b><small>'+item.kind+' · Available now</small></div><strong class="member-lp">OPEN</strong></article>').join("");
  // Keep the personal activity board mounted. The city-activity script owns
  // this element; replacing homeEvents.innerHTML used to erase it every 30s.
@@ -387,8 +387,7 @@ function syncCityNotice(){
  const hasPersonalEvents=!!personalBoard&&!personalBoard.hidden&&personalBoard.childElementCount>0;
  homeEvents.style.display=active||hasPersonalEvents?"flex":"none";
  homeEvents.querySelectorAll("[data-daily-item]").forEach(el=>el.addEventListener("click",()=>openMission(el.dataset.dailyItem)));
- $("drawerItems").innerHTML=cards||'<p>No active rewards, challenges or check-ins right now.</p>';
- $("drawerItems").querySelectorAll("[data-daily-item]").forEach(el=>el.addEventListener("click",()=>{$("notificationDrawer").classList.remove("open");openMission(el.dataset.dailyItem)}));
+ refreshNotifications();
 }
 function completeMission(){
  const item=activeMission;if(!item||!itemIsAvailable(item))return;
