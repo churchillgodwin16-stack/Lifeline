@@ -124,6 +124,7 @@ function installAccountPanel() {
       if (ownName && profile.display_name) ownName.textContent = profile.display_name;
       const avatarButton = $(".own-avatar-large");
       if (avatarButton && profile.avatar) avatarButton.textContent = profile.avatar;
+      window.godheadBackend.subscribeToUpdates(update=>window.dispatchEvent(new CustomEvent("godhead:realtime-update",{detail:update})));
       window.dispatchEvent(new CustomEvent("godhead:auth-ready"));
     } catch (error) {
       setStatus("Account connected, but profile sync needs attention: " + (error.message || "Unknown error"));
@@ -214,8 +215,17 @@ function installAccountPanel() {
   });
 }
 
+let godheadRealtimeChannel = null;
 window.godheadBackend = {
   supabase,
+  subscribeToUpdates(callback) {
+    if (godheadRealtimeChannel) supabase.removeChannel(godheadRealtimeChannel);
+    godheadRealtimeChannel = supabase.channel("godhead-member-updates")
+      .on("postgres_changes",{event:"*",schema:"public",table:"godhead_messages"},payload=>callback?.({type:"message",payload}))
+      .on("postgres_changes",{event:"*",schema:"public",table:"godhead_notifications"},payload=>callback?.({type:"notification",payload}))
+      .subscribe();
+    return godheadRealtimeChannel;
+  },
   async getUser() {
     const { data, error } = await supabase.auth.getUser();
     if (error) throw error;
