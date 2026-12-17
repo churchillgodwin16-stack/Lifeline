@@ -17,7 +17,10 @@
  function buildingHTML(i,kind="home"){
   const heights=[44,68,54,82,37,61,73,48,88,56,40,76],widths=[48,57,42,62,50,54,45,58,52,43,61,48],roof=["flat","crown","slant","terrace","dome","flat"];
   const h=heights[i%heights.length],w=widths[(i*3)%widths.length];
-  return '<i class="real-building roof-'+roof[i%roof.length]+'" style="--bh:'+h+'%;--bw:'+w+'%;--bi:'+i+'"><b class="roofline"></b><b class="facade"></b><b class="side"></b><b class="windows"></b></i>';
+  const c=current(),rank=c.level,scale=[.72,.78,.84,.91,1,1.12,1.26][rank-1]||1;
+  const varied=[.82,1.08,.94,1.18,.76,1.02,1.12,.88,1.24,.98,.8,1.06][i%12];
+  const shape=roof[(i+rank*2)%roof.length];
+  return '<i class="real-building roof-'+shape+'" style="--bh:'+Math.round(h*scale*varied)+'%;--bw:'+Math.round(w*(rank>=5?1.04:1))+'%;--bi:'+i+';--tower-scale:'+scale+'"><b class="roofline"></b><b class="facade"></b><b class="side"></b><b class="windows"></b></i>';
  }
  function makeHomeScene(){
   const c=current(),colors=palette[c.kind]||palette.origin;
@@ -40,6 +43,7 @@
   scene.style.setProperty("--city-rank",String(c.level));
   scene.style.setProperty("--city-light-intensity",String(0.72+c.level*0.11));
   scene.style.setProperty("--city-accent",c.accent);
+  scene.style.setProperty("--city-metal",(["#d8c8a0","#a7b2b8","#956c42","#b9c7c9","#b47a48","#759c7b","#f0c65f"][c.level-1]));
   const heading=$("homeCityName");if(heading)heading.textContent=c.name;
   const over=document.querySelector(".home-heading .overline");if(over)over.textContent="LEVEL "+c.level+" · "+c.tag;
   const para=document.querySelector(".home-heading p");if(para)para.textContent=c.desc+" This is your home territory; its private member spaces belong to you.";
@@ -55,7 +59,7 @@
  
  function miniExploreScene(c){
   const col=palette[c.kind]||palette.origin;
-  const roofs=["flat","spire","terrace","crown","dome","flat","slant","spire","terrace","crown","flat"];
+  const roofs=c.level>=7?["crown","spire","crown","dome","spire","terrace","crown","spire","dome","crown","spire"]:c.level>=6?["spire","crown","terrace","spire","dome","crown","spire","terrace","crown","spire","flat"]:c.level>=5?["crown","spire","terrace","flat","spire","dome","crown","flat","spire","terrace","flat"]:["flat","spire","terrace","crown","dome","flat","slant","spire","terrace","crown","flat"];
   const buildings=Array.from({length:11},(_,i)=>'<i class="mini-building mb-'+i+' roof-'+roofs[i]+'"><b class="mini-face"></b><b class="mini-side"></b><b class="mini-roof"></b><b class="mini-windows"></b></i>').join("");
   const skyline=c.kind==="origin"?"a welcoming low-rise city with a growing skyline":c.kind==="green"?"a garden city of varied residential towers":c.kind==="amber"?"a grand city of stone arcades and civic towers":c.kind==="blue"?"a modern glass city with tall waterfront towers":c.kind==="sun"?"a monumental sunlit capital":c.kind==="sky"?"a prestigious skyline of elevated towers":"the highest city with a monumental crown skyline";
   return '<div class="mini-world style-'+c.kind+'" data-city-style="'+c.kind+'" aria-label="'+esc(skyline)+'" data-city-level="'+c.level+'" style="--mini-a:'+col[0]+';--mini-b:'+col[1]+';--mini-c:'+col[2]+'"><div class="mini-sky"></div><div class="mini-city-haze"></div><div class="mini-buildings">'+buildings+'</div><div class="mini-city-lights"></div><div class="mini-landmark"></div></div>';
