@@ -118,9 +118,33 @@
  ];
  const pulseAvatars=["🧑🏽‍🚀","👩🏻","🧔🏾","🧑🏼‍🎤","👩🏾‍🦱","🧑🏻","👨🏽‍🦰","👩🏼‍🚀","🧑🏿","👩🏽‍💼","👨🏾‍🎨","🧑🏾‍💻"];
  const fullLP=n=>Math.floor(n).toLocaleString("en-US")+" LP";
- const activityKey="lifeline-city-activity-queue-v3"; // discard legacy demo events that exceeded the agreed 50m LP ceiling
+ const activityKey="lifeline-city-activity-queue-v3"; // legacy city activity queue
  const cityNames=["Haven City","Verdant Rise","Sky Palace","Amber Quarter","Azure Heights","Solstice","Heaven"];
  const activityQueues=(()=>{try{return JSON.parse(localStorage.getItem(activityKey)||"{}")}catch(e){return {}}})();
+ const personalEventKey="lifeline-personal-city-events-v1",ownerKey="lifeline-local-test-owner-v1";
+ const localOwnerId=(()=>{try{let id=localStorage.getItem(ownerKey);if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"local-"+Date.now()+"-"+Math.random().toString(36).slice(2);localStorage.setItem(ownerKey,id)}return id}catch(e){return "local-device-owner"} })();
+ const readPersonalEvents=()=>{try{return JSON.parse(localStorage.getItem(personalEventKey)||"[]")}catch(e){return []}};
+ const savePersonalEvents=items=>{try{localStorage.setItem(personalEventKey,JSON.stringify(items.slice(-12)))}catch(e){}};
+ const personalHomeSky=document.querySelector("#homeCity .home-sky");
+ let homeEventBadge=personalHomeSky?.querySelector(".personal-city-event");
+ if(personalHomeSky&&!homeEventBadge){homeEventBadge=document.createElement("div");homeEventBadge.className="personal-city-event";homeEventBadge.setAttribute("aria-live","polite");personalHomeSky.appendChild(homeEventBadge)}
+ function paintPersonalCityEvent(){
+  const now=Date.now(),items=readPersonalEvents().filter(item=>item.ownerId===localOwnerId&&Number(item.expiresAt)>now);
+  savePersonalEvents(items);
+  const active=items.slice().sort((a,b)=>b.createdAt-a.createdAt)[0]||null;
+  if(homeEventBadge){
+   homeEventBadge.hidden=!active||active.city!==current().name;
+   if(active){homeEventBadge.innerHTML="";const icon=document.createElement("span"),copy=document.createElement("span"),heading=document.createElement("b"),detail=document.createElement("small");icon.className="personal-event-icon";icon.textContent=active.emoji||"✨";heading.textContent=active.title||"City activity";detail.textContent=(active.change||"Your event is recorded")+" · "+active.city;copy.append(heading,detail);homeEventBadge.append(icon,copy)}
+  }
+  map.querySelectorAll(".city-node").forEach(node=>{
+   let badge=node.querySelector(".personal-event-node");
+   if(!badge){badge=document.createElement("span");badge.className="personal-event-node";node.appendChild(badge)}
+   const visible=!!active&&active.city===node.dataset.city;
+   badge.hidden=!visible;
+   if(visible){badge.textContent=(active.emoji||"✨")+" "+(active.change||"COMPLETED");badge.title=active.title||"Your personal city event"}
+  });
+ }
+
  const activeCityItems={};
  const saveCityQueues=()=>{try{localStorage.setItem(activityKey,JSON.stringify(activityQueues))}catch(e){}};
  const activityDuration=item=>item.amount>=10000000?15000:item.amount>=1000000?11000:6500;
@@ -151,17 +175,18 @@
   if(!event)return;
   const destinations=[...new Set([...(Array.isArray(event.cities)?event.cities:[]),event.city,event.fromCity,event.toCity].filter(city=>cityNames.includes(city)))];
   if(!destinations.length)return;
-  const stamp=event.date||new Date().toISOString();
-  destinations.forEach(city=>{
-   const movement=event.fromCity&&event.toCity;
-   const title=movement?(city===event.fromCity?(event.movement==="descent"?"DEMOTED FROM ":"PROMOTED FROM ")+event.fromCity:(event.movement==="descent"?"DEMOTED TO ":"PROMOTED TO ")+event.toCity):(event.title||"City activity");
-   const item={...event,city,title,date:stamp,cities:undefined,fromCity:undefined,toCity:undefined};
-   (activityQueues[city]||(activityQueues[city]=[])).push(item);
+  const movement=event.fromCity&&event.toCity,city=movement?event.toCity:(event.city||destinations[0]);
+  const title=movement?(event.movement==="descent"?"City change into ":"Arrival in ")+event.toCity:(event.title||"City activity");
+  const item={...event,ownerId:localOwnerId,eventId:"event-"+Date.now()+"-"+Math.random().toString(36).slice(2),city,title,emoji:event.emoji||(movement?(event.movement==="descent"?"↘":"🏆"):(event.kind==="loss"?"⚠️":"✨")),createdAt:Date.now(),expiresAt:Date.now()+60000};
+  const items=readPersonalEvents().filter(x=>Number(x.expiresAt)>Date.now());items.push(item);savePersonalEvents(items);
+  destinations.forEach(destination=>{
+   const legacy={...event,city:destination,title,date:event.date||new Date().toISOString(),cities:undefined,fromCity:undefined,toCity:undefined};
+   (activityQueues[destination]||(activityQueues[destination]=[])).push(legacy);
   });
-  saveCityQueues();paintCityActivity();
+  saveCityQueues();paintCityActivity();paintPersonalCityEvent();
  };
- function pulseExploreCities(){if(!document.hidden&&document.body.classList.contains("view-explore"))paintCityActivity()}
- const pulseTimer=setInterval(pulseExploreCities,250);
+ function pulseExploreCities(){if(!document.hidden){paintPersonalCityEvent();if(document.body.classList.contains("view-explore"))paintCityActivity()}}
+ const pulseTimer=setInterval(pulseExploreCities,500);
  const explorer=document.createElement("div");explorer.className="city-explorer-overlay";explorer.id="cityExplorer";
  explorer.innerHTML='<section class="city-explorer"><button class="explorer-close" aria-label="Close city explorer">×</button><div class="explorer-kicker">LIFELINE · CITY DISCOVERY</div><h2 class="explorer-city-name">City</h2><p class="explorer-description"></p><div class="explorer-scene-wrap"><div class="explorer-scene"></div><div class="explorer-zoom"><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="1" aria-label="Zoom in">+</button></div><div class="explorer-depth">CITY OVERVIEW · ZOOM TO REVEAL DISTRICTS</div></div><div class="explorer-layer-title">DISCOVER THIS CITY</div><div class="explorer-districts"></div><div class="explorer-leaders"><div><b>CITY LEADERS</b><small>PUBLIC RANKING · SAMPLE DATA</small></div><div class="leader-row"><span>👑</span><b class="leader-name"></b><strong class="leader-score"></strong></div><p class="explorer-threshold"></p></div><div class="explorer-access"></div></section>';
  document.body.appendChild(explorer);
@@ -351,7 +376,7 @@
   try{localStorage.setItem(ownAvatarKey,chosen);if(name)localStorage.setItem(ownNameKey,name);else localStorage.removeItem(ownNameKey)}catch(e){}
   avatarTrigger.textContent=chosen;ownProfile.querySelector(".own-profile-name").textContent=name||"Your profile";ownProfile.classList.remove("open");
  });
- makeHomeScene();layoutExplore();paintCityActivity();renderFeed();
+ makeHomeScene();layoutExplore();paintCityActivity();paintPersonalCityEvent();renderFeed();
  // Explore nodes use percentage positioning and responsive CSS; rebuilding the whole
  // city map on every resize caused expensive DOM churn during navigation and score updates.
  // Interactive districts: the city itself responds, not only its controls.
