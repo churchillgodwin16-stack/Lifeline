@@ -1095,3 +1095,19 @@ body.view-home .city-back-explore{display:inline-flex}
  #exploreWorld .city-node.current{width:clamp(112px,35vw,138px)!important;height:108px!important}
  #exploreWorld .city-node .mini-buildings{inset:7% 2% 9%!important}
 }
+
+
+/* User-requested cleanup: no green marker strokes over city fronts and no frame around current city. */
+#exploreWorld .city-node,
+#exploreWorld .city-node.current,
+#exploreWorld .city-node.current:before,
+#exploreWorld .city-node.current:after{
+ outline:0!important;border:0!important;box-shadow:none!important;
+}
+#exploreWorld .city-node.current{background:transparent!important}
+#exploreWorld .city-node.current .mini-world,
+#exploreWorld .city-node.current .mini-foreground{
+ outline:0!important;border:0!important;box-shadow:none!important;
+}
+#exploreWorld .city-node.current:before,
+#exploreWorld .city-node.current:after{content:none!important;display:none!important}
