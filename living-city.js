@@ -136,7 +136,9 @@
   // including events created before the member last changed their avatar.
   items.forEach(item=>{item.avatar=selectedAvatar});
   savePersonalEvents(items);
-  const activeCity=current().name;
+  // The step outcome is recorded just before the main page refreshes its city label.
+  // Use the newest personal event city as the live home city during that brief transition.
+  const activeCity=items.slice().sort((a,b)=>b.createdAt-a.createdAt)[0]?.city||current().name;
   const homeItems=items.filter(item=>item.city===activeCity).sort((a,b)=>b.createdAt-a.createdAt).slice(0,4);
   if(homeEventBoard){
    homeEventBoard.replaceChildren();
