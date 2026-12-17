@@ -116,6 +116,76 @@ linear-gradient(165deg,#173c48 0%,#102e3a 48%,#0a202c 100%)}
 .lifeline-messages-overlay{z-index:230!important}
 #homeCity .city-live-reaction{pointer-events:auto!important;cursor:pointer!important}
 #homeCity .city-live-reactions{pointer-events:none!important}
+
+/* Godhead private messaging workspace */
+.lifeline-messages-overlay{padding:8px!important}
+.lifeline-messages-card{display:flex!important;flex-direction:column!important;width:min(1120px,100%)!important;height:min(92dvh,900px)!important;max-height:92dvh!important;overflow:hidden!important;border:1px solid #83cbb855!important;border-radius:22px!important;background:linear-gradient(145deg,#102e36,#071b25)!important;box-shadow:0 28px 90px #000b!important;color:#eff8f5!important}
+.messages-main-header{flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:15px 18px!important;border-bottom:1px solid #8bd6bc2b!important;background:#0b2630!important}
+.messages-main-header small{display:block!important;color:#8dd9bd!important;font-size:9px!important;letter-spacing:2px!important;font-weight:800!important}
+.messages-main-header h2{margin:3px 0 0!important;color:#f3faf7!important;font-size:22px!important}
+.messages-close{width:36px!important;height:36px!important;border:1px solid #8bd6bc55!important;border-radius:50%!important;background:#153943!important;color:#fff!important;font-size:24px!important}
+.messages-workspace{display:grid!important;grid-template-columns:minmax(145px,34%) minmax(0,1fr)!important;flex:1 1 auto!important;min-height:0!important}
+.messages-sidebar{display:flex!important;flex-direction:column!important;min-width:0!important;min-height:0!important;border-right:1px solid #8bd6bc2b!important;background:#0b222b!important}
+.messages-sidebar-title{display:flex!important;flex-direction:column!important;gap:3px!important;padding:13px 12px 10px!important;border-bottom:1px solid #8bd6bc20!important}
+.messages-sidebar-title b{font-size:11px!important;letter-spacing:1.5px!important;color:#dff7ec!important}
+.messages-sidebar-title small{font-size:10px!important;color:#87aaa2!important}
+.messages-thread-list{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+.messages-thread{display:flex!important;align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;padding:11px 9px!important;border:0!important;border-bottom:1px solid #8bd6bc16!important;background:transparent!important;color:#edf7f3!important;text-align:left!important}
+.messages-thread.active{background:#17413e!important;box-shadow:inset 3px 0 #8edbb9!important}
+.thread-avatar,.conversation-avatar{display:grid!important;place-items:center!important;flex:0 0 34px!important;width:34px!important;height:34px!important;border:1px solid #8bd6bc44!important;border-radius:50%!important;background:#173b42!important;font-size:18px!important}
+.thread-copy{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-width:0!important;gap:4px!important}
+.thread-copy b{overflow:hidden!important;color:#f3faf7!important;font-size:11px!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.thread-copy small{display:block!important;overflow:hidden!important;color:#9bb9b0!important;font-size:9px!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.thread-meta{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:flex-end!important;gap:5px!important}
+.thread-meta time{font-size:8px!important;color:#8ca9a1!important;white-space:nowrap!important}
+.thread-meta i{padding:2px 5px!important;border-radius:8px!important;background:#b74d52!important;color:white!important;font-size:7px!important;font-style:normal!important;font-weight:800!important}
+.messages-loading{display:flex!important;flex-direction:column!important;align-items:center!important;gap:9px!important;padding:25px 10px!important;color:#b5cec5!important;font-size:11px!important;text-align:center!important}
+.messages-loading span{font-size:24px!important}
+.messages-loading small{color:#8daaa1!important;font-size:9px!important;line-height:1.5!important}
+.messages-chat-pane{display:flex!important;flex-direction:column!important;min-width:0!important;min-height:0!important;background:radial-gradient(ellipse at 50% 0%,#1b4140 0%,#0b222b 65%)!important}
+.messages-chat-empty{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:10px!important;padding:20px!important;color:#a9c4ba!important;text-align:center!important}
+.messages-chat-empty>span{display:grid!important;place-items:center!important;width:48px!important;height:48px!important;border:1px solid #8bd6bc55!important;border-radius:50%!important;color:#a9e6c8!important;font-size:23px!important}
+.messages-chat-empty b{color:#eef8f3!important;font-size:14px!important}
+.messages-chat-empty p{max-width:260px!important;margin:0!important;color:#a1bdb3!important;font-size:11px!important;line-height:1.55!important}
+.messages-chat-empty.compact{flex:1 1 auto!important}
+.conversation-head{display:flex!important;align-items:center!important;gap:9px!important;flex:0 0 auto!important;padding:11px 12px!important;border-bottom:1px solid #8bd6bc25!important;background:#102e36!important}
+.conversation-head>div{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-width:0!important;gap:3px!important}
+.conversation-head b{overflow:hidden!important;color:#f1faf5!important;font-size:12px!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.conversation-head small{color:#8fb9a8!important;font-size:8px!important;letter-spacing:1px!important}
+.conversation-secure{color:#9bd8b8!important;font-size:8px!important;font-weight:800!important;letter-spacing:1px!important}
+.conversation-messages{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;gap:11px!important;min-height:0!important;overflow-y:auto!important;padding:14px 10px!important;overscroll-behavior:contain!important}
+.message-line{display:flex!important;flex-direction:column!important;align-items:flex-start!important;max-width:94%!important;gap:3px!important}
+.message-line.mine{align-self:flex-end!important;align-items:flex-end!important}
+.message-bubble{max-width:100%!important;padding:9px 11px!important;border:1px solid #8bd6bc30!important;border-radius:14px 14px 14px 4px!important;background:#173943!important;color:#f0f8f4!important;font-size:11px!important;line-height:1.5!important;overflow-wrap:anywhere!important;white-space:pre-wrap!important}
+.message-line.mine .message-bubble{border-color:#77c9a755!important;border-radius:14px 14px 4px 14px!important;background:#205b4d!important}
+.message-line time{padding:0 4px!important;color:#8ba99e!important;font-size:8px!important}
+.message-compose{display:flex!important;flex:0 0 auto!important;align-items:center!important;gap:7px!important;padding:9px!important;border-top:1px solid #8bd6bc2b!important;background:#0a222b!important}
+.message-compose input{flex:1 1 auto!important;width:0!important;min-width:0!important;padding:11px 12px!important;border:1px solid #8bd6bc44!important;border-radius:20px!important;outline:none!important;background:#15353d!important;color:#f4faf7!important;font-size:11px!important}
+.message-compose input::placeholder{color:#92ada3!important}
+.message-compose button{display:grid!important;place-items:center!important;flex:0 0 36px!important;width:36px!important;height:36px!important;border:0!important;border-radius:50%!important;background:#86d4ae!important;color:#08251f!important;font-size:18px!important;font-weight:900!important}
+.message-compose button:disabled{opacity:.55!important}
+.messages-retry{margin-top:8px!important;padding:9px 13px!important;border:1px solid #8bd6bc66!important;border-radius:10px!important;background:#17463f!important;color:#d9f7e8!important;font-size:10px!important;font-weight:800!important}
+@media(max-width:520px){
+ .lifeline-messages-overlay{padding:5px!important}
+ .lifeline-messages-card{width:100%!important;height:94dvh!important;max-height:94dvh!important;border-radius:17px!important}
+ .messages-main-header{padding:12px 13px!important}
+ .messages-workspace{grid-template-columns:minmax(122px,36%) minmax(0,1fr)!important}
+ .messages-sidebar-title{padding:11px 8px 9px!important}
+ .messages-thread{gap:6px!important;padding:10px 6px!important}
+ .thread-avatar{flex-basis:29px!important;width:29px!important;height:29px!important;font-size:16px!important}
+ .thread-copy b{font-size:10px!important}
+ .thread-copy small{font-size:8px!important}
+ .thread-meta time{font-size:7px!important}
+ .conversation-head{gap:6px!important;padding:10px 7px!important}
+ .conversation-avatar{flex-basis:29px!important;width:29px!important;height:29px!important}
+ .conversation-head b{font-size:10px!important}
+ .conversation-secure{font-size:7px!important}
+ .conversation-messages{padding:10px 7px!important}
+ .message-bubble{padding:8px 9px!important;font-size:10px!important}
+ .message-compose{gap:5px!important;padding:7px!important}
+ .message-compose input{padding:10px 9px!important;font-size:10px!important}
+ .message-compose button{flex-basis:32px!important;width:32px!important;height:32px!important}
+}
 </style>
 <link rel="stylesheet" href="./living-city.css?v=43">
 </head>
@@ -419,4 +489,4 @@ $("missionClose").addEventListener("click",()=>{$("missionOverlay").classList.re
 let cityZoom=.78;function setCityZoom(){const scene=$("cityScene");if(scene)scene.style.transform="translate(-50%,-50%) rotateX(53deg) rotateZ(-37deg) scale("+cityZoom+")"}$("cityZoomIn").addEventListener("click",()=>{cityZoom=Math.min(1.12,cityZoom+.1);setCityZoom()});$("cityZoomOut").addEventListener("click",()=>{cityZoom=Math.max(.55,cityZoom-.1);setCityZoom()});$("cityDistricts").querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>{$("homeStatusText").textContent=btn.dataset.district.toUpperCase()+" · "+btn.dataset.info;$("homeStatusSub").textContent="MEMBER DISTRICT · HAVEN CITY"}));render();syncCityNotice();
 document.querySelectorAll(".city").forEach(c=>c.addEventListener("click",()=>{const t=document.querySelector(".toast");if(c.dataset.city===cityFor(lp)){showView("home");t.textContent="WELCOME HOME · "+c.dataset.city.toUpperCase()+" · FULL MEMBER ACCESS"}else{t.textContent="CITY RESTRICTED · "+c.dataset.city.toUpperCase()+" · PUBLIC OVERVIEW ONLY"}setTimeout(()=>t.textContent="A WORLD IN MOTION · CONNECTED JOURNEYS",3000)}));
 })();
-</script><script src="./living-city.js?v=46"></script><script type="module" src="./godhead-backend.js?v=2"></script></body></html>
+</script><script src="./living-city.js?v=47"></script><script type="module" src="./godhead-backend.js?v=2"></script></body></html>
