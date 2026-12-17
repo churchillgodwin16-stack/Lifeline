@@ -345,7 +345,7 @@
    try{const result=await window.godheadBackend.createRelationship(person,"connection");button.textContent=result.status==="accepted"?"CONNECTED ✓":"REQUEST SENT ✓";profile.querySelector(".profile-milestone").textContent=result.status==="accepted"?"You are connected.":"Your connection request has been sent to "+person+"."}
    catch(error){profile.querySelector(".profile-milestone").textContent=error.message||"Sign in to send a connection request.";button.disabled=false}
   });
-  profile.querySelector(".message-player").addEventListener("click",()=>{const person=profile.querySelector("h2").textContent;openConversation(person)});
+  profile.querySelector(".message-player").addEventListener("click",()=>{const person=profile.querySelector("h2").textContent;profile.classList.remove("open");window.openGodheadMessages(person)});
  const activity=[
   ["🏆","Challenge completed",0,"Just now"],["✨","Milestone reached",1,"2 min ago"],["🌟","Opportunity claimed",2,"5 min ago"],["💪","Journey continues",3,"8 min ago"],["🚀","Progress update",0,"12 min ago"]
  ];
@@ -367,12 +367,13 @@
 
  // Private one-to-one messaging: persistent conversation list beside the active chat.
   const messagesLayer=document.createElement("div");messagesLayer.className="lifeline-messages-overlay";messagesLayer.id="lifelineMessages";
-  messagesLayer.innerHTML='<section class="lifeline-messages-card"><header class="messages-main-header"><div><small>GODHEAD · PRIVATE</small><h2>Messages</h2></div><button type="button" class="messages-close" aria-label="Close messages">×</button></header><div class="messages-workspace"><aside class="messages-sidebar"><div class="messages-sidebar-title"><b>CHATS</b><small class="messages-chat-count">0 conversations</small></div><div class="messages-thread-list"><div class="messages-loading">Your conversations will appear here.</div></div></aside><section class="messages-chat-pane"><div class="messages-chat-empty"><span>✉</span><b>Your conversations</b><p>Select a person from your chats to read and send private messages.</p></div></section></div></section>';
+  messagesLayer.innerHTML='<section class="lifeline-messages-card"><header class="messages-main-header"><div><small>GODHEAD · PRIVATE</small><h2>Messages</h2></div><button type="button" class="messages-close" aria-label="Close messages">×</button></header><div class="messages-workspace"><aside class="messages-sidebar"><div class="messages-sidebar-title"><b>YOUR CHATS</b><small class="messages-chat-count">0 conversations</small><label class="messages-search-wrap"><span>⌕</span><input class="messages-search" type="search" placeholder="Find a conversation…" autocomplete="off" aria-label="Find a conversation"></label></div><div class="messages-thread-list"><div class="messages-loading">Your conversations will appear here.</div></div></aside><section class="messages-chat-pane"><div class="messages-chat-empty"><span>✉</span><b>Your conversations</b><p>Select a person from your chats to read and send private messages.</p></div></section></div></section>';
   document.body.appendChild(messagesLayer);
   const msgContent=messagesLayer.querySelector(".messages-chat-pane"),threadList=messagesLayer.querySelector(".messages-thread-list");
   let activeConversationId="",activeConversationPerson="",inboxCache=[];
   const escMsg=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const backend=()=>window.godheadBackend;
+  messagesLayer.querySelector(".messages-search")?.addEventListener("input",renderThreadList);
   const messageTime=value=>{if(!value)return "";const d=new Date(value);if(Number.isNaN(d.getTime()))return "";const today=new Date();return d.toDateString()===today.toDateString()?d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):d.toLocaleDateString([],{month:"short",day:"numeric"});};
   function messageStatus(title,detail){
    threadList.innerHTML='<div class="messages-loading">'+escMsg(title)+'</div>';
@@ -386,7 +387,8 @@
     const unread=!!(last&&last.recipient_user_id===t.currentUserId&&!last.read_at);
     return '<button type="button" class="messages-thread'+(t.id===activeConversationId?" active":"")+'" data-conversation="'+escMsg(t.id)+'" data-person="'+escMsg(person)+'"><span class="thread-avatar">'+escMsg(t.other?.avatar||"👤")+'</span><span class="thread-copy"><b>'+escMsg(person)+'</b><small>'+escMsg(preview)+'</small></span><span class="thread-meta"><time>'+escMsg(messageTime(last?.created_at||t.last_message_at))+'</time>'+(unread?'<i>NEW</i>':'')+'</span></button>';
    }).join("");
-   threadList.querySelectorAll(".messages-thread").forEach(button=>button.addEventListener("click",()=>openConversationById(button.dataset.conversation,button.dataset.person)));
+   const query=(messagesLayer.querySelector(".messages-search")?.value||"").trim().toLowerCase();
+   threadList.querySelectorAll(".messages-thread").forEach(button=>{const match=(button.dataset.person+" "+(button.querySelector(".thread-copy small")?.textContent||"")).toLowerCase().includes(query);button.hidden=!match;button.addEventListener("click",()=>openConversationById(button.dataset.conversation,button.dataset.person));});
   }
   async function renderMessageInbox(){
    if(!backend()){messageStatus("Connecting to Godhead…");return;}
@@ -435,6 +437,8 @@
     await openConversationById(result.conversation.id,person);
    }catch(error){messageStatus(error.message||"Unable to start this conversation.");}
   }
+  window.openGodheadMessages=person=>{document.querySelectorAll(".profile-overlay.open,.own-profile-overlay.open").forEach(layer=>layer.classList.remove("open"));document.querySelector("#notificationDrawer")?.classList.remove("open");messagesLayer.classList.add("open");if(person)openConversation(String(person));else renderMessageInbox();};
+  document.addEventListener("click",event=>{const trigger=event.target.closest("[data-message-to]");if(!trigger)return;event.preventDefault();const person=trigger.getAttribute("data-message-to");if(person)window.openGodheadMessages(person);});
   async function refreshGodheadBadges(){
    let counts={messages:0,notifications:0};
    try{if(backend())counts=await backend().getUnreadCounts()}catch(error){}
@@ -455,7 +459,7 @@
   });
   messagesLayer.querySelector(".messages-close").addEventListener("click",()=>messagesLayer.classList.remove("open"));
   messagesLayer.addEventListener("click",e=>{if(e.target===messagesLayer)messagesLayer.classList.remove("open")});
-  window.addEventListener("lifeline:open-messages",()=>{messagesLayer.classList.add("open");renderMessageInbox()});
+  window.addEventListener("lifeline:open-messages",event=>window.openGodheadMessages(event.detail?.person||""));
   const drawer=$("notificationDrawer"),menu=$("menuBtn");
  const avatarTrigger=document.createElement("button");avatarTrigger.className="icon own-avatar-trigger";avatarTrigger.type="button";avatarTrigger.title="Your profile";avatarTrigger.setAttribute("aria-label","Open your profile");avatarTrigger.textContent=readStore(ownAvatarKey,"🧑🏽");menu?.parentNode?.insertBefore(avatarTrigger,menu);
  if(drawer){const profileEntry=document.createElement("button");profileEntry.className="drawer-profile-entry";profileEntry.type="button";profileEntry.textContent="👤  OPEN MY PROFILE";drawer.appendChild(profileEntry);profileEntry.addEventListener("click",()=>{drawer.classList.remove("open");openOwnProfile()})}
