@@ -80,11 +80,6 @@
   cityData.forEach((c,i)=>{if(i!==activeIndex)slotByCity.set(i,remaining[next++]);});
   const pointByCity=new Map();
   slotByCity.forEach((slot,i)=>pointByCity.set(i,slots[slot]));
-  // Swap only the topmost and bottommost city positions: Heaven goes to the top,
-  // Verdant Rise goes to the bottom; Haven City remains fixed in the centre.
-  const verdantPoint=pointByCity.get(1), heavenPoint=pointByCity.get(6);
-  pointByCity.set(1,heavenPoint);pointByCity.set(6,verdantPoint);
-
   // No route strokes or dashed progression markers are drawn on the Explore city board.
 
   cityData.forEach((c,i)=>{
