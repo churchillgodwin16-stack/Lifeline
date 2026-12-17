@@ -65,27 +65,7 @@
   const pointByCity=new Map();
   slotByCity.forEach((slot,i)=>pointByCity.set(i,slots[slot]));
 
-  const routes=document.createElementNS("http://www.w3.org/2000/svg","svg");
-  routes.setAttribute("class","progression-routes");
-  routes.setAttribute("viewBox","0 0 1000 1000");
-  routes.setAttribute("preserveAspectRatio","none");
-  routes.setAttribute("aria-hidden","true");
-  cityData.slice(0,-1).forEach((city,i)=>{
-   const a=pointByCity.get(i),b=pointByCity.get(i+1);
-   const dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy)||1;
-   const ux=dx/dist,uy=dy/dist;
-   // Stop the connector before it reaches either city's visible building area.
-   const pad=10;
-   const x1=(a.x+ux*pad)*10,y1=(a.y+uy*pad)*10;
-   const x2=(b.x-ux*pad)*10,y2=(b.y-uy*pad)*10;
-   const bend=(i%2===0?1:-1)*65;
-   const d="M "+x1+" "+y1+" C "+(x1+bend)+" "+((y1+y2)/2)+" "+(x2-bend)+" "+((y1+y2)/2)+" "+x2+" "+y2;
-   const base=document.createElementNS("http://www.w3.org/2000/svg","path");
-   base.setAttribute("d",d);base.setAttribute("class","route-base");routes.appendChild(base);
-   const pulse=document.createElementNS("http://www.w3.org/2000/svg","path");
-   pulse.setAttribute("d",d);pulse.setAttribute("class","route-flash flash-"+i);routes.appendChild(pulse);
-  });
-  map.appendChild(routes);
+  // No route strokes or dashed progression markers are drawn on the Explore city board.
 
   cityData.forEach((c,i)=>{
    const point=pointByCity.get(i);
