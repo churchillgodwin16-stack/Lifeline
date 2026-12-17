@@ -79,7 +79,7 @@
    node.setAttribute("aria-label",c.name+", level "+c.level+
     (c.name===current().name?", your current city":", city preview"));
    node.style.left=point.x+"%";node.style.top=point.y+"%";
-   node.style.setProperty("--city-rank",String(c.level));
+   node.style.setProperty("--city-rank",String(c.level));\n   node.style.setProperty("--city-width",(88+c.level*10)+"px");\n   node.style.setProperty("--city-height",(76+c.level*7)+"px");\n   node.style.setProperty("--city-mobile-width",(78+c.level*9)+"px");\n   node.style.setProperty("--city-mobile-height",(70+c.level*6)+"px");
    node.innerHTML=miniScene(c)+'<span class="city-name">'+esc(c.name)+'</span>'+
     (c.name===current().name?'<span class="node-status">YOUR CITY</span>':'<span class="node-lock">🔒</span>');
    node.addEventListener("click",()=>{if(c.name===current().name){$("homeNav")?.click();return}openExplorer(c.name)});
