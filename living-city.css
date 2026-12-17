@@ -1049,23 +1049,22 @@ document.querySelectorAll(".city").forEach(c=>c.addEventListener("click",()=>{co
 #homeCity{position:relative}
 #homeCity .personal-city-events{
  position:absolute;z-index:9;left:14px;top:43%;transform:translateY(-50%);
- width:min(285px,54%);max-height:36%;overflow:auto;display:grid;gap:7px;
+ width:max-content;max-width:115px;max-height:36%;overflow:auto;display:grid;gap:2px;
  pointer-events:none;scrollbar-width:none;
 }
 #homeCity .personal-city-events[hidden]{display:none!important}
 #homeCity .personal-city-event{
- display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid #b9e8d477;
- border-radius:12px;background:linear-gradient(120deg,#102c2deF,#183d36ee);
- color:#f4fff9;box-shadow:0 7px 20px #06151c66;backdrop-filter:blur(9px);
+ display:inline-flex;align-items:center;gap:3px;width:max-content;max-width:115px;min-height:0;
+ padding:2px 4px;border:1px solid #a8e9ce;border-radius:20px;background:#082a2bed;
+ color:#b8f3d9;box-shadow:0 3px 12px #0008;backdrop-filter:none;
 }
-#homeCity .personal-event-avatar{font-size:23px;line-height:1;flex:none}
-#homeCity .personal-event-copy{min-width:0}
-#homeCity .personal-city-event b,#homeCity .personal-city-event small{display:block}
-#homeCity .personal-city-event b{font-size:10px;line-height:1.25;letter-spacing:.02em}
-#homeCity .personal-city-event small{margin-top:3px;font-size:9px;color:#c5e6d7;line-height:1.3}
-#homeCity .personal-city-event.loss{border-color:#ff9b9b99;background:linear-gradient(120deg,#3b2025ee,#281a25ee)}
-#homeCity .personal-city-event.major-hit{box-shadow:0 0 0 1px #f5d28a66,0 0 20px #f5d28a44,0 7px 20px #06151c66}
-#homeCity .personal-city-event.mega-hit{border-color:#ffe39b;box-shadow:0 0 0 2px #ffe39b66,0 0 34px #ffd77c99,0 7px 20px #06151c66}
+#homeCity .personal-event-avatar{font-size:12px;line-height:1;flex:none;width:auto;height:auto;background:transparent}
+#homeCity .personal-event-copy{display:none!important}
+#homeCity .personal-event-amount{display:block;font-size:9px;font-weight:800;line-height:1;white-space:nowrap;color:#a9f0d0}
+#homeCity .personal-city-event.loss{border-color:#ff9b9b99;background:#3b2025ee}
+#homeCity .personal-city-event.loss .personal-event-amount{color:#ff8b8b}
+#homeCity .personal-city-event.major-hit{box-shadow:0 0 15px #f5d28a88}
+#homeCity .personal-city-event.mega-hit{border-color:#ffe39b;box-shadow:0 0 25px #ffd77c}
 #exploreWorld .city-node .personal-event-node{
  position:absolute;z-index:28;left:50%;top:-42px;transform:translateX(-50%);
  display:grid;gap:3px;width:max-content;max-width:155px;pointer-events:none;
