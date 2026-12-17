@@ -124,6 +124,7 @@ function installAccountPanel() {
       if (ownName && profile.display_name) ownName.textContent = profile.display_name;
       const avatarButton = $(".own-avatar-large");
       if (avatarButton && profile.avatar) avatarButton.textContent = profile.avatar;
+      window.dispatchEvent(new CustomEvent("godhead:auth-ready"));
     } catch (error) {
       setStatus("Account connected, but profile sync needs attention: " + (error.message || "Unknown error"));
     }
