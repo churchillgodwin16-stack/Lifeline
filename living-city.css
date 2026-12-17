@@ -1290,3 +1290,67 @@ body.view-home .city-back-explore{display:inline-flex}
  #exploreWorld .city-node{width:calc(78px + var(--city-rank,1)*9px)!important;height:calc(70px + var(--city-rank,1)*6px)!important}
  #exploreWorld .city-node .city-name{font-size:7px!important;bottom:-17px!important}
 }
+
+
+/* Architectural depth: individual facades, side elevations, roof profiles and lit windows. */
+#exploreWorld .city-node .mini-buildings{perspective:700px!important;transform-style:preserve-3d!important}
+#exploreWorld .city-node .mini-building{
+  transform:rotateY(-8deg)!important;transform-style:preserve-3d!important;
+  border:0!important;overflow:visible!important;box-shadow:none!important;
+  background:transparent!important;clip-path:none!important;
+}
+#exploreWorld .city-node .mini-face{
+  position:absolute!important;inset:0!important;display:block!important;
+  border:1px solid #d5dfc488!important;
+  background:linear-gradient(90deg,#142d38 0%,var(--mini-a) 16%,var(--mini-c) 48%,var(--mini-b) 78%,#122c36 100%)!important;
+  box-shadow:inset 4px 0 7px #ffffff25,inset -5px 0 8px #06182177!important;
+}
+#exploreWorld .city-node .mini-side{
+  position:absolute!important;display:block!important;top:2px!important;right:-5px!important;
+  width:5px!important;height:calc(100% - 2px)!important;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--mini-b) 78%,#fff),#102b35)!important;
+  transform:skewY(34deg)!important;transform-origin:left top!important;
+}
+#exploreWorld .city-node .mini-roof{
+  position:absolute!important;display:block!important;left:-2px!important;right:-2px!important;top:-4px!important;
+  height:5px!important;background:linear-gradient(90deg,var(--mini-a),var(--mini-c),#e7e0bf)!important;
+  border:1px solid #e8e4cf99!important;
+}
+#exploreWorld .city-node .mini-windows{
+  position:absolute!important;display:block!important;inset:8% 12% 5%!important;
+  background:
+    repeating-linear-gradient(90deg,#ffe6b2 0 2px,transparent 2px 6px),
+    repeating-linear-gradient(180deg,transparent 0 7px,#ffe4a088 7px 9px)!important;
+  opacity:.76!important;filter:drop-shadow(0 0 3px var(--mini-c))!important;
+}
+#exploreWorld .city-node .mini-building.roof-spire .mini-roof{
+  left:18%!important;right:18%!important;top:-11px!important;height:12px!important;
+  clip-path:polygon(50% 0,100% 100%,0 100%)!important;
+}
+#exploreWorld .city-node .mini-building.roof-crown .mini-roof{
+  top:-8px!important;height:9px!important;
+  clip-path:polygon(0 100%,12% 0,28% 65%,43% 0,58% 65%,76% 0,100% 100%)!important;
+}
+#exploreWorld .city-node .mini-building.roof-terrace .mini-roof{
+  top:-7px!important;height:8px!important;
+  clip-path:polygon(0 100%,0 35%,34% 35%,34% 0,100% 0,100% 100%)!important;
+}
+#exploreWorld .city-node .mini-building.roof-dome .mini-roof{
+  top:-9px!important;height:10px!important;border-radius:70% 70% 0 0!important;
+}
+#exploreWorld .city-node .mini-building.roof-slant .mini-roof{
+  top:-7px!important;height:8px!important;
+  clip-path:polygon(0 100%,25% 0,100% 35%,100% 100%)!important;
+}
+#exploreWorld .city-node .mini-building:nth-child(3n) .mini-face{
+  background:linear-gradient(90deg,#182f39 0%,var(--mini-c) 34%,#e6d5a0 52%,var(--mini-b) 86%)!important;
+}
+#exploreWorld .city-node .mini-building:nth-child(4n) .mini-windows{
+  background:
+    repeating-linear-gradient(90deg,#e7f8f4 0 3px,transparent 3px 7px),
+    repeating-linear-gradient(180deg,transparent 0 9px,#f5e0ac 9px 11px)!important;
+}
+#exploreWorld .city-node .mini-buildings:after{
+  content:"";position:absolute;z-index:-1;left:2%;right:2%;bottom:0;height:8%;
+  border-radius:50%;background:radial-gradient(ellipse,#071c20aa,transparent 72%);
+}
