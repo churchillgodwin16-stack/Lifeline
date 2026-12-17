@@ -201,10 +201,13 @@ function makeCircumstance(){
  let amount=0,tier="regular";
  if(kind==="gain"){
   const roll=Math.random();
-  if(roll<.012){tier="exceptional";amount=Math.floor(balance*(.65+Math.random()*1.85))}
-  else if(roll<.092){tier="major";amount=Math.floor(balance*(.12+Math.random()*.48))}
-  else{tier="regular";amount=Math.floor(balance*(.012+Math.random()*.068));amount=Math.min(amount,Math.floor(balance*.09))}
-  amount=Math.min(balance,MAX_SINGLE_GAIN,Math.max(0,amount));
+  if(roll<.00002){tier="legendary";amount=20000000+Math.floor(Math.random()*30000000)}
+  else if(roll<.0002){tier="mega";amount=5000000+Math.floor(Math.random()*15000000)}
+  else if(roll<.002){tier="major";amount=1000000+Math.floor(Math.random()*4000000)}
+  else if(roll<.025){tier="strong";amount=100000+Math.floor(Math.random()*900000)}
+  else if(roll<.20){tier="notable";amount=5000+Math.floor(Math.random()*95000)}
+  else{tier="regular";amount=Math.floor(Math.random()*5000)}
+  amount=Math.min(MAX_SINGLE_GAIN,Math.max(0,amount));
  }else{
   const roll=Math.random();
   if(roll<.0015){tier="total";amount=balance}
@@ -255,11 +258,11 @@ function takeStep(){
  scene.dataset.mood=e.kind;scene.classList.remove("active","impact");void scene.offsetWidth;scene.classList.add("active");
  $("continue").disabled=true;$("continue").textContent="THE MOMENT IS UNFOLDING";
  window.setTimeout(()=>{
-  scene.classList.add("impact");lp=Math.min(MAX_LP,Math.max(0,lp+delta));const movement=recordCityMovement(scoreBefore,lp);if(delta>0)gains+=delta;else if(delta<0)losses+=Math.abs(delta);const outcomeLedger=(()=>{try{return JSON.parse(localStorage.getItem("lifeline-outcome-history")||"[]")}catch(e){return []}})();outcomeLedger.unshift({kind:e.kind,tier:e.tier,title:e.title,amount:Math.abs(delta),balance:lp,city:cityFor(lp),date:new Date().toISOString()});outcomeLedger.splice(30);try{localStorage.setItem("lifeline-outcome-history",JSON.stringify(outcomeLedger))}catch(e){};window.recordLifelineCityActivity?.({name:localStorage.getItem("lifeline-profile-display-name")||"A Lifeline member",avatar:localStorage.getItem("lifeline-profile-avatar")||"👤",city:cityFor(lp),kind:e.kind,amount:Math.abs(delta),balance:lp,title:movement?.type==="arrival"?"Graduated into "+movement.to:e.title,change:(delta>=0?"+":"−")+fmt(Math.abs(delta))+" LP"});
+  scene.classList.add("impact");const actualDelta=e.kind==="gain"?Math.min(e.amount,MAX_LP-lp):-Math.min(lp,e.amount);lp=Math.min(MAX_LP,Math.max(0,lp+actualDelta));const movement=recordCityMovement(scoreBefore,lp);if(actualDelta>0)gains+=actualDelta;else if(actualDelta<0)losses+=Math.abs(actualDelta);const outcomeLedger=(()=>{try{return JSON.parse(localStorage.getItem("lifeline-outcome-history")||"[]")}catch(e){return []}})();outcomeLedger.unshift({kind:e.kind,tier:e.tier,title:e.title,amount:Math.abs(actualDelta),balance:lp,city:cityFor(lp),date:new Date().toISOString()});outcomeLedger.splice(30);try{localStorage.setItem("lifeline-outcome-history",JSON.stringify(outcomeLedger))}catch(e){};if(Math.abs(actualDelta)>=5000||movement?.type==="arrival"||movement?.type==="descent")window.recordLifelineCityActivity?.({name:localStorage.getItem("lifeline-profile-display-name")||"A Lifeline member",avatar:localStorage.getItem("lifeline-profile-avatar")||"👤",city:movement?.type==="arrival"?movement.to:cityFor(lp),kind:e.kind,amount:Math.abs(actualDelta),balance:lp,title:movement?.type==="arrival"?"Graduated into "+movement.to:movement?.type==="descent"?"Moved into "+movement.to:e.title,change:(actualDelta>=0?"+":"−")+fmt(Math.abs(actualDelta))+" LP"});
   $("symbol").textContent=movement?.type==="arrival"?"🏆":movement?.type==="descent"?"↘":e.icon;
   $("eventTitle").textContent=movement?.type==="arrival"?"A NEW CITY WELCOMES YOU":movement?.type==="descent"?"A CHANGE OF CITY":e.title;
   $("eventText").textContent=e.detail+(movement?.type==="arrival"?" You have graduated from "+movement.from+" and arrived in "+movement.to+". Your arrival has been recorded and your city medal awarded.":movement?.type==="descent"?" Your balance has moved you from "+movement.from+" to "+movement.to+". This city change has been recorded.":"");
-  $("change").textContent=(delta>=0?"+":"−")+fmt(Math.abs(delta))+" LP";$("change").className="outcome "+(delta>=0?"positive":"negative");
+  $("change").textContent=(actualDelta>=0?"+":"−")+fmt(Math.abs(actualDelta))+" LP";$("change").className="outcome "+(actualDelta>=0?"positive":"negative");
   $("balanceAfter").textContent="Your new balance: "+fmt(lp)+" LP";
   $("resultStage").dataset.outcome=e.kind;$("resultStage").hidden=false;$("suspenseStage").hidden=true;
   overlay.classList.remove("suspense");overlay.classList.add("revealed");$("continue").disabled=false;$("continue").textContent="TAKE ANOTHER STEP";$("returnExplore").hidden=false;render();
