@@ -70,8 +70,8 @@
 
   // Seven cities, all visible in one compact world view. The member's city is always the centre.
   const slots=[
-   {x:50,y:10},{x:22,y:30},{x:78,y:30},
-   {x:50,y:50},{x:22,y:70},{x:78,y:70},{x:50,y:90}
+   {x:50,y:14},{x:22,y:33},{x:78,y:33},
+   {x:50,y:52},{x:22,y:71},{x:78,y:71},{x:50,y:86}
   ];
   const activeIndex=Math.max(0,cityData.findIndex(c=>c.name===current().name));
   const slotByCity=new Map([[activeIndex,3]]);
