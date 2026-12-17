@@ -371,7 +371,7 @@ document.querySelectorAll(".city").forEach(c=>c.addEventListener("click",()=>{co
 
 
 /* Restore the original full-screen, free-standing Haven City composition. */
-#homeCity{position:relative!important;min-height:680px!important;overflow:hidden!important}
+#homeCity{position:relative!important;flex:1 1 auto!important;height:100%!important;min-height:0!important;overflow:hidden!important}
 #homeCity .home-sky{position:absolute!important;inset:0!important;overflow:hidden!important;z-index:0!important}
 #homeCity .city-night{z-index:0!important;pointer-events:none}
 #homeCity .city-map-viewport{position:absolute!important;left:0!important;right:0!important;top:145px!important;bottom:215px!important;inset:auto 0 215px 0!important;overflow:visible!important;perspective:1150px!important;z-index:2!important}
