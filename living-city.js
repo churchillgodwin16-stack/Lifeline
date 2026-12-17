@@ -148,8 +148,16 @@
   });
  }
  window.recordLifelineCityActivity=event=>{
-  if(!event||!event.city||!cityNames.includes(event.city))return;
-  (activityQueues[event.city]||(activityQueues[event.city]=[])).push({...event,date:event.date||new Date().toISOString()});
+  if(!event)return;
+  const destinations=[...new Set([...(Array.isArray(event.cities)?event.cities:[]),event.city,event.fromCity,event.toCity].filter(city=>cityNames.includes(city)))];
+  if(!destinations.length)return;
+  const stamp=event.date||new Date().toISOString();
+  destinations.forEach(city=>{
+   const movement=event.fromCity&&event.toCity;
+   const title=movement?(city===event.fromCity?(event.movement==="descent"?"DEMOTED FROM ":"PROMOTED FROM ")+event.fromCity:(event.movement==="descent"?"DEMOTED TO ":"PROMOTED TO ")+event.toCity):(event.title||"City activity");
+   const item={...event,city,title,date:stamp,cities:undefined,fromCity:undefined,toCity:undefined};
+   (activityQueues[city]||(activityQueues[city]=[])).push(item);
+  });
   saveCityQueues();paintCityActivity();
  };
  function pulseExploreCities(){if(!document.hidden&&document.body.classList.contains("view-explore"))paintCityActivity()}
