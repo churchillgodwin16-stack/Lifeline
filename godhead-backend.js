@@ -334,6 +334,23 @@ window.godheadBackend = {
       .eq("recipient_user_id",user.id).is("read_at",null);
     if (error) throw error;
   },
+  async createRelationship(displayName, relationshipType) {
+    const user = await this.getUser();
+    if (!user) throw new Error("Sign in to connect with Godhead members.");
+    const target = await this.findMember(displayName);
+    if (!target) throw new Error("This member is not yet available in the Godhead directory.");
+    if (target.auth_user_id === user.id) throw new Error("You cannot connect with your own profile.");
+    const { data: existing, error: lookupError } = await supabase.from("godhead_relationships")
+      .select("id,status").eq("requester_user_id",user.id)
+      .eq("target_profile_id",target.id).eq("relationship_type",relationshipType).maybeSingle();
+    if (lookupError) throw lookupError;
+    if (existing) return existing;
+    const { data, error } = await supabase.from("godhead_relationships")
+      .insert({requester_user_id:user.id,target_profile_id:target.id,relationship_type:relationshipType,status:relationshipType==="follow"?"accepted":"pending"})
+      .select("id,status").single();
+    if (error) throw error;
+    return data;
+  },
   async getSettings() {
     const user = await this.getUser();
     if (!user) return null;
