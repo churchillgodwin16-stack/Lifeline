@@ -35,6 +35,7 @@
   const cars=Array.from({length:14},(_,i)=>'<i class="scene-car car-'+(i%7)+'" style="top:'+([18,25,33,41,49,57,65,73,81,29,45,61,77,87][i])+'%;--car-speed:'+(13+(i%5)*3)+'s;animation-delay:-'+(i*1.7)+'s"></i>').join("");
   scene.innerHTML='<div class="city-terrain"></div><div class="city-river"></div><div class="city-road road-eastwest"></div><div class="city-road road-northsouth"></div><div class="city-road road-diagonal"></div><div class="city-road road-loop"></div><div class="city-road road-branch"></div><div class="city-road-lane lane-one"></div><div class="city-road-lane lane-two"></div><div class="city-green green-one"></div><div class="city-green green-two"></div><div class="city-green green-three"></div>'+blocksHTML+'<div class="city-landmark civic-hall"><span>✦</span><b>'+esc(c.name.toUpperCase())+' HALL</b></div><div class="city-landmark arena"><span>◈</span><b>GRAND ARENA</b></div><div class="city-landmark plaza"><span>✧</span><b>FOUNDERS PLAZA</b></div>'+trees+lamps+cars+'<div class="city-scene-river-label">WATERFRONT PROMENADE</div>';
   scene.dataset.city=c.name;
+  scene.dataset.cityKind=c.kind;
   scene.style.setProperty("--city-rank",String(c.level));
   scene.style.setProperty("--city-light-intensity",String(0.72+c.level*0.11));
   scene.style.setProperty("--city-accent",c.accent);
@@ -48,7 +49,7 @@
   const col=palette[c.kind]||palette.origin;
   const buildings=Array.from({length:11},(_,i)=>'<i class="mini-building mb-'+i+'"></i>').join("");
   const skyline=c.kind==="origin"?"low-rise neighbourhood":c.kind==="green"?"garden terraces and lakefront villas":c.kind==="amber"?"grand stone arcades and lantern towers":c.kind==="blue"?"glass waterfront towers and bridges":c.kind==="sun"?"monumental golden civic spires":c.kind==="sky"?"elevated sky-palaces and suspended gardens":"celestial crown towers and radiant terraces";
-  return '<div class="mini-world style-'+c.kind+'" data-city-style="'+c.kind+'" aria-label="'+esc(skyline)+'" style="--mini-a:'+col[0]+';--mini-b:'+col[1]+';--mini-c:'+col[2]+'"><div class="mini-sky"></div><div class="mini-district district-back"></div><div class="mini-district district-front"></div><div class="mini-road mr-one"></div><div class="mini-road mr-two"></div><div class="mini-park"></div><div class="mini-buildings">'+buildings+'</div><div class="mini-waterline"></div><div class="mini-city-lights"></div><div class="mini-landmark"></div><div class="mini-foreground"></div></div>';
+  return '<div class="mini-world style-'+c.kind+'" data-city-style="'+c.kind+'" aria-label="'+esc(skyline)+'" data-city-level="'+c.level+'" style="--mini-a:'+col[0]+';--mini-b:'+col[1]+';--mini-c:'+col[2]+'"><div class="mini-sky"></div><div class="mini-district district-back"></div><div class="mini-district district-front"></div><div class="mini-road mr-one"></div><div class="mini-road mr-two"></div><div class="mini-park"></div><div class="mini-buildings">'+buildings+'</div><div class="mini-waterline"></div><div class="mini-city-lights"></div><div class="mini-landmark"></div><div class="mini-foreground"></div></div>';
  }
  
  function miniExploreScene(c){
@@ -56,7 +57,7 @@
   const roofs=["flat","spire","terrace","crown","dome","flat","slant","spire","terrace","crown","flat"];
   const buildings=Array.from({length:11},(_,i)=>'<i class="mini-building mb-'+i+' roof-'+roofs[i]+'"><b class="mini-face"></b><b class="mini-side"></b><b class="mini-roof"></b><b class="mini-windows"></b></i>').join("");
   const skyline=c.kind==="origin"?"a welcoming low-rise city with a growing skyline":c.kind==="green"?"a garden city of varied residential towers":c.kind==="amber"?"a grand city of stone arcades and civic towers":c.kind==="blue"?"a modern glass city with tall waterfront towers":c.kind==="sun"?"a monumental sunlit capital":c.kind==="sky"?"a prestigious skyline of elevated towers":"the highest city with a monumental crown skyline";
-  return '<div class="mini-world style-'+c.kind+'" data-city-style="'+c.kind+'" aria-label="'+esc(skyline)+'" style="--mini-a:'+col[0]+';--mini-b:'+col[1]+';--mini-c:'+col[2]+'"><div class="mini-sky"></div><div class="mini-city-haze"></div><div class="mini-buildings">'+buildings+'</div><div class="mini-city-lights"></div><div class="mini-landmark"></div></div>';
+  return '<div class="mini-world style-'+c.kind+'" data-city-style="'+c.kind+'" aria-label="'+esc(skyline)+'" data-city-level="'+c.level+'" style="--mini-a:'+col[0]+';--mini-b:'+col[1]+';--mini-c:'+col[2]+'"><div class="mini-sky"></div><div class="mini-city-haze"></div><div class="mini-buildings">'+buildings+'</div><div class="mini-city-lights"></div><div class="mini-landmark"></div></div>';
  }
  function layoutExplore(){
   map.querySelectorAll(".city,.city-node,.constellation-ring,.constellation-energy,.progression-routes").forEach(n=>n.remove());
