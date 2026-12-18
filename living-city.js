@@ -610,8 +610,8 @@ setTimeout(showMoment,800);setTimeout(showMoment,1100);setTimeout(showMoment,140
   reactions.querySelectorAll(".reaction").forEach(bind);
   new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1&&n.classList.contains("reaction"))bind(n)}))).observe(reactions,{childList:true});
  }
- const label=$("citylabel");if(label)new MutationObserver(()=>{makeHomeScene();layoutExplore();renderFeed();bindCityBlocks()}).observe(label,{childList:true,subtree:true,characterData:true});
- document.querySelectorAll(".city").forEach(n=>n.remove());
+ const label=$("citylabel");let observedCity=cityForName();if(label)new MutationObserver(()=>{const nextCity=cityForName();if(nextCity===observedCity)return;observedCity=nextCity;makeHomeScene();bindCityBlocks();renderFeed()}).observe(label,{childList:true,subtree:true,characterData:true});
+ // Keep the seven .city map nodes: index.html attaches their tap handlers after this script loads.
  const credits=$("credits")?.closest(".metric");if(credits){credits.style.cursor="pointer";credits.setAttribute("role","button");credits.setAttribute("tabindex","0");credits.addEventListener("click",()=>document.getElementById("stepCreditPanel")?.classList.add("open"))}
  window.openLifelineCityExplorer=openExplorer;
 })();
