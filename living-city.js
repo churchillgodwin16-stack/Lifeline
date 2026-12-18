@@ -26,14 +26,16 @@
  }
  function makeHomeScene(){
   const c=current(),colors=palette[c.kind]||palette.origin;
-  const blocks=[
-   {x:7,y:13,w:25,h:24,n:"MARKET MILE",b:4},
-   {x:38,y:8,w:24,h:27,n:"CIVIC CENTRE",b:5},
-   {x:69,y:14,w:23,h:23,n:"RESIDENCES",b:4},
-   {x:5,y:57,w:27,h:25,n:"OLD TOWN",b:4},
-   {x:38,y:57,w:24,h:26,n:"GRAND EXCHANGE",b:5},
-   {x:69,y:56,w:25,h:26,n:"GARDEN QUARTER",b:4}
-  ];
+  const cityLayouts={
+   origin:[{x:7,y:13,w:25,h:24,n:"SILVER QUAYS",b:4},{x:38,y:8,w:24,h:27,n:"CROWN CENTRE",b:5},{x:69,y:14,w:23,h:23,n:"RIVERSIDE HOMES",b:4},{x:5,y:57,w:27,h:25,n:"OLD HAVEN",b:4},{x:38,y:57,w:24,h:26,n:"GRAND EXCHANGE",b:5},{x:69,y:56,w:25,h:26,n:"GARDEN WALK",b:4}],
+   green:[{x:5,y:10,w:29,h:27,n:"CANOPY GARDENS",b:5},{x:39,y:7,w:23,h:29,n:"EMERALD CITADEL",b:4},{x:70,y:15,w:25,h:22,n:"LAKE HOMES",b:4},{x:8,y:57,w:25,h:25,n:"FERN MARKET",b:4},{x:38,y:54,w:28,h:29,n:"GREENHOUSE PLAZA",b:5},{x:70,y:58,w:23,h:23,n:"HILL TERRACES",b:4}],
+   amber:[{x:4,y:15,w:28,h:22,n:"BRONZE BAZAAR",b:5},{x:38,y:5,w:26,h:31,n:"SUN GATE",b:5},{x:70,y:13,w:25,h:25,n:"CITADEL ROW",b:4},{x:5,y:58,w:25,h:25,n:"FOUNDRY LANE",b:4},{x:37,y:56,w:29,h:27,n:"GRAND ARCADE",b:5},{x:71,y:57,w:24,h:24,n:"COPPER COURT",b:4}],
+   blue:[{x:3,y:18,w:27,h:21,n:"MARINA EDGE",b:5},{x:37,y:5,w:27,h:29,n:"AZURE SPIRE",b:5},{x:70,y:17,w:27,h:22,n:"HARBOUR GLASS",b:5},{x:5,y:60,w:26,h:23,n:"TIDAL WALK",b:4},{x:38,y:55,w:25,h:28,n:"LIGHTHOUSE PLAZA",b:4},{x:70,y:59,w:26,h:24,n:"SKYLINE PIER",b:5}],
+   sun:[{x:7,y:8,w:24,h:28,n:"RUBY GARDENS",b:4},{x:37,y:4,w:27,h:32,n:"SOLAR PALACE",b:5},{x:70,y:10,w:23,h:27,n:"CRESCENT HOMES",b:4},{x:4,y:58,w:28,h:26,n:"ROSE MARKET",b:5},{x:38,y:58,w:25,h:25,n:"SUN COURT",b:4},{x:69,y:55,w:27,h:28,n:"CARNELIAN WALK",b:5}],
+   sky:[{x:3,y:17,w:27,h:23,n:"CLOUDLINE",b:4},{x:37,y:3,w:27,h:32,n:"CROWN HEIGHTS",b:5},{x:70,y:15,w:27,h:24,n:"AERIAL ESTATES",b:5},{x:7,y:59,w:25,h:23,n:"MIST GARDENS",b:4},{x:39,y:54,w:24,h:28,n:"SUMMIT PLAZA",b:5},{x:70,y:59,w:24,h:24,n:"STAR TERRACES",b:4}],
+   heaven:[{x:8,y:12,w:24,h:25,n:"CELESTIAL GATE",b:4},{x:37,y:3,w:28,h:32,n:"DIAMOND CROWN",b:5},{x:69,y:12,w:24,h:25,n:"AURORA SPIRES",b:4},{x:5,y:58,w:26,h:25,n:"CLOUD SANCTUARY",b:4},{x:37,y:55,w:28,h:29,n:"ETERNAL PLAZA",b:5},{x:70,y:58,w:25,h:25,n:"STARLIGHT COURT",b:4}]
+  };
+  const blocks=cityLayouts[c.kind]||cityLayouts.origin;
   const blocksHTML=blocks.map((b,i)=>'<div class="real-block block-'+i+'" style="left:'+b.x+'%;top:'+b.y+'%;width:'+b.w+'%;height:'+b.h+'%"><div class="block-green"></div><div class="block-buildings">'+Array.from({length:b.b},(_,n)=>buildingHTML(i*3+n)).join("")+'</div><span class="block-label">'+b.n+'</span></div>').join("");
   const trees=Array.from({length:24},(_,i)=>'<i class="scene-tree" style="left:'+((i*37+9)%94)+'%;top:'+((i*23+11)%87)+'%;--tree:'+((i%3)+1)+'"></i>').join("");
   const lamps=Array.from({length:18},(_,i)=>'<i class="scene-lamp" style="left:'+((i*29+6)%95)+'%;top:'+((i*17+18)%85)+'%"></i>').join("");
