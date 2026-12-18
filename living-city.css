@@ -1454,3 +1454,15 @@ document.querySelectorAll(".city").forEach(c=>c.addEventListener("click",()=>{co
  #exploreWorld .city-node .mini-building .mini-windows,#exploreWorld .city-node .mini-city-lights,
  #exploreWorld .city-node .mini-world:after{animation:none!important}
 }
+
+#exploreWorld .city-node .mini-building:nth-child(1) .mini-face,#exploreWorld .city-node .mini-building:nth-child(1) .mini-windows{animation-delay:-.2s}
+#exploreWorld .city-node .mini-building:nth-child(2) .mini-face,#exploreWorld .city-node .mini-building:nth-child(2) .mini-windows{animation-delay:-.8s}
+#exploreWorld .city-node .mini-building:nth-child(3) .mini-face,#exploreWorld .city-node .mini-building:nth-child(3) .mini-windows{animation-delay:-1.3s}
+#exploreWorld .city-node .mini-building:nth-child(4) .mini-face,#exploreWorld .city-node .mini-building:nth-child(4) .mini-windows{animation-delay:-.5s}
+#exploreWorld .city-node .mini-building:nth-child(5) .mini-face,#exploreWorld .city-node .mini-building:nth-child(5) .mini-windows{animation-delay:-1.7s}
+#exploreWorld .city-node .mini-building:nth-child(6) .mini-face,#exploreWorld .city-node .mini-building:nth-child(6) .mini-windows{animation-delay:-1s}
+#exploreWorld .city-node .mini-building:nth-child(7) .mini-face,#exploreWorld .city-node .mini-building:nth-child(7) .mini-windows{animation-delay:-.35s}
+#exploreWorld .city-node .mini-building:nth-child(8) .mini-face,#exploreWorld .city-node .mini-building:nth-child(8) .mini-windows{animation-delay:-1.5s}
+#exploreWorld .city-node .mini-building:nth-child(9) .mini-face,#exploreWorld .city-node .mini-building:nth-child(9) .mini-windows{animation-delay:-.65s}
+#exploreWorld .city-node .mini-building:nth-child(10) .mini-face,#exploreWorld .city-node .mini-building:nth-child(10) .mini-windows{animation-delay:-1.9s}
+#exploreWorld .city-node .mini-building:nth-child(11) .mini-face,#exploreWorld .city-node .mini-building:nth-child(11) .mini-windows{animation-delay:-1.1s}
