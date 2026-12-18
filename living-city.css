@@ -1820,3 +1820,12 @@ document.querySelectorAll(".city").forEach(c=>c.addEventListener("click",()=>{co
 @media(prefers-reduced-motion:reduce){
  #cityScene[data-city-kind="heaven"] .real-building .windows i{animation:none!important;opacity:1!important}
 }
+
+/* Mobile performance: pause inactive city layers and avoid hundreds of per-window animations. */
+body.view-explore #homeCity *,
+body.view-home #exploreWorld *{animation-play-state:paused!important}
+#cityScene .real-building .windows i{animation:none!important;opacity:.82!important;filter:none!important}
+#cityScene .real-building .windows:after{animation:none!important;display:none!important}
+@media(prefers-reduced-motion:reduce){
+ #homeCity *,#exploreWorld *{animation:none!important;transition:none!important}
+}
