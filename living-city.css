@@ -1315,3 +1315,142 @@ document.querySelectorAll(".city").forEach(c=>c.addEventListener("click",()=>{co
 #homeCity #cityScene .real-block:active{filter:brightness(1.22) saturate(1.2) drop-shadow(0 0 14px var(--city-glow))!important}
 @keyframes godheadEdgeSpark{0%{opacity:.25;transform:translateY(3px)}50%{opacity:.8}100%{opacity:.38;transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){#homeCity #cityScene:before,#homeCity #cityScene:after{animation:none!important}}
+
+
+/* LIVING CITY RESTORATION — distinct precious-material skylines, animated windows and moving light.
+   Explore-only: preserve all city coordinates, routes, labels, reactions and interaction. */
+#exploreWorld .city-node,
+#exploreWorld .city-node.current{
+  width:clamp(132px,31vw,166px)!important;
+  height:clamp(126px,26vw,150px)!important;
+}
+#exploreWorld .city-node.current{
+  width:clamp(142px,33vw,176px)!important;
+  height:clamp(136px,28vw,160px)!important;
+}
+#exploreWorld .city-node .mini-world{
+  inset:0 0 18px!important;
+  overflow:visible!important;
+  filter:drop-shadow(0 9px 12px #020c16bb);
+}
+#exploreWorld .city-node .mini-city-haze{
+  inset:20% -16% 3%!important;
+  border-radius:50%;
+  background:radial-gradient(ellipse at 50% 75%,var(--material-glow,#b9e9dc) 0,transparent 69%)!important;
+  opacity:.34!important;
+  filter:blur(13px)!important;
+}
+#exploreWorld .city-node .mini-buildings{
+  inset:1% 1% 4%!important;
+  gap:3px!important;
+  align-items:flex-end!important;
+  filter:drop-shadow(0 8px 8px #020b15cc)!important;
+}
+#exploreWorld .city-node .mini-building{
+  flex:1 1 0!important;
+  min-width:0!important;
+  position:relative!important;
+  overflow:visible!important;
+  border:1px solid var(--material-edge,#d8f4e8)!important;
+  border-radius:3px 3px 0 0!important;
+  background:linear-gradient(100deg,var(--material-shadow,#244c50) 0%,var(--material-main,#76a9a0) 24%,var(--material-highlight,#e3fff3) 43%,var(--material-main,#76a9a0) 57%,var(--material-shadow,#244c50) 100%)!important;
+  box-shadow:inset 2px 0 5px #ffffff66,inset -3px 0 6px #00111b99,0 0 9px var(--material-glow,#8ce5c9)!important;
+  clip-path:polygon(7% 0,93% 0,100% 100%,0 100%)!important;
+  animation:livingTowerBreath 5.8s ease-in-out infinite alternate;
+  animation-delay:calc(var(--tower-index,0)*-.37s);
+}
+#exploreWorld .city-node .mini-building:nth-child(1){height:52%!important}
+#exploreWorld .city-node .mini-building:nth-child(2){height:78%!important}
+#exploreWorld .city-node .mini-building:nth-child(3){height:61%!important}
+#exploreWorld .city-node .mini-building:nth-child(4){height:91%!important}
+#exploreWorld .city-node .mini-building:nth-child(5){height:45%!important}
+#exploreWorld .city-node .mini-building:nth-child(6){height:70%!important}
+#exploreWorld .city-node .mini-building:nth-child(7){height:84%!important}
+#exploreWorld .city-node .mini-building:nth-child(8){height:56%!important}
+#exploreWorld .city-node .mini-building:nth-child(9){height:100%!important}
+#exploreWorld .city-node .mini-building:nth-child(10){height:66%!important}
+#exploreWorld .city-node .mini-building:nth-child(11){height:49%!important}
+#exploreWorld .city-node .mini-building .mini-face{
+  display:block!important;position:absolute!important;inset:5% 12% 4%!important;
+  background:
+    linear-gradient(105deg,#ffffff88 0 8%,transparent 8% 72%,#ffffff55 72% 77%,transparent 77%),
+    repeating-linear-gradient(90deg,transparent 0 5px,var(--window-cool,#bffaff) 5px 6px,transparent 6px 10px),
+    repeating-linear-gradient(180deg,transparent 0 7px,var(--window-warm,#ffe5a8) 7px 9px,transparent 9px 13px)!important;
+  opacity:.94!important;
+  filter:drop-shadow(0 0 3px var(--window-glow,#fff0b0))!important;
+  animation:livingWindows 2.1s ease-in-out infinite alternate;
+  animation-delay:calc(var(--tower-index,0)*-.23s);
+}
+#exploreWorld .city-node .mini-building .mini-windows{
+  display:block!important;position:absolute!important;inset:8% 7% 3%!important;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 4px,#ffffffaa 4px 5px,transparent 5px 8px),
+    repeating-linear-gradient(180deg,transparent 0 6px,var(--window-warm,#ffe5a8) 6px 8px,transparent 8px 12px)!important;
+  opacity:.78!important;
+  filter:drop-shadow(0 0 3px var(--window-glow,#fff0b0))!important;
+  animation:livingWindows 1.7s steps(3,end) infinite alternate;
+  animation-delay:calc(var(--tower-index,0)*-.31s);
+}
+#exploreWorld .city-node .mini-building .mini-side{
+  display:block!important;position:absolute!important;top:0!important;right:-13%!important;width:14%!important;height:100%!important;
+  background:linear-gradient(90deg,var(--material-main,#76a9a0),var(--material-shadow,#244c50))!important;
+  transform:skewY(-19deg);transform-origin:left top;
+  border-right:1px solid var(--material-edge,#d8f4e8)!important;
+}
+#exploreWorld .city-node .mini-building .mini-roof{
+  display:block!important;position:absolute!important;left:-3%!important;right:-3%!important;top:0!important;height:5%!important;
+  background:linear-gradient(90deg,var(--material-shadow,#244c50),var(--material-highlight,#fff),var(--material-main,#76a9a0))!important;
+  box-shadow:0 0 7px var(--material-glow,#8ce5c9)!important;
+}
+#exploreWorld .city-node .mini-building.roof-spire:before,
+#exploreWorld .city-node .mini-building.roof-crown:before{
+  content:"";position:absolute;left:43%;top:-17%;width:14%;height:18%;
+  background:linear-gradient(90deg,var(--material-shadow,#244c50),var(--material-highlight,#fff),var(--material-main,#76a9a0));
+  clip-path:polygon(50% 0,100% 100%,0 100%);
+  filter:drop-shadow(0 0 5px var(--material-glow,#8ce5c9));
+}
+#exploreWorld .city-node .mini-building.roof-dome:before{
+  content:"";position:absolute;left:20%;right:20%;top:-10%;height:12%;
+  border-radius:80% 80% 0 0;background:radial-gradient(ellipse at 50% 15%,var(--material-highlight,#fff),var(--material-main,#76a9a0) 65%,var(--material-shadow,#244c50));
+  box-shadow:0 0 7px var(--material-glow,#8ce5c9);
+}
+#exploreWorld .city-node .mini-landmark{
+  z-index:4!important;left:47%!important;bottom:5%!important;width:7%!important;height:86%!important;
+  border:1px solid var(--material-edge,#fff)!important;border-radius:5px 5px 1px 1px!important;
+  background:linear-gradient(90deg,var(--material-shadow,#244c50),var(--material-highlight,#fff),var(--material-main,#76a9a0))!important;
+  box-shadow:0 0 9px var(--material-glow,#8ce5c9),0 0 20px var(--material-glow,#8ce5c9)!important;
+}
+#exploreWorld .city-node .mini-city-lights{
+  z-index:6!important;inset:0!important;opacity:1!important;
+  background:linear-gradient(112deg,transparent 0 38%,#ffffff00 44%,#ffffffaa 49%,#ffffff00 54%,transparent 60%)!important;
+  background-size:230% 100%!important;
+  filter:drop-shadow(0 0 7px var(--material-glow,#8ce5c9))!important;
+  animation:cityLightSweep 4.8s linear infinite!important;
+  pointer-events:none!important;
+}
+#exploreWorld .city-node .mini-world:after{
+  content:"";position:absolute;z-index:7;inset:0 0 4%;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 82%,var(--material-glow,#8ce5c9) 0,transparent 60%);
+  opacity:.16;animation:cityAuraPulse 3.4s ease-in-out infinite;
+}
+#exploreWorld .city-node.city-style-origin .mini-world{--material-shadow:#52616b;--material-main:#aebdc8;--material-highlight:#f6ffff;--material-edge:#effbff;--material-glow:#bdeaff;--window-cool:#e7fbff;--window-warm:#ffe5ad}
+#exploreWorld .city-node.city-style-green .mini-world{--material-shadow:#174d37;--material-main:#25875a;--material-highlight:#b9f5c4;--material-edge:#d7ffe0;--material-glow:#73f0a4;--window-cool:#caffdc;--window-warm:#ffe6a6}
+#exploreWorld .city-node.city-style-amber .mini-world{--material-shadow:#58351f;--material-main:#ad7139;--material-highlight:#ffe0a0;--material-edge:#ffe8bd;--material-glow:#ffc36f;--window-cool:#ffe4ad;--window-warm:#fff1c6}
+#exploreWorld .city-node.city-style-blue .mini-world{--material-shadow:#123f64;--material-main:#267da6;--material-highlight:#b9f2ff;--material-edge:#e1fbff;--material-glow:#69dcff;--window-cool:#d5f8ff;--window-warm:#ffe9b2}
+#exploreWorld .city-node.city-style-sun .mini-world{--material-shadow:#69401c;--material-main:#c18a37;--material-highlight:#fff0b4;--material-edge:#fff3cf;--material-glow:#ffd66f;--window-cool:#fff0b8;--window-warm:#fff8d5}
+#exploreWorld .city-node.city-style-sky .mini-world{--material-shadow:#392b68;--material-main:#8262bd;--material-highlight:#f0dcff;--material-edge:#f8eaff;--material-glow:#c8a0ff;--window-cool:#f1dcff;--window-warm:#ffe9b9}
+#exploreWorld .city-node.city-style-heaven .mini-world{--material-shadow:#d7e7f5;--material-main:#f7fbff;--material-highlight:#ffffff;--material-edge:#ffffff;--material-glow:#b9e9ff;--window-cool:#e5f8ff;--window-warm:#ffffff}
+#exploreWorld .city-node .city-name{z-index:22!important}
+@keyframes livingWindows{0%{opacity:.48;filter:brightness(.75) drop-shadow(0 0 1px var(--material-glow,#8ce5c9))}35%{opacity:1;filter:brightness(1.55) drop-shadow(0 0 7px var(--material-glow,#8ce5c9))}72%{opacity:.72;filter:brightness(1.08)}100%{opacity:1;filter:brightness(1.35) drop-shadow(0 0 5px var(--material-glow,#8ce5c9))}}
+@keyframes livingTowerBreath{0%{filter:brightness(.9) saturate(1.05)}100%{filter:brightness(1.13) saturate(1.35)}}
+@keyframes cityLightSweep{0%{background-position:150% 0;opacity:.05}18%{opacity:.9}65%{opacity:.7}100%{background-position:-130% 0;opacity:.05}}
+@keyframes cityAuraPulse{0%,100%{opacity:.12}50%{opacity:.38}}
+@media(max-width:620px){
+ #exploreWorld .city-node{width:clamp(120px,31vw,145px)!important;height:clamp(118px,29vw,138px)!important}
+ #exploreWorld .city-node.current{width:clamp(130px,33vw,154px)!important;height:clamp(128px,31vw,148px)!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #exploreWorld .city-node .mini-building,#exploreWorld .city-node .mini-building .mini-face,
+ #exploreWorld .city-node .mini-building .mini-windows,#exploreWorld .city-node .mini-city-lights,
+ #exploreWorld .city-node .mini-world:after{animation:none!important}
+}
