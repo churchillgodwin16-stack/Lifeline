@@ -66,7 +66,6 @@
  }
  function layoutExplore(){
   map.querySelectorAll(".city,.city-node,.constellation-ring,.constellation-energy,.progression-routes").forEach(n=>n.remove());
-  map.querySelectorAll(".city-light-controls").forEach(n=>n.remove());
   map.querySelectorAll(".road").forEach(n=>n.remove());
 
   // Seven cities, all visible in one compact world view. The member's city is always the centre.
