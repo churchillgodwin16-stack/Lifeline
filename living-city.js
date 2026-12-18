@@ -21,7 +21,7 @@
   const varied=[.82,1.08,.94,1.18,.76,1.02,1.12,.88,1.24,.98,.8,1.06][i%12];
   const shape=c.kind==="origin"?["crown","terrace","dome","crown","slant","terrace"][i%6]:roof[(i+rank*2)%roof.length];
   const beacon=[3,8,10].includes(i%12)?" has-beacon":"";
-  const windows=Array.from({length:24},(_,n)=>'<i style="--wi:'+n+';--wd:'+((n*7+i*3)%19)/10+'s"></i>').join("");
+  const windows=Array.from({length:12},(_,n)=>'<i style="--wi:'+n+';--wd:'+((n*7+i*3)%19)/10+'s"></i>').join("");
   return '<i class="real-building mansion-estate'+(c.kind==="origin"?" haven-signature":"")+(c.kind==="heaven"?" heaven-signature":"")+' roof-'+shape+beacon+'" style="--bh:'+Math.round(h*scale*varied)+'%;--bw:'+Math.round(w*(rank>=5?1.14:1.1))+'%;--bi:'+i+';--tower-scale:'+scale+'"><b class="mansion-crown"></b><b class="roofline"></b><b class="facade"></b><b class="side"></b><b class="windows">'+windows+'</b><b class="mansion-balconies"></b><b class="mansion-columns"></b><b class="mansion-entry"></b><b class="roof-beacon"></b></i>';
  }
  function makeHomeScene(){
