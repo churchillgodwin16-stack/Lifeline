@@ -105,16 +105,6 @@
    node.addEventListener("click",()=>{if(c.name===current().name){$("homeNav")?.click();return}openExplorer(c.name)});
    map.appendChild(node);
   });
-  // A compact corner light switch changes the glow across every city without covering city controls.
-  const lightControl=document.createElement("div");lightControl.className="city-light-controls";lightControl.setAttribute("aria-label","Change city lighting");
-  lightControl.innerHTML='<small>CITY LIGHTS</small><button type="button" data-light-mode="aqua" aria-label="Aqua lights" aria-pressed="true" style="--swatch:#75e7d0"></button><button type="button" data-light-mode="gold" aria-label="Golden lights" aria-pressed="false" style="--swatch:#ffd16e"></button><button type="button" data-light-mode="violet" aria-label="Violet lights" aria-pressed="false" style="--swatch:#c6a0ff"></button><button type="button" data-light-mode="rose" aria-label="Rose lights" aria-pressed="false" style="--swatch:#ff91b6"></button>';
-  lightControl.addEventListener("click",event=>{
-   const button=event.target.closest("button[data-light-mode]");if(!button)return;
-   event.stopPropagation();map.dataset.lightMode=button.dataset.lightMode;
-   lightControl.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
-   const hint=$("worldCityHint");if(hint)hint.textContent=button.getAttribute("aria-label")+" · tap any city to explore";
-  });
-  map.appendChild(lightControl);
   const hint=$("worldCityHint");if(hint)hint.textContent="All seven cities · one connected world";
   const legend=document.querySelector(".map-legend");if(legend)legend.innerHTML="";
  }
