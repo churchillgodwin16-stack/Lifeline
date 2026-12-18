@@ -1763,3 +1763,60 @@ document.querySelectorAll(".city").forEach(c=>c.addEventListener("click",()=>{co
  67%{opacity:.7;filter:brightness(1.2)}
 }
 @media(prefers-reduced-motion:reduce){#cityScene[data-city-kind="heaven"] .scene-lamp,#cityScene[data-city-kind="heaven"] .real-building .roof-beacon{animation:none!important}}
+
+
+/* HEAVEN CITY REBUILD — visible multicolour lighting, stronger skyline and animated windows. */
+#cityScene[data-city-kind="heaven"] .real-block{
+ border-color:#d9f4ff!important;
+ box-shadow:inset 0 0 0 2px #ffffff88,0 14px 30px #061a36bb,0 0 18px #8bdcff66!important;
+}
+#cityScene[data-city-kind="heaven"] .real-building{
+ max-width:34%!important;
+ transform:scaleX(1.16) scaleY(1.24)!important;
+ filter:drop-shadow(0 8px 9px #071a30dd) drop-shadow(0 0 9px #bdeaff)!important;
+}
+#cityScene[data-city-kind="heaven"] .real-building:nth-child(4n+1){transform:scaleX(1.12) scaleY(1.42)!important}
+#cityScene[data-city-kind="heaven"] .real-building:nth-child(5n+2){transform:scaleX(1.18) scaleY(1.58)!important}
+#cityScene[data-city-kind="heaven"] .real-building .windows{
+ grid-template-rows:repeat(6,minmax(0,1fr))!important;
+ gap:3px 4px!important;
+ inset:9% 10% 10%!important;
+}
+#cityScene[data-city-kind="heaven"] .real-building .windows i{
+ opacity:.9!important;
+ border:1px solid #ffffffbb!important;
+ animation:heavenWindowColour 2.8s steps(1,end) infinite!important;
+ box-shadow:0 0 8px currentColor,inset 0 0 5px #fff!important;
+}
+#cityScene[data-city-kind="heaven"] .real-building .windows i:nth-child(6n+1){color:#fff;background:linear-gradient(135deg,#fff,#dff8ff 55%,#8bdcff)!important;box-shadow:0 0 10px #a8eaff,inset 0 0 5px #fff!important}
+#cityScene[data-city-kind="heaven"] .real-building .windows i:nth-child(6n+2){color:#ffe58b;background:linear-gradient(135deg,#fff8d6,#ffd45c 58%,#e99b27)!important;box-shadow:0 0 11px #ffd45c,inset 0 0 5px #fff!important}
+#cityScene[data-city-kind="heaven"] .real-building .windows i:nth-child(6n+3){color:#ff9ed1;background:linear-gradient(135deg,#fff0fa,#ff8dc9 58%,#d84b9a)!important;box-shadow:0 0 11px #ff79bd,inset 0 0 5px #fff!important}
+#cityScene[data-city-kind="heaven"] .real-building .windows i:nth-child(6n+4){color:#9dffdb;background:linear-gradient(135deg,#edfff8,#68efbb 58%,#1b9c83)!important;box-shadow:0 0 11px #55efc0,inset 0 0 5px #fff!important}
+#cityScene[data-city-kind="heaven"] .real-building .windows i:nth-child(6n+5){color:#c3a7ff;background:linear-gradient(135deg,#f7f1ff,#b59aff 58%,#7555d9)!important;box-shadow:0 0 11px #aa8cff,inset 0 0 5px #fff!important}
+#cityScene[data-city-kind="heaven"] .real-building .windows i:nth-child(6n){color:#ffad78;background:linear-gradient(135deg,#fff4e8,#ff9c62 58%,#d95a36)!important;box-shadow:0 0 11px #ff9b62,inset 0 0 5px #fff!important}
+#cityScene[data-city-kind="heaven"] .scene-lamp:nth-of-type(5n+1){background:radial-gradient(circle,#fff 0 20%,#ffdf78 55%,#ff9e32)!important;box-shadow:0 0 0 3px #ffe8a866,0 0 15px 8px #ffc34d,0 0 32px 15px #ff9d3977!important}
+#cityScene[data-city-kind="heaven"] .scene-lamp:nth-of-type(5n+2){background:radial-gradient(circle,#fff 0 20%,#ff9fd6 55%,#dc4b9c)!important;box-shadow:0 0 0 3px #ffb9e977,0 0 15px 8px #ff79c5,0 0 32px 15px #ed55aa77!important}
+#cityScene[data-city-kind="heaven"] .scene-lamp:nth-of-type(5n+3){background:radial-gradient(circle,#fff 0 20%,#8fffe0 55%,#24bca0)!important;box-shadow:0 0 0 3px #aaffdf77,0 0 15px 8px #52edc3,0 0 32px 15px #32cfa577!important}
+#cityScene[data-city-kind="heaven"] .scene-lamp:nth-of-type(5n+4){background:radial-gradient(circle,#fff 0 20%,#b9a4ff 55%,#7455e8)!important;box-shadow:0 0 0 3px #cdbdff77,0 0 15px 8px #a18aff,0 0 32px 15px #8765ff77!important}
+#cityScene[data-city-kind="heaven"] .scene-lamp:nth-of-type(5n){background:radial-gradient(circle,#fff 0 20%,#8ce8ff 55%,#258bdf)!important;box-shadow:0 0 0 3px #b9efff77,0 0 15px 8px #63d8ff,0 0 32px 15px #419fff77!important}
+#cityScene[data-city-kind="heaven"] .real-building:nth-child(5n+1) .roof-beacon{background:radial-gradient(circle,#fff,#ffcf63 60%,#f28b28)!important;box-shadow:0 0 0 5px #ffd56b88,0 0 28px 14px #ffb642!important}
+#cityScene[data-city-kind="heaven"] .real-building:nth-child(5n+2) .roof-beacon{background:radial-gradient(circle,#fff,#ff8ac9 60%,#d93e96)!important;box-shadow:0 0 0 5px #ff9fd988,0 0 28px 14px #ef62b6!important}
+#cityScene[data-city-kind="heaven"] .real-building:nth-child(5n+3) .roof-beacon{background:radial-gradient(circle,#fff,#8dffdc 60%,#159b83)!important;box-shadow:0 0 0 5px #9dffe188,0 0 28px 14px #4ce9bf!important}
+#cityScene[data-city-kind="heaven"] .real-building:nth-child(5n+4) .roof-beacon{background:radial-gradient(circle,#fff,#b69aff 60%,#7050dc)!important;box-shadow:0 0 0 5px #c7b3ff88,0 0 28px 14px #a18aff!important}
+#cityScene[data-city-kind="heaven"] .heaven-pillars i:before{
+ box-shadow:0 0 0 4px #ffffffaa,0 0 16px 9px #fff,0 0 34px 17px #79dfff,0 0 52px 22px #ffb5df77!important;
+}
+#cityScene[data-city-kind="heaven"] .heaven-aurora{opacity:.92!important;filter:saturate(1.55) brightness(1.22)!important}
+#cityScene[data-city-kind="heaven"] .city-atmosphere{
+ opacity:.58!important;
+ background:radial-gradient(ellipse at 18% 24%,#62dcff88 0,transparent 30%),radial-gradient(ellipse at 82% 72%,#ff8fca66 0,transparent 28%),radial-gradient(ellipse at 50% 48%,#ffe07a55 0,transparent 38%)!important;
+}
+@keyframes heavenWindowColour{
+ 0%,100%{opacity:.45;filter:brightness(.85)}
+ 22%{opacity:1;filter:brightness(2.1) drop-shadow(0 0 7px currentColor)}
+ 48%{opacity:.62;filter:brightness(1.1)}
+ 71%{opacity:1;filter:brightness(1.8) drop-shadow(0 0 6px currentColor)}
+}
+@media(prefers-reduced-motion:reduce){
+ #cityScene[data-city-kind="heaven"] .real-building .windows i{animation:none!important;opacity:1!important}
+}
