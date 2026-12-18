@@ -75,9 +75,13 @@
    {x:50,y:13},{x:22,y:31},{x:78,y:31},
    {x:50,y:50},{x:22,y:69},{x:78,y:69},{x:50,y:84}
   ];
-  // Keep city positions fixed so the highest city is always at the top.
-  // Swap only Haven City and Heaven; the five middle cities retain their positions.
-  const slotByCity=new Map([[0,6],[1,1],[2,2],[3,3],[4,4],[5,5],[6,0]]);
+  // Keep the member's current city in the centre, as in the approved layout.
+  // Place every other city back into its original remaining slot order.
+  const activeIndex=Math.max(0,cityData.findIndex(c=>c.name===current().name));
+  const slotByCity=new Map([[activeIndex,3]]);
+  const remaining=[0,1,2,4,5,6];
+  let next=0;
+  cityData.forEach((c,i)=>{if(i!==activeIndex)slotByCity.set(i,remaining[next++]);});
   const pointByCity=new Map();
   slotByCity.forEach((slot,i)=>pointByCity.set(i,slots[slot]));
   // No route strokes or dashed progression markers are drawn on the Explore city board.
