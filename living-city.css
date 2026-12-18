@@ -1175,12 +1175,6 @@ document.querySelectorAll(".city").forEach(c=>c.addEventListener("click",()=>{co
 #exploreWorld .city-node.city-level-7 .mini-landmark{width:13%;left:44%}
 #exploreWorld .city-node.city-level-7 .mini-landmark{height:74%!important;bottom:14%}
 
-#exploreWorld .city-light-controls small{font-size:7px;letter-spacing:.12em;color:#b8d4ca;margin-right:2px}
-#exploreWorld .city-light-controls button{
- width:17px;height:17px;min-width:17px;padding:0;border:1px solid #ffffff88;border-radius:50%;
- background:var(--swatch);box-shadow:0 0 8px var(--swatch);cursor:pointer
-}
-#exploreWorld .city-light-controls button[aria-pressed="true"]{outline:2px solid #fff;outline-offset:2px;transform:scale(1.08)}
 #homeCity #cityScene{--city-glow:var(--city-accent,#8ce5c9)}
 #homeCity #cityScene .real-building .windows{
  filter:drop-shadow(0 0 4px var(--city-glow))!important;
