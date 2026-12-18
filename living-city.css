@@ -1532,3 +1532,98 @@ document.querySelectorAll(".city").forEach(c=>c.addEventListener("click",()=>{co
 #cityScene[data-city-kind="heaven"] .real-building .mansion-crown{height:24%;clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:0!important}
 #cityScene[data-city-kind="heaven"] .city-road{transform:rotate(9deg) scale(1.12);border-radius:50%!important}
 @media(prefers-reduced-motion:reduce){#cityScene .scene-lamp,#cityScene .scene-car{animation:none!important}}
+
+
+/* FINAL HEAVEN ASCENDANCY + ACTIVE CITY ATMOSPHERES */
+#cityScene .city-atmosphere{
+ position:absolute;inset:-15%;z-index:2;pointer-events:none;overflow:hidden;mix-blend-mode:screen;opacity:.42;
+ background:radial-gradient(ellipse at 18% 24%,var(--beacon-glow,#8ce5c9) 0,transparent 28%),radial-gradient(ellipse at 82% 72%,var(--roof-glow,#d8f5e8) 0,transparent 26%);
+ animation:cityAtmosphereDrift 13s ease-in-out infinite alternate;
+}
+#cityScene .city-atmosphere:before{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(112deg,transparent 35%,#ffffff00 44%,#ffffff88 49%,#ffffff00 54%,transparent 64%);
+ background-size:220% 100%;animation:cityAtmosphereSweep 8.5s linear infinite;
+}
+#cityScene .scene-lamp{animation:godheadBeacon 2s ease-in-out infinite,cityLampTwinkle 2.7s ease-in-out infinite alternate!important}
+#cityScene .scene-lamp:nth-child(3n){animation-delay:-1.2s!important}
+#cityScene .scene-lamp:nth-child(4n){animation-delay:-2s!important}
+#cityScene .real-building .roof-beacon{animation:godheadBeacon 2.1s ease-in-out infinite,cityBeaconPulse 3.6s ease-in-out infinite alternate!important}
+#cityScene .real-building:nth-child(odd) .roof-beacon{animation-delay:-1.1s!important}
+#cityScene .real-building .windows i{animation-duration:calc(3.6s + (var(--wi) % 5)*.43s)!important}
+#cityScene .city-road-lane{animation:cityLaneGlow 5.5s ease-in-out infinite alternate}
+@keyframes cityAtmosphereDrift{0%{transform:translate3d(-3%,1%,0) scale(.96);opacity:.22}100%{transform:translate3d(4%,-2%,0) scale(1.08);opacity:.55}}
+@keyframes cityAtmosphereSweep{0%{background-position:150% 0;opacity:.05}20%{opacity:.85}100%{background-position:-130% 0;opacity:.05}}
+@keyframes cityBeaconPulse{0%,100%{filter:brightness(.85)}50%{filter:brightness(1.8) drop-shadow(0 0 8px var(--beacon-glow))}}
+@keyframes cityLaneGlow{0%{filter:brightness(.8)}100%{filter:brightness(1.35) drop-shadow(0 0 4px var(--beacon-glow))}}
+/* Heaven is diamond-white and icy blue — never gold, and unmistakably the crown city. */
+#cityScene[data-city-kind="heaven"]{
+ --facade-shadow:#536b83!important;--facade-main:#dceeff!important;--facade-highlight:#ffffff!important;
+ --facade-side:#354d68!important;--facade-edge:#ffffff!important;--window-glow:#f4fdff!important;
+ --roof-glow:#d9f4ff!important;--beacon-core:#ffffff!important;--beacon-halo:#ffffffdd!important;
+ --beacon-glow:#bcecff!important;--landmark-edge:#ffffff!important;
+ --district-top:#d9edff!important;--district-bottom:#637f9e!important;
+ background:radial-gradient(ellipse at 50% 7%,#ffffff 0,#e8f7ff 18%,#a9c8e4 48%,#385574 100%)!important;
+ border:2px solid #ffffff!important;
+ box-shadow:0 0 30px #eaf8ff,0 0 75px #bceaffaa,0 35px 90px #020d15bb,inset 0 0 0 8px #ffffff66!important;
+}
+#cityScene[data-city-kind="heaven"] .city-terrain{
+ background:radial-gradient(ellipse at 50% 12%,#ffffffdd 0 7%,transparent 34%),repeating-linear-gradient(60deg,#ffffff20 0 1px,transparent 1px 30px),linear-gradient(145deg,#b9d7f2,#eaf7ff 48%,#617e9e)!important;
+ opacity:1!important;
+}
+#cityScene[data-city-kind="heaven"] .real-building{filter:drop-shadow(0 10px 12px #173553aa) drop-shadow(0 0 13px #d8f5ff)!important}
+#cityScene[data-city-kind="heaven"] .real-building .facade{
+ background:linear-gradient(100deg,#7995b2 0%,#dceeff 20%,#ffffff 42%,#c5e7ff 51%,#ffffff 62%,#8eabc9 100%)!important;
+ border:1px solid #ffffff!important;box-shadow:inset 0 0 24px #ffffff,0 0 20px #c9edff!important;
+}
+#cityScene[data-city-kind="heaven"] .real-building .side{background:linear-gradient(90deg,#435e7d,#a8c9e7)!important}
+#cityScene[data-city-kind="heaven"] .real-building .mansion-crown{
+ height:22px!important;top:-21px!important;clip-path:polygon(50% 0,58% 42%,100% 100%,0 100%,42% 42%)!important;
+ background:linear-gradient(90deg,#a8c8e8,#fff,#d5f1ff)!important;box-shadow:0 0 18px #fff,0 0 35px #bcecff!important;
+}
+#cityScene[data-city-kind="heaven"] .heaven-signature .mansion-columns{
+ opacity:1!important;left:4%!important;right:4%!important;width:92%!important;
+ background:repeating-linear-gradient(90deg,transparent 0 15%,#ffffff 15.5% 18%,#b9e8ff 18.5% 20%,transparent 20.5% 25%)!important;
+ filter:drop-shadow(0 0 7px #ffffff)!important;
+}
+#cityScene[data-city-kind="heaven"] .heaven-signature .mansion-balconies{height:8px!important;border-top:3px solid #fff!important;box-shadow:0 0 15px #d7f3ff!important}
+#cityScene[data-city-kind="heaven"] .heaven-signature .mansion-entry{background:linear-gradient(90deg,#9bbbd9,#fff,#a8cce9)!important;box-shadow:0 0 25px #fff,0 0 45px #c4ecff!important}
+#cityScene[data-city-kind="heaven"] .heaven-signature .windows i{background:linear-gradient(135deg,#a9cbe9,#fff 48%,#dff5ff)!important;box-shadow:0 0 10px #fff,inset 0 0 5px #fff!important}
+#cityScene[data-city-kind="heaven"] .city-landmark{
+ background:linear-gradient(145deg,#fff,#e3f5ff 48%,#9dbbd9)!important;border:2px solid #fff!important;
+ box-shadow:0 10px 0 #647f9e,0 0 35px #fff,0 0 70px #bdeaff!important;
+}
+#cityScene[data-city-kind="heaven"] .city-atmosphere{opacity:.8!important;background:radial-gradient(ellipse at 50% 16%,#ffffff 0,transparent 36%),radial-gradient(ellipse at 15% 72%,#bdeaff 0,transparent 32%),radial-gradient(ellipse at 88% 62%,#fff 0,transparent 30%)!important}
+#cityScene .heaven-pillars{position:absolute;z-index:2;inset:0;pointer-events:none}
+#cityScene .heaven-pillars i{
+ position:absolute;bottom:13%;width:2.1%;height:var(--pillar-height,58%);display:block;
+ border-left:2px solid #fff;border-right:2px solid #b9e6ff;
+ background:linear-gradient(90deg,#718ca8,#eaf8ff 38%,#fff 52%,#a8cce9 100%);
+ box-shadow:0 0 10px #fff,0 0 24px #bdeaff,0 0 42px #bdeaff88;
+}
+#cityScene .heaven-pillars i:before,#cityScene .heaven-pillars i:after{content:"";position:absolute;left:-65%;width:230%;height:8px;background:linear-gradient(90deg,#91b5d7,#fff,#b9e7ff);box-shadow:0 0 13px #fff}
+#cityScene .heaven-pillars i:before{top:0}
+#cityScene .heaven-pillars i:after{bottom:0;height:5px}
+#cityScene .heaven-pillars i:nth-child(1){left:7%;--pillar-height:48%}
+#cityScene .heaven-pillars i:nth-child(2){left:19%;--pillar-height:65%}
+#cityScene .heaven-pillars i:nth-child(3){left:31%;--pillar-height:55%}
+#cityScene .heaven-pillars i:nth-child(4){left:43%;--pillar-height:78%}
+#cityScene .heaven-pillars i:nth-child(5){left:55%;--pillar-height:72%}
+#cityScene .heaven-pillars i:nth-child(6){left:67%;--pillar-height:58%}
+#cityScene .heaven-pillars i:nth-child(7){left:79%;--pillar-height:68%}
+#cityScene .heaven-pillars i:nth-child(8){left:91%;--pillar-height:46%}
+#cityScene .heaven-aurora{position:absolute;z-index:8;inset:0;pointer-events:none;opacity:.48;overflow:hidden}
+#cityScene .heaven-aurora:before{content:"";position:absolute;left:-20%;right:-20%;top:2%;height:34%;background:linear-gradient(110deg,transparent,#ffffff88 28%,#bceaffaa 48%,#ffffff88 65%,transparent);filter:blur(22px);transform:skewY(-9deg);animation:heavenAuroraFlow 9s ease-in-out infinite alternate}
+#cityScene .heaven-light-rays{position:absolute;z-index:9;inset:0;pointer-events:none;opacity:.4;background:linear-gradient(105deg,transparent 0 28%,#ffffff88 32%,transparent 36% 58%,#d8f5ff99 62%,transparent 66%);background-size:200% 100%;animation:heavenRaySweep 7s linear infinite}
+@keyframes heavenAuroraFlow{0%{transform:translateX(-10%) skewY(-9deg);opacity:.28}100%{transform:translateX(12%) skewY(-9deg);opacity:.85}}
+@keyframes heavenRaySweep{0%{background-position:120% 0;opacity:.08}35%{opacity:.65}100%{background-position:-120% 0;opacity:.08}}
+/* Heaven's skyline rises above the other six on the Explore board without moving its node. */
+#exploreWorld .city-node.heaven .mini-world{transform:scale(1.12);transform-origin:50% 100%;overflow:visible!important;filter:drop-shadow(0 0 15px #dff6ff)!important}
+#exploreWorld .city-node.heaven .mini-buildings{transform:scaleY(1.28)!important;transform-origin:50% 100%}
+#exploreWorld .city-node.heaven .mini-landmark{height:98%!important;width:14%!important;left:43%!important;bottom:4%!important;background:linear-gradient(90deg,#8eaac7,#fff,#d8f3ff)!important;box-shadow:0 0 14px #fff,0 0 34px #c7edff!important}
+#exploreWorld .city-node.heaven .mini-building{border-color:#fff!important;box-shadow:inset 2px 0 7px #fff,0 0 13px #c9efff!important}
+#exploreWorld .city-node.heaven .mini-building .mini-face,#exploreWorld .city-node.heaven .mini-building .mini-windows{filter:brightness(1.4) drop-shadow(0 0 6px #fff)!important}
+@media(prefers-reduced-motion:reduce){
+ #cityScene .city-atmosphere,#cityScene .city-atmosphere:before,#cityScene .scene-lamp,#cityScene .real-building .roof-beacon,
+ #cityScene .city-road-lane,#cityScene .heaven-aurora:before,#cityScene .heaven-light-rays{animation:none!important}
+}
