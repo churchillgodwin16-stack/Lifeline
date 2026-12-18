@@ -1123,3 +1123,101 @@ document.querySelectorAll(".city").forEach(c=>c.addEventListener("click",()=>{co
  #homeCity .home-events .personal-city-event b{font-size:9px}
  #homeCity .home-events .personal-city-event small{font-size:8px}
 }
+
+
+/* GODHEAD CITY ASCENSION — rank silhouettes, living colour lights and safe corner controls */
+#exploreWorld .map{--city-lamp:#8ce5c9;--city-lamp-soft:#8ce5c955}
+#exploreWorld .city-node{
+ width:calc(76px + var(--city-rank)*5px)!important;
+ height:calc(68px + var(--city-rank)*5px)!important;
+ transition:filter .35s ease,transform .35s ease!important;
+}
+#exploreWorld .city-node:before{
+ background:radial-gradient(ellipse at 50% 62%,var(--city-lamp-soft) 0,transparent 70%)!important;
+ filter:blur(1px);
+}
+#exploreWorld .city-node .mini-building{transition:filter .35s ease, height .35s ease}
+#exploreWorld .city-node[data-level="1"] .mini-building:nth-child(3n){height:53%}
+#exploreWorld .city-node[data-level="2"] .mini-building:nth-child(3n){height:61%}
+#exploreWorld .city-node[data-level="3"] .mini-building:nth-child(3n){height:69%}
+#exploreWorld .city-node[data-level="4"] .mini-building:nth-child(3n){height:77%}
+#exploreWorld .city-node[data-level="5"] .mini-building:nth-child(3n){height:85%}
+#exploreWorld .city-node[data-level="6"] .mini-building:nth-child(3n){height:93%}
+#exploreWorld .city-node[data-level="7"] .mini-building:nth-child(3n){height:100%}
+#exploreWorld .city-node .mini-city-lights{
+ inset:48% -5% 12%!important;
+ opacity:.95!important;
+ background:repeating-linear-gradient(90deg,transparent 0 6px,var(--city-lamp) 6px 8px,transparent 8px 14px)!important;
+ filter:drop-shadow(0 0 5px var(--city-lamp));
+ animation:godheadWindowTwinkle 2.8s ease-in-out infinite alternate;
+}
+#exploreWorld .city-node .mini-landmark{
+ height:calc(35% + var(--city-rank)*5%)!important;
+ background:linear-gradient(90deg,var(--city-lamp),#fff6d6,var(--city-lamp))!important;
+ filter:drop-shadow(0 0 5px var(--city-lamp)) drop-shadow(0 0 12px var(--city-lamp))!important;
+ animation:godheadLandmarkPulse 3.2s ease-in-out infinite;
+}
+#exploreWorld .city-node.current{filter:brightness(1.13) saturate(1.16)}
+#exploreWorld .city-node:hover{filter:brightness(1.28) saturate(1.2)}
+#exploreWorld .city-node.current:after{
+ background:var(--city-lamp)!important;
+ box-shadow:0 0 18px var(--city-lamp),0 0 34px var(--city-lamp-soft)!important;
+}
+#exploreWorld .city-node .city-name{border-color:var(--city-lamp-soft)!important}
+#exploreWorld .city-node.city-level-1{--city-lamp:#7fe0c5;--city-lamp-soft:#7fe0c566}
+#exploreWorld .city-node.city-level-2{--city-lamp:#9be78f;--city-lamp-soft:#9be78f66}
+#exploreWorld .city-node.city-level-3{--city-lamp:#ffc36f;--city-lamp-soft:#ffc36f66}
+#exploreWorld .city-node.city-level-4{--city-lamp:#68d9ff;--city-lamp-soft:#68d9ff66}
+#exploreWorld .city-node.city-level-5{--city-lamp:#ffdb77;--city-lamp-soft:#ffdb7766}
+#exploreWorld .city-node.city-level-6{--city-lamp:#c3a0ff;--city-lamp-soft:#c3a0ff77}
+#exploreWorld .city-node.city-level-7{--city-lamp:#fff0b0;--city-lamp-soft:#fff0b099}
+#exploreWorld .city-node.city-level-6 .mini-landmark,
+#exploreWorld .city-node.city-level-7 .mini-landmark{width:13%;left:44%}
+#exploreWorld .city-node.city-level-7 .mini-landmark{height:74%!important;bottom:14%}
+#exploreWorld .city-light-controls{
+ position:absolute;z-index:45;top:12px;right:12px;display:flex;align-items:center;gap:6px;
+ padding:6px 8px;border:1px solid #b9e9d344;border-radius:22px;
+ background:#071b25c9;box-shadow:0 5px 18px #0007;backdrop-filter:blur(8px)
+}
+#exploreWorld .city-light-controls small{font-size:7px;letter-spacing:.12em;color:#b8d4ca;margin-right:2px}
+#exploreWorld .city-light-controls button{
+ width:17px;height:17px;min-width:17px;padding:0;border:1px solid #ffffff88;border-radius:50%;
+ background:var(--swatch);box-shadow:0 0 8px var(--swatch);cursor:pointer
+}
+#exploreWorld .city-light-controls button[aria-pressed="true"]{outline:2px solid #fff;outline-offset:2px;transform:scale(1.08)}
+#exploreWorld .map[data-light-mode="aqua"]{--city-lamp:#75e7d0;--city-lamp-soft:#75e7d077}
+#exploreWorld .map[data-light-mode="gold"]{--city-lamp:#ffd16e;--city-lamp-soft:#ffd16e88}
+#exploreWorld .map[data-light-mode="violet"]{--city-lamp:#c6a0ff;--city-lamp-soft:#c6a0ff88}
+#exploreWorld .map[data-light-mode="rose"]{--city-lamp:#ff91b6;--city-lamp-soft:#ff91b688}
+#exploreWorld .map[data-light-mode] .city-node .mini-city-lights{background:repeating-linear-gradient(90deg,transparent 0 6px,var(--city-lamp) 6px 8px,transparent 8px 14px)!important}
+#homeCity #cityScene{--city-glow:var(--city-accent,#8ce5c9)}
+#homeCity #cityScene .real-building .windows{
+ filter:drop-shadow(0 0 4px var(--city-glow))!important;
+ animation:godheadWindowTwinkle 2.4s ease-in-out infinite alternate;
+}
+#homeCity #cityScene .real-building:nth-child(odd) .windows{animation-delay:-1.1s}
+#homeCity #cityScene .real-block{transition:filter .25s ease,box-shadow .25s ease}
+#homeCity #cityScene .real-block.district-active{
+ filter:brightness(1.28) saturate(1.22) drop-shadow(0 0 12px var(--city-glow))!important;
+ box-shadow:0 0 0 2px var(--city-glow),0 14px 0 #091f27,0 22px 34px #061a22cc!important;
+}
+#homeCity #cityScene .scene-lamp{filter:drop-shadow(0 0 5px var(--city-glow));animation:godheadLampBlink 2.2s ease-in-out infinite alternate}
+#homeCity #cityScene .scene-lamp:nth-of-type(3n){animation-delay:-1.4s}
+#homeCity #cityScene .city-landmark{filter:drop-shadow(0 0 9px var(--city-glow))}
+#homeCity #cityScene .city-terrain:after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse at 3% 4%,var(--city-glow) 0,transparent 19%),radial-gradient(ellipse at 97% 96%,var(--city-glow) 0,transparent 20%);
+ opacity:.12;mix-blend-mode:screen
+}
+@keyframes godheadWindowTwinkle{0%{opacity:.52;filter:brightness(.8) drop-shadow(0 0 2px var(--city-lamp,#8ce5c9))}100%{opacity:1;filter:brightness(1.5) drop-shadow(0 0 8px var(--city-lamp,#8ce5c9))}}
+@keyframes godheadLampBlink{0%{opacity:.55}100%{opacity:1}}
+@keyframes godheadLandmarkPulse{0%,100%{filter:drop-shadow(0 0 4px var(--city-lamp,#8ce5c9))}50%{filter:drop-shadow(0 0 11px var(--city-lamp,#8ce5c9)) drop-shadow(0 0 20px var(--city-lamp-soft,#8ce5c966))}}
+@media(max-width:620px){
+ #exploreWorld .city-node{width:calc(76px + var(--city-rank)*4px)!important;height:calc(65px + var(--city-rank)*4px)!important}
+ #exploreWorld .city-light-controls{top:8px;right:8px;padding:5px 7px;gap:5px}
+ #exploreWorld .city-light-controls small{font-size:6px}
+}
+@media(prefers-reduced-motion:reduce){
+ #exploreWorld .city-node .mini-city-lights,#exploreWorld .city-node .mini-landmark,
+ #homeCity #cityScene .real-building .windows,#homeCity #cityScene .scene-lamp{animation:none!important}
+}
