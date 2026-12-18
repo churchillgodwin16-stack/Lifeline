@@ -244,7 +244,7 @@
   saveCityQueues();paintCityActivity();paintPersonalCityEvent();
  };
  function pulseExploreCities(){if(!document.hidden){paintPersonalCityEvent();if(document.body.classList.contains("view-explore"))paintCityActivity()}}
- const pulseTimer=setInterval(pulseExploreCities,500);
+ const pulseTimer=setInterval(pulseExploreCities,1500);
  const explorer=document.createElement("div");explorer.className="city-explorer-overlay";explorer.id="cityExplorer";
  explorer.innerHTML='<section class="city-explorer"><button class="explorer-close" aria-label="Close city explorer">×</button><div class="explorer-kicker">GODHEAD · CITY DISCOVERY</div><h2 class="explorer-city-name">City</h2><p class="explorer-description"></p><div class="explorer-scene-wrap"><div class="explorer-scene"></div><div class="explorer-zoom"><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="1" aria-label="Zoom in">+</button></div><div class="explorer-depth">CITY OVERVIEW · ZOOM TO REVEAL DISTRICTS</div></div><div class="explorer-layer-title">DISCOVER THIS CITY</div><div class="explorer-districts"></div><div class="explorer-leaders"><div><b>CITY LEADERS</b><small>PUBLIC RANKING · SAMPLE DATA</small></div><div class="leader-row"><span>👑</span><b class="leader-name"></b><strong class="leader-score"></strong></div><p class="explorer-threshold"></p></div><div class="explorer-access"></div></section>';
  document.body.appendChild(explorer);
@@ -530,7 +530,7 @@
   const showMoment=()=>{
    if(document.hidden||!document.body.classList.contains("view-home"))return;
    const active=[...live.querySelectorAll(".city-live-reaction.visible")];
-   if(active.length>=20)return;
+   if(active.length>=8)return;
    const gain=Math.random()<.58,kind=gain?"gain":"loss",player=makeDemoMoment(current().name,kind);if(player.amount<20000)return;
    const value=(gain?"+":"−")+player.amount.toLocaleString("en-US")+" LP";
    const bounds=live.getBoundingClientRect();let pos=null;
@@ -551,7 +551,7 @@
    setTimeout(()=>{el.classList.remove("visible");setTimeout(()=>el.remove(),350)},15000);
   };
 setTimeout(showMoment,800);setTimeout(showMoment,1100);setTimeout(showMoment,1400);
-  setInterval(showMoment,500);
+  setInterval(showMoment,2400);
  }
  const reactions=$("reactions");
  if(ARTIFICIAL_ACCOUNTS_ENABLED&&reactions){
@@ -606,7 +606,7 @@ setTimeout(showMoment,800);setTimeout(showMoment,1100);setTimeout(showMoment,140
    reactionIndex++;
   };
   setTimeout(showExploreReaction,700);
-  setInterval(showExploreReaction,150);
+  setInterval(showExploreReaction,1100);
   reactions.querySelectorAll(".reaction").forEach(bind);
   new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1&&n.classList.contains("reaction"))bind(n)}))).observe(reactions,{childList:true});
  }
