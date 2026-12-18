@@ -82,6 +82,13 @@
   const remaining=[0,1,2,4,5,6];
   let next=0;
   cityData.forEach((c,i)=>{if(i!==activeIndex)slotByCity.set(i,remaining[next++]);});
+  // Exchange only Haven City and Heaven between their existing outer positions.
+  // The member's current city remains fixed in the centre.
+  if(activeIndex!==0&&activeIndex!==6){
+   const havenSlot=slotByCity.get(0),heavenSlot=slotByCity.get(6);
+   slotByCity.set(0,heavenSlot);
+   slotByCity.set(6,havenSlot);
+  }
   const pointByCity=new Map();
   slotByCity.forEach((slot,i)=>pointByCity.set(i,slots[slot]));
   // No route strokes or dashed progression markers are drawn on the Explore city board.
@@ -304,7 +311,9 @@
   const residents=residentsForCity(city),resident=residents[Math.floor(Math.random()*residents.length)]||playerRows[0];
   const before=resident.balance,maxLoss=Math.max(0,Math.min(before,resident.cityCeiling));
   const amount=kind==="loss"?(maxLoss>0?1+Math.floor(Math.random()*maxLoss):0):25+Math.floor(Math.random()*49999976);
-  const actual=kind==="loss"?Math.min(before,amount):Math.min(amount,50000000-before);
+  // Heaven residents are already at the highest progression ceiling. Keep their
+  // displayed balance capped, but still show positive earned-activity moments.
+  const actual=kind==="loss"?Math.min(before,amount):(city==="Heaven"?amount:Math.min(amount,50000000-before));
   const balance=kind==="loss"?before-actual:Math.min(50000000,before+actual);
   const destination=[...cityBands].reverse().find(b=>balance>=b.floor)?.name||"Haven City";
   const snapshot={...resident,balance,lp:balance.toLocaleString("en-US"),city:destination,originCity:city,change:(kind==="loss"?"−":"+")+actual.toLocaleString("en-US")+" LP",amount:actual,kind};
