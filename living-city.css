@@ -1199,7 +1199,7 @@ document.querySelectorAll(".city").forEach(c=>c.addEventListener("click",()=>{co
 @keyframes godheadLandmarkPulse{0%,100%{filter:drop-shadow(0 0 4px var(--city-lamp,#8ce5c9))}50%{filter:drop-shadow(0 0 11px var(--city-lamp,#8ce5c9)) drop-shadow(0 0 20px var(--city-lamp-soft,#8ce5c966))}}
 @media(max-width:620px){
  #exploreWorld .city-node{width:calc(76px + var(--city-rank)*4px)!important;height:calc(65px + var(--city-rank)*4px)!important}
- 
+}
 @media(prefers-reduced-motion:reduce){
  #exploreWorld .city-node .mini-city-lights,#exploreWorld .city-node .mini-landmark,
  #homeCity #cityScene .real-building .windows,#homeCity #cityScene .scene-lamp{animation:none!important}
