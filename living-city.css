@@ -1221,3 +1221,8 @@ document.querySelectorAll(".city").forEach(c=>c.addEventListener("click",()=>{co
  #exploreWorld .city-node .mini-city-lights,#exploreWorld .city-node .mini-landmark,
  #homeCity #cityScene .real-building .windows,#homeCity #cityScene .scene-lamp{animation:none!important}
 }
+
+#exploreWorld .map[data-light-mode="aqua"] .city-node{--city-lamp:#75e7d0;--city-lamp-soft:#75e7d077}
+#exploreWorld .map[data-light-mode="gold"] .city-node{--city-lamp:#ffd16e;--city-lamp-soft:#ffd16e88}
+#exploreWorld .map[data-light-mode="violet"] .city-node{--city-lamp:#c6a0ff;--city-lamp-soft:#c6a0ff88}
+#exploreWorld .map[data-light-mode="rose"] .city-node{--city-lamp:#ff91b6;--city-lamp-soft:#ff91b688}
