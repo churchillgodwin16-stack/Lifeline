@@ -46,7 +46,7 @@ linear-gradient(165deg,#173c48 0%,#102e3a 48%,#0a202c 100%)}
 .mission-symbol{font-size:45px;margin:14px 0 7px;filter:drop-shadow(0 0 17px #ffd77c)}
 .mission-card h2{font-size:23px;margin:6px 0 9px}.mission-card p{color:#d2d5c7;font-size:12px;line-height:1.55}
 .mission-kind{display:inline-block;margin:4px 0 10px;padding:6px 11px;border:1px solid #e7c77a66;border-radius:30px;color:#f5d99b;font-size:8px;letter-spacing:.14em}
-.mission-action{width:100%;margin-top:12px;padding:13px;border:1px solid #f5d99a;border-radius:13px;background:linear-gradient(110deg,#f2d28e,#c3944d);color:#2c2112;font-weight:850;letter-spacing:.07em}
+.mission-action{display:block!important;position:relative!important;z-index:2!important;width:100%;min-height:48px!important;margin-top:12px;padding:13px;border:1px solid #f5d99a;border-radius:13px;background:linear-gradient(110deg,#f2d28e,#c3944d);color:#2c2112;font-weight:850;letter-spacing:.07em;cursor:pointer}.mission-action:disabled{opacity:.75;cursor:default}
 .mission-secondary{margin-top:9px;border:0;background:transparent;color:#b9c9c1;padding:9px;font-size:10px}
 .mission-answer{display:none;width:100%;min-height:92px;margin-top:10px;padding:12px;border:1px solid #d7bd7c66;border-radius:12px;background:#081c24;color:#f2f4e9;font:inherit;resize:vertical}
 .mission-answer.show{display:block}.mission-feedback{min-height:16px;color:#f4d38e;font-size:10px;margin-top:8px}
@@ -526,8 +526,10 @@ window.godheadLocalNotificationCount=()=>availableDailyItems().length;
 function openMission(itemId){
  const item=dailyItems.find(x=>x.id===itemId);if(!item||!itemIsAvailable(item))return;
  activeMission=item;showView("home");
- $("missionKind").textContent=item.kind;$("missionTitle").textContent=item.title;$("missionDescription").textContent=item.description;$("missionSymbol").textContent=item.icon;$("missionAction").textContent=item.action;
- $("missionAnswer").classList.toggle("show",item.mode!=="claim");$("missionAnswer").value="";$("missionFeedback").textContent="";$("missionOverlay").classList.add("show");
+ $("missionKind").textContent=item.kind;$("missionTitle").textContent=item.title;$("missionDescription").textContent=item.description;$("missionSymbol").textContent=item.icon;
+ const action=$("missionAction");action.type="button";action.textContent=item.action;action.disabled=false;action.style.display="block";
+ const answer=$("missionAnswer");answer.classList.toggle("show",item.mode!=="claim");answer.value="";answer.disabled=false;
+ $("missionFeedback").textContent="";$("missionOverlay").classList.add("show");
 }
 function syncCityNotice(){
  const available=availableDailyItems(),active=available.length>0;
@@ -548,12 +550,13 @@ function syncCityNotice(){
 }
 function completeMission(){
  const item=activeMission;if(!item||!itemIsAvailable(item))return;
- if(item.mode!=="claim"&&!$("missionAnswer").value.trim()){$("missionFeedback").textContent="Please enter your response first.";return}
+ if(item.mode!=="claim"&&!$("missionAnswer").value.trim()){$("missionFeedback").textContent="Please enter your response first.";$("missionAnswer").focus();return}
+ const action=$("missionAction");action.disabled=true;
  handledItems[item.id]=true;saveDailyBoard();window.recordLifelineCityActivity?.({eventType:"challenge",name:localStorage.getItem("lifeline-profile-display-name")||"A Godhead member",avatar:localStorage.getItem("lifeline-profile-avatar")||"👤",city:cityFor(lp),kind:"gain",emoji:"✨",amount:0,balance:lp,title:item.mode==="claim"?"Daily reward claimed":item.mode==="question"?"Challenge completed":"Personal check-up completed",change:"Completed successfully"});
  $("missionTitle").textContent=item.mode==="claim"?"Reward claimed":"Response received";
  $("missionDescription").textContent="Thank you. This item has been completed and has been removed from your city board.";
- $("missionSymbol").textContent="✨";$("missionKind").textContent="COMPLETED";$("missionAnswer").classList.remove("show");$("missionAction").style.display="none";$("missionFeedback").textContent="";
- syncCityNotice();setTimeout(()=>{$("missionOverlay").classList.remove("show");$("missionAction").style.display="block";activeMission=null},1300)
+ $("missionSymbol").textContent="✨";$("missionKind").textContent="COMPLETED";$("missionAnswer").classList.remove("show");action.textContent="COMPLETED ✓";$("missionFeedback").textContent="";
+ syncCityNotice();setTimeout(()=>{$("missionOverlay").classList.remove("show");activeMission=null},1300)
 }
 setInterval(syncCityNotice,30000);
 $("worldAlert").addEventListener("click",e=>{e.stopPropagation();showView("home");$("homeEvents").scrollIntoView({block:"nearest",behavior:"smooth"})});
@@ -563,4 +566,4 @@ $("missionClose").addEventListener("click",()=>{$("missionOverlay").classList.re
 let cityZoom=.78;function setCityZoom(){const scene=$("cityScene");if(scene)scene.style.transform="translate(-50%,-50%) rotateX(53deg) rotateZ(-37deg) scale("+cityZoom+")"}$("cityZoomIn").addEventListener("click",()=>{cityZoom=Math.min(1.12,cityZoom+.1);setCityZoom()});$("cityZoomOut").addEventListener("click",()=>{cityZoom=Math.max(.55,cityZoom-.1);setCityZoom()});$("cityDistricts").querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>{$("homeStatusText").textContent=btn.dataset.district.toUpperCase()+" · "+btn.dataset.info;$("homeStatusSub").textContent="MEMBER DISTRICT · HAVEN CITY"}));render();syncCityNotice();
 document.querySelectorAll(".city").forEach(c=>c.addEventListener("click",()=>{const t=document.querySelector(".toast");if(c.dataset.city===cityFor(lp)){showView("home");t.textContent="WELCOME HOME · "+c.dataset.city.toUpperCase()+" · FULL MEMBER ACCESS"}else{t.textContent="CITY RESTRICTED · "+c.dataset.city.toUpperCase()+" · PUBLIC OVERVIEW ONLY"}setTimeout(()=>t.textContent="A WORLD IN MOTION · CONNECTED JOURNEYS",3000)}));
 })();
-</script><script src="./living-city.js?v=48"></script><script type="module" src="./godhead-backend.js?v=2"></script></body></html>
+</script><script src="./living-city.js?v=49"></script><script type="module" src="./godhead-backend.js?v=2"></script></body></html>
