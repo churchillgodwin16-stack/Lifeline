@@ -187,7 +187,7 @@ linear-gradient(165deg,#173c48 0%,#102e3a 48%,#0a202c 100%)}
  .message-compose button{flex-basis:32px!important;width:32px!important;height:32px!important}
 }
 </style>
-<link rel="stylesheet" href="./living-city.css?v=43">
+<link rel="stylesheet" href="./living-city.css?v=44">
 <style id="godhead-messaging-page-v2">
 /* Dedicated full-screen messaging destination */
 .lifeline-messages-overlay{position:fixed!important;inset:0!important;z-index:999!important;display:none!important;align-items:stretch!important;justify-content:stretch!important;padding:0!important;background:#071820!important;backdrop-filter:none!important}
@@ -566,4 +566,4 @@ $("missionClose").addEventListener("click",()=>{$("missionOverlay").classList.re
 let cityZoom=.78;function setCityZoom(){const scene=$("cityScene");if(scene)scene.style.transform="translate(-50%,-50%) rotateX(53deg) rotateZ(-37deg) scale("+cityZoom+")"}$("cityZoomIn").addEventListener("click",()=>{cityZoom=Math.min(1.12,cityZoom+.1);setCityZoom()});$("cityZoomOut").addEventListener("click",()=>{cityZoom=Math.max(.55,cityZoom-.1);setCityZoom()});$("cityDistricts").querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>{$("homeStatusText").textContent=btn.dataset.district.toUpperCase()+" · "+btn.dataset.info;$("homeStatusSub").textContent="MEMBER DISTRICT · HAVEN CITY"}));render();syncCityNotice();
 document.querySelectorAll(".city").forEach(c=>c.addEventListener("click",()=>{const t=document.querySelector(".toast");if(c.dataset.city===cityFor(lp)){showView("home");t.textContent="WELCOME HOME · "+c.dataset.city.toUpperCase()+" · FULL MEMBER ACCESS"}else{t.textContent="CITY RESTRICTED · "+c.dataset.city.toUpperCase()+" · PUBLIC OVERVIEW ONLY"}setTimeout(()=>t.textContent="A WORLD IN MOTION · CONNECTED JOURNEYS",3000)}));
 })();
-</script><script src="./living-city.js?v=49"></script><script type="module" src="./godhead-backend.js?v=2"></script></body></html>
+</script><script src="./living-city.js?v=50"></script><script type="module" src="./godhead-backend.js?v=2"></script></body></html>
