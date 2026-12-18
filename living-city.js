@@ -82,13 +82,11 @@
   const remaining=[0,1,2,4,5,6];
   let next=0;
   cityData.forEach((c,i)=>{if(i!==activeIndex)slotByCity.set(i,remaining[next++]);});
-  // Exchange only Haven City and Heaven between their existing outer positions.
-  // The member's current city remains fixed in the centre.
-  if(activeIndex!==0&&activeIndex!==6){
-   const havenSlot=slotByCity.get(0),heavenSlot=slotByCity.get(6);
-   slotByCity.set(0,heavenSlot);
-   slotByCity.set(6,havenSlot);
-  }
+  // Swap only Haven City and Heaven. Their positions exchange directly,
+  // including when either one is the currently selected city.
+  const havenSlot=slotByCity.get(0),heavenSlot=slotByCity.get(6);
+  slotByCity.set(0,heavenSlot);
+  slotByCity.set(6,havenSlot);
   const pointByCity=new Map();
   slotByCity.forEach((slot,i)=>pointByCity.set(i,slots[slot]));
   // No route strokes or dashed progression markers are drawn on the Explore city board.
